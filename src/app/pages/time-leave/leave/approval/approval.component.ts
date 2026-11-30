@@ -11,7 +11,7 @@ import themePlugin from "@fullcalendar/angular/themes/monarch";
 import type { LeaveApplication } from '../../../../models/leave/leave.model';
 import { getEmployee } from '../../../../data/workforce/employees.data';
 import { leaveApplications } from '../../../../data/leave/leave-applications.data';
-import { LeaveDetailDialogComponent, type LeaveDialogData } from '../../../../shared/dialog/leave-detail-dialog/leave-detail-dialog.component';
+import { LeaveDetailDialogComponent } from '../../../../shared/dialog/leave-detail-dialog/leave-detail-dialog.component';
 
 @Component({
   selector: 'app-approval',
@@ -27,7 +27,7 @@ export class ApprovalComponent implements OnInit {
     window.setTimeout(() => this.loading = false, 3000);
   }
 
-  selectedLeave: LeaveDialogData | null = null;
+  selectedLeave: LeaveApplication | null = null;
   private activeLeave: LeaveApplication | null = null;
   readonly employee = getEmployee('EMP-0042');
   readonly leaveRequests: LeaveApplication[] = leaveApplications.filter(leave => leave.status === 'Pending');
@@ -42,29 +42,7 @@ export class ApprovalComponent implements OnInit {
 
   openLeaveDetails(leave: LeaveApplication): void {
     this.activeLeave = leave;
-    const employee = getEmployee(leave.employeeId);
-    this.selectedLeave = {
-      title: leave.leaveType,
-      subtitle: `Leave request · ${leave.reference}`,
-      status: leave.status,
-      statusClass: leave.statusClass,
-      employeeInformation: {
-        name: employee.name,
-        employeeId: employee.employeeNo,
-        department: employee.department,
-        position: employee.position,
-        contactNo: employee.contactNo,
-        nricNo: employee.nricPassportNo
-      },
-      details: {
-        leaveType: leave.leaveType,
-        reference: leave.reference,
-        date: leave.dateRange,
-        duration: leave.daysTaken,
-        reason: leave.reason
-      },
-      approval: leave.approval
-    };
+    this.selectedLeave = leave;
   }
 
   closeLeaveDialog(): void {

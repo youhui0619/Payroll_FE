@@ -83,7 +83,7 @@
 @if (selectedLeave; as leave) {
   <app-leave-detail-dialog
     [data]="leave"
-    [showDecisionActions]="leave.status === 'Pending'"
+    [showDecisionActions]="leave.status.toUpperCase() === 'PENDING'"
     (decisionMade)="decideLeave($event)"
     (closed)="closeLeaveDialog()">
   </app-leave-detail-dialog>

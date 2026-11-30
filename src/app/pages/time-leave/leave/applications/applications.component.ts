@@ -9,8 +9,7 @@ import { FullCalendarModule, CalendarOptions } from '@fullcalendar/angular';
 import interactionPlugin from '@fullcalendar/angular/interaction';
 import themePlugin from "@fullcalendar/angular/themes/monarch"; 
 import type { LeaveApplication } from '../../../../models/leave/leave.model';
-import { employees, getEmployee } from '../../../../data/workforce/employees.data';
-import { LeaveDetailDialogComponent, type LeaveDialogData } from '../../../../shared/dialog/leave-detail-dialog/leave-detail-dialog.component';
+import { LeaveDetailDialogComponent } from '../../../../shared/dialog/leave-detail-dialog/leave-detail-dialog.component';
 import { MatPaginator } from '@angular/material/paginator';
 import { MatSort } from '@angular/material/sort';
 import { MatTableDataSource } from '@angular/material/table';
@@ -36,6 +35,7 @@ export class ApplicationsComponent implements OnInit {
   
   loading = true;
   leaveApplications = new MatTableDataSource<LeaveApplication>([]);
+  selectedLeave: LeaveApplication | null = null;
   filter: any = {};
   meta: any = {};
   
@@ -93,37 +93,29 @@ export class ApplicationsComponent implements OnInit {
     this.filter[field] = value;
     this.getLeaveApplications();
   }
-  // openLeaveDetails(leave: LeaveApplication): void {
-  //   this.activeLeave = leave;
-  //   const employee = getEmployee(leave.employeeId);
-  //   this.selectedLeave = {
-  //     title: leave.leaveType,
-  //     subtitle: `Leave request · ${leave.reference}`,
-  //     status: leave.status,
-  //     statusClass: leave.statusClass,
-  //     employeeInformation: {
-  //       name: employee.name,
-  //       employeeId: employee.employeeNo,
-  //       department: employee.department,
-  //       position: employee.position,
-  //       contactNo: employee.contactNo,
-  //       nricNo: employee.nricPassportNo
-  //     },
-  //     details: {
-  //       leaveType: leave.leaveType,
-  //       reference: leave.reference,
-  //       date: leave.dateRange,
-  //       duration: leave.daysTaken,
-  //       reason: leave.reason
-  //     },
-  //     approval: leave.approval
-  //   };
-  // }
+  closeLeaveDialog(): void {
+    this.selectedLeave = null;
+  }
 
-  // closeLeaveDialog(): void {
-  //   this.selectedLeave = null;
-  //   this.activeLeave = null;
-  // }
+  openLeaveDetailDialog(id: string | undefined): void {
+    if (!id) return;
+
+    this.apiService.getLeaveApplication(id).subscribe({
+      next: (response) => {
+        console.log("response", response)
+        this.selectedLeave = response.data;
+        console.log("this.selectedLeave", this.selectedLeave)
+      },
+      error: (error) => {
+        this.toastService.show({
+          title: error.error.code,
+          message: error.error.message,
+          icon: 'danger'
+        });
+        this.loading = false;
+      },
+    });
+  }
 
   // decideLeave(decision: { status: 'Approved' | 'Rejected'; comment: string }): void {
   //   const leave = this.activeLeave;

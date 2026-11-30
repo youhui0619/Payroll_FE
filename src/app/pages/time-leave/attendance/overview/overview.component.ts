@@ -3,14 +3,14 @@ import { AfterViewInit, ChangeDetectorRef, Component, ElementRef, OnInit, ViewCh
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { MaterialImports, MaterialProviders } from '../../../../shared/material-imports';
 import { RouterLink } from '@angular/router';
-import { CalendarDay, LeaveRecord } from '../../../../models/leave/leave.model';
+import { CalendarDay, LeaveApplication, LeaveRecord } from '../../../../models/leave/leave.model';
 import type { Employee } from '../../../../models/workforce/employee.model';
 import { employees as employeeDirectory } from '../../../../data/workforce/employees.data';
 import { workLocations } from '../../../../data/workforce/work-locations.data';
 import { overtimeRequests } from '../../../../data/overtime/overtime-requests.data';
 import { attendanceRecords } from '../../../../data/attendance/attendance.data';
 import { dailyAttendanceRecords } from '../../../../data/attendance/daily-attendance.data';
-import { LeaveDetailDialogComponent, type LeaveDialogData } from '../../../../shared/dialog/leave-detail-dialog/leave-detail-dialog.component';
+import { LeaveDetailDialogComponent } from '../../../../shared/dialog/leave-detail-dialog/leave-detail-dialog.component';
 import { OvertimeDetailDialogComponent } from '../../../../shared/dialog/overtime-detail-dialog/overtime-detail-dialog.component';
 import type { OvertimeRequestRecord } from '../../../../models/overtime/overtime.model';
 import { AttendanceMonthDetailDialogComponent, type DailyAttendanceRow } from '../../../../shared/dialog/attendance-month-detail-dialog/attendance-month-detail-dialog.component';
@@ -30,7 +30,7 @@ export class OverviewComponent implements AfterViewInit, OnInit {
     window.setTimeout(() => this.loading = false, 3000);
   }
 
-  selectedLeave: LeaveDialogData | null = null;
+  selectedLeave: LeaveApplication | null = null;
   selectedOvertime: OvertimeRequestRecord | null = null;
   selectedDailyRecordsEmployee: Employee | null = null;
   @ViewChild('calendarScroller') private calendarScroller?: ElementRef<HTMLDivElement>;
@@ -308,27 +308,28 @@ export class OverviewComponent implements AfterViewInit, OnInit {
     ) + 1;
 
     this.selectedLeave = {
-      title: leave.leaveType,
-      subtitle: `Leave details for ${day.dateKey}`,
+      employeeId: employee.employeeNo,
+      employee: {
+        id: employee.id,
+        employeeId: employee.employeeNo,
+        employeeNo: employee.employeeNo,
+        name: employee.name,
+        employmentType: employee.employmentType,
+        employmentStatus: employee.employmentStatus,
+        department: { id: '', code: '', name: employee.department },
+        position: { id: '', code: '', title: employee.position }
+      },
+      leaveType: leave.leaveType,
+      reference: leave.code,
+      dateRange: leave.startDate === leave.endDate ? leave.startDate : `${leave.startDate} ~ ${leave.endDate}`,
+      daysTaken: `${durationDays} calendar day${durationDays === 1 ? '' : 's'}`,
+      startDate: leave.startDate,
+      endDate: leave.endDate,
+      days: durationDays,
       status: leave.status,
       statusClass: 'bg-light-primary text-primary',
-      employeeInformation: {
-        name: employee.name,
-        employeeId: employee.employeeNo,
-        department: employee.department,
-        position: employee.position,
-        contactNo: employee.contactNo,
-        nricNo: employee.nricPassportNo
-      },
-      details: {
-        leaveType: leave.leaveType,
-        reference: leave.code,
-        date: leave.startDate === leave.endDate
-          ? leave.startDate
-          : `${leave.startDate} ~ ${leave.endDate}`,
-        duration: `${durationDays} calendar day${durationDays === 1 ? '' : 's'}`,
-        reason: leave.reason
-      },
+      iconClass: '',
+      reason: leave.reason,
       approval: leave.approval
     };
   }

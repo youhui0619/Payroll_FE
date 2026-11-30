@@ -9,7 +9,7 @@ import interactionPlugin from '@fullcalendar/angular/interaction';
 import themePlugin from "@fullcalendar/angular/themes/monarch"; 
 import { LeaveApplication } from '../../../../models/leave/leave.model';
 import { getEmployee } from '../../../../data/workforce/employees.data';
-import { LeaveDetailDialogComponent, type LeaveDialogData } from '../../../../shared/dialog/leave-detail-dialog/leave-detail-dialog.component';
+import { LeaveDetailDialogComponent } from '../../../../shared/dialog/leave-detail-dialog/leave-detail-dialog.component';
 import { NavigationService } from '../../../../services/navigation.service';
 
 @Component({
@@ -21,7 +21,7 @@ import { NavigationService } from '../../../../services/navigation.service';
 })
 export class ViewComponent {
   private readonly navigation = inject(NavigationService);
-  selectedLeave: LeaveDialogData | null = null;
+  selectedLeave: LeaveApplication | null = null;
   readonly employee = getEmployee('EMP-0042');
 
   goBack(): void { void this.navigation.back('/time-leave/leave/overview'); }
@@ -66,28 +66,6 @@ export class ViewComponent {
   ];
 
   openLeaveDetails(leave: LeaveApplication): void {
-    const employee = getEmployee(leave.employeeId);
-    this.selectedLeave = {
-      title: leave.leaveType,
-      subtitle: `Leave request · ${leave.reference}`,
-      status: leave.status,
-      statusClass: leave.statusClass,
-      employeeInformation: {
-        name: employee.name,
-        employeeId: employee.employeeNo,
-        department: employee.department,
-        position: employee.position,
-        contactNo: employee.contactNo,
-        nricNo: employee.nricPassportNo
-      },
-      details: {
-        leaveType: leave.leaveType,
-        reference: leave.reference,
-        date: leave.dateRange,
-        duration: leave.daysTaken,
-        reason: leave.reason
-      },
-      approval: leave.approval
-    };
+    this.selectedLeave = leave;
   }
 }

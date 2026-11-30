@@ -379,7 +379,7 @@
 @if (selectedLeave; as detail) {
   <app-leave-detail-dialog
     [data]="detail"
-    [showDecisionActions]="selectedLeave.status === 'Pending'"
+    [showDecisionActions]="selectedLeave.status.toUpperCase() === 'PENDING'"
     (closed)="selectedLeave = null">
   </app-leave-detail-dialog>
 }

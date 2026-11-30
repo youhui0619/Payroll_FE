@@ -1,3 +1,11 @@
+import type { LeavePolicy } from './leave-policy.model';
+import type { EmployeeOverview } from '../workforce/employee.model';
+
+export type LeaveApplicationEmployee = EmployeeOverview & {
+  contactNo?: string;
+  nricPassportNo?: string;
+};
+
 export interface CalendarDay {
   date: number;
   dateKey: string;
@@ -19,8 +27,16 @@ export interface LeaveRecord {
 }
 
 export interface LeaveApplication {
+  id?: string;
   employeeId: string;
+  employee?: LeaveApplicationEmployee | null;
   requestDate?: string;
+  days?: number | string;
+  startDate?: string;
+  endDate?: string;
+  decidedAt?: string | null;
+  decisionComment?: string | null;
+  policy?: LeavePolicy | null;
   leaveType: string;
   reference: string;
   dateRange: string;

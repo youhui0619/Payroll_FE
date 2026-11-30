@@ -7,11 +7,10 @@ import { payslips } from '../../../data/payroll/payslips.data';
 import type { Payslip } from '../../../models/payroll/payslip.model';
 import { leaveApplications } from '../../../data/leave/leave-applications.data';
 import { claims } from '../../../data/claims/claims.data';
-import { getEmployee } from '../../../data/workforce/employees.data';
 import type { LeaveApplication } from '../../../models/leave/leave.model';
 import type { ClaimStatus, ClaimType, ExpenseClaimRecord } from '../../../models/claims/claim.model';
 import type { CommissionPayrollRecord } from '../../../models/commission/commission-payroll-record.model';
-import { LeaveDetailDialogComponent, type LeaveDialogData } from '../leave-detail-dialog/leave-detail-dialog.component';
+import { LeaveDetailDialogComponent } from '../leave-detail-dialog/leave-detail-dialog.component';
 import { ClaimDetailDialogComponent } from '../claim-detail-dialog/claim-detail-dialog.component';
 import { CommissionDetailDialogComponent } from '../commission-detail-dialog/commission-detail-dialog.component';
 import { payslipSettings } from '../../../data/payroll/payslip-settings.data';
@@ -29,7 +28,7 @@ export class PayrollDetailDialogComponent {
   readonly payslipSettings = payslipSettings;
   @Input({ required: true }) payroll!: typeof payrollList[number];
   @Output() closed = new EventEmitter<void>();
-  selectedLeave: LeaveDialogData | null = null;
+  selectedLeave: LeaveApplication | null = null;
   selectedClaim: ExpenseClaimRecord | null = null;
   selectedCommission: CommissionPayrollRecord | null = null;
   showReferenceDrawer = false;
@@ -109,29 +108,7 @@ export class PayrollDetailDialogComponent {
 
   openLeaveReference(leave: LeaveApplication): void {
     this.closeReferenceDrawer();
-    const employee = getEmployee(leave.employeeId);
-    this.selectedLeave = {
-      title: leave.leaveType,
-      subtitle: `Leave request · ${leave.reference}`,
-      status: leave.status,
-      statusClass: leave.statusClass,
-      employeeInformation: {
-        name: employee.name,
-        employeeId: employee.employeeNo,
-        department: employee.department,
-        position: employee.position,
-        contactNo: employee.contactNo,
-        nricNo: employee.nricPassportNo
-      },
-      details: {
-        leaveType: leave.leaveType,
-        reference: leave.reference,
-        date: leave.dateRange,
-        duration: leave.daysTaken,
-        reason: leave.reason
-      },
-      approval: leave.approval
-    };
+    this.selectedLeave = leave;
   }
 
   openClaimReference(claim: ExpenseClaimRecord): void {

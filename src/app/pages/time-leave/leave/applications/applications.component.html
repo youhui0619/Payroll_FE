@@ -144,6 +144,7 @@
             </div>
           </div>
         </div>
+      </div>
       <div class="card-body">
         <div class="row mx-0">
           <div class="col-sm-12 px-2">
@@ -167,36 +168,47 @@
                     <tr>
                       <td>
                         <div class="d-flex align-items-center">
-                          <div [class]="leave.iconClass + ' text-end icon me-3'">
-                            <tabler-icon icon="calendar"></tabler-icon>
+                          <div class="text-end icon me-3 bg-light-primary text-primary">
+                            <tabler-icon icon="calendar" ></tabler-icon>
                           </div>
                           <div>
-                            <p class="text-dark fw-500 my-0">{{ leave.leaveType }}</p>
+                            <p class="text-dark fw-500 my-0">{{ leave.policy?.name ?? leave.leaveType }}</p>
                             <p class="fs-10 fw-300 text-muted my-0">{{ leave.reference }}</p>
                           </div>
                         </div>
                       </td>
                       <td>
-                        <!-- <p class="text-dark fw-500 my-0">{{ employeeName(leave.employeeId) }}</p> -->
-                        <p class="fs-10 fw-300 text-muted my-0">{{ leave.employeeId }}</p>
+                        <div>
+                          <p class="text-dark my-0">{{ leave.employee?.name }}</p>
+                          <p class="fs-10 fw-300 text-muted my-0">{{ leave.employee?.employeeNo }}</p>
+                        </div>
                       </td>
-                      <td class="text-muted">{{ leave.dateRange }}</td>
-                      <td class="text-muted">{{ leave.daysTaken }}</td>
-                      <td class="text-muted"><span class="chip" [ngClass]="leave.statusClass">{{ leave.status }}</span></td>
+                      <td class="text-muted">
+                        @if (leave.startDate) {
+                          {{ leave.startDate | date: 'shortDate' }}
+                          @if (leave.endDate && leave.endDate !== leave.startDate) {
+                            <span> ~ {{ leave.endDate | date: 'shortDate' }}</span>
+                          }
+                        } @else {
+                          <span> - </span>
+                        }
+                      </td>
+                      <td class="text-muted">{{ leave.days ?? leave.daysTaken }} days</td>
+                      <td class="text-muted"><span class="chip" [ngClass]="leave.status == 'APPROVED' ? 'bg-light-primary text-primary' : 'text-danger bg-light-danger'">{{ leave.status | titlecase }}</span></td>
                       <td class="text-muted">
                         <button
                           type="button"
                           class="text-muted action-btn"
-                          mat-icon-button>
+                          mat-icon-button
+                          (click)="openLeaveDetailDialog(leave.id)">
                           <tabler-icon icon="eye"></tabler-icon>
                         </button>
-                        @if (leave.status === 'Pending') {
+                        @if (leave.status === 'PENDING') {
                           <button
                             type="button"
                             class="text-muted action-btn"
                             mat-icon-button
-                            [routerLink]="['/time-leave/leave/edit', leave.reference]"
-                            [attr.aria-label]="'Edit leave request ' + leave.reference">
+                            [routerLink]="['/time-leave/leave/edit', leave.reference]">
                             <tabler-icon icon="edit"></tabler-icon>
                           </button>
                         }
@@ -224,12 +236,11 @@
     </div>
   </div>
 </div>
-<!-- 
+
 @if (selectedLeave; as leave) {
   <app-leave-detail-dialog
     [data]="leave"
-    [showDecisionActions]="leave.status === 'Pending'"
-    (decisionMade)="decideLeave($event)"
+    [showDecisionActions]="leave.status.toUpperCase() === 'PENDING'"
     (closed)="closeLeaveDialog()">
   </app-leave-detail-dialog>
-} -->
+}

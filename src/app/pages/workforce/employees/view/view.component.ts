@@ -22,7 +22,7 @@ import type {
   CommissionCalculationMethod,
   CommissionIncentiveSetting
 } from '../../../../models/commission/commission-incentive-setting.model';
-import { LeaveDetailDialogComponent, type LeaveDialogData } from '../../../../shared/dialog/leave-detail-dialog/leave-detail-dialog.component';
+import { LeaveDetailDialogComponent } from '../../../../shared/dialog/leave-detail-dialog/leave-detail-dialog.component';
 import { ClaimDetailDialogComponent } from '../../../../shared/dialog/claim-detail-dialog/claim-detail-dialog.component';
 import { OvertimeDetailDialogComponent } from '../../../../shared/dialog/overtime-detail-dialog/overtime-detail-dialog.component';
 import { EmployeesApiService } from '../../../../services/api/employees.service';
@@ -84,7 +84,7 @@ export class ViewComponent {
   attendanceEvents: EventInput[] = [];
   publicHolidayEvents: EventInput[] = [];
   selectedTabIndex = 0;
-  selectedLeave: LeaveDialogData | null = null;
+  selectedLeave: LeaveApplication | null = null;
   selectedClaim: ExpenseClaimRecord | null = null;
 
   ngOnInit() {
@@ -744,25 +744,28 @@ export class ViewComponent {
       : `${record.startDate} - ${record.endDate}`;
 
     this.selectedLeave = {
-      title: 'Leave details',
-      subtitle: `Leave request · ${record.code}`,
+      employeeId: this.employee.employeeNo,
+      employee: {
+        id: this.employee.id,
+        employeeId: this.employee.employeeNo,
+        employeeNo: this.employee.employeeNo,
+        name: this.employee.name,
+        employmentType: this.employee.employmentType,
+        employmentStatus: this.employee.employmentStatus,
+        department: this.employee.department,
+        position: this.employee.position
+      },
+      leaveType: record.leaveType,
+      reference: record.code,
+      dateRange: date,
+      daysTaken: `${durationDays} ${durationDays === 1 ? 'day' : 'days'}`,
+      startDate: record.startDate,
+      endDate: record.endDate,
+      days: durationDays,
       status: record.status,
       statusClass: 'bg-light-primary text-primary',
-      employeeInformation: {
-        name: this.employee.name,
-        employeeId: this.employee.employeeNo,
-        department: this.employee.department.name,
-        position: this.employee.position.title,
-        contactNo: this.employee.contactNo,
-        nricNo: this.employee.nricPassportNo
-      },
-      details: {
-        leaveType: record.leaveType,
-        reference: record.code,
-        date,
-        duration: `${durationDays} ${durationDays === 1 ? 'day' : 'days'}`,
-        reason: record.reason
-      },
+      iconClass: '',
+      reason: record.reason,
       approval: record.approval
     };
   }
@@ -772,25 +775,28 @@ export class ViewComponent {
       const status = this.displayStatus(event['status']);
       const approval = event['approval'] ?? {};
       this.selectedLeave = {
-        title: event['policyName'] ?? 'Leave details',
-        subtitle: `Leave request · ${event['reference'] ?? event['id'] ?? ''}`,
+        employeeId: this.employee.employeeNo,
+        employee: {
+          id: this.employee.id,
+          employeeId: this.employee.employeeNo,
+          employeeNo: this.employee.employeeNo,
+          name: this.employee.name,
+          employmentType: this.employee.employmentType,
+          employmentStatus: this.employee.employmentStatus,
+          department: this.employee.department,
+          position: this.employee.position
+        },
+        leaveType: event['policyName'] ?? 'Leave',
+        reference: event['reference'] ?? event['id'] ?? '',
+        dateRange: date,
+        daysTaken: event['days'] ? `${event['days']} days` : '1 day',
+        startDate: date,
+        endDate: date,
+        days: Number(event['days'] ?? 1),
         status,
         statusClass: this.leaveStatusClass(status),
-        employeeInformation: {
-          name: this.employee.name,
-          employeeId: this.employee.employeeNo,
-          department: this.employee.department?.name ?? '',
-          position: this.employee.position?.title ?? '',
-          contactNo: this.employee.contactNo ?? '',
-          nricNo: this.employee.nricPassportNo ?? ''
-        },
-        details: {
-          leaveType: event['policyName'] ?? 'Leave',
-          reference: event['reference'] ?? event['id'] ?? '',
-          date,
-          duration: event['days'] ? `${event['days']} days` : '1 day',
-          reason: event['reason'] ?? ''
-        },
+        iconClass: '',
+        reason: event['reason'] ?? '',
         approval: {
           approver: approval['approver'] ?? '—',
           status,
@@ -848,27 +854,6 @@ export class ViewComponent {
   }
 
   openLeaveRequestDetails(leave: LeaveApplication): void {
-    this.selectedLeave = {
-      title: leave.leaveType,
-      subtitle: `Leave request · ${leave.reference}`,
-      status: leave.status,
-      statusClass: leave.statusClass,
-      employeeInformation: {
-        name: this.employee.name,
-        employeeId: this.employee.employeeNo,
-        department: this.employee.department.name,
-        position: this.employee.position.title,
-        contactNo: this.employee.contactNo,
-        nricNo: this.employee.nricPassportNo
-      },
-      details: {
-        leaveType: leave.leaveType,
-        reference: leave.reference,
-        date: leave.dateRange,
-        duration: leave.daysTaken,
-        reason: leave.reason
-      },
-      approval: leave.approval
-    };
+    this.selectedLeave = leave;
   }
 }

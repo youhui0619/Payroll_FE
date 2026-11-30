@@ -28,7 +28,7 @@ import { leaveApplications } from '../../data/leave/leave-applications.data';
 import { attendanceRecords } from '../../data/attendance/attendance.data';
 import { employees } from '../../data/workforce/employees.data';
 import type { LeaveApplication, LeaveRecord } from '../../models/leave/leave.model';
-import { LeaveDetailDialogComponent, type LeaveDialogData } from '../../shared/dialog/leave-detail-dialog/leave-detail-dialog.component';
+import { LeaveDetailDialogComponent } from '../../shared/dialog/leave-detail-dialog/leave-detail-dialog.component';
 import { AlertService } from '../../shared/components/alert/alert.service';
 import { ToastService } from '../../shared/components/toast/toast.service';
 import { MaterialProviders } from '../../shared/material-imports';
@@ -76,7 +76,7 @@ export class DashboardComponent {
     });
   }
 
-  selectedLeave: LeaveDialogData | null = null;
+  selectedLeave: LeaveApplication | null = null;
 
   openDialog() {
     this.alertService.show({
@@ -287,62 +287,31 @@ export class DashboardComponent {
   }
 
   openLeaveDetails(entry: DashboardLeaveEntry): void {
-    const employee = employees.find(item => item.employeeNo === entry.record.employeeId);
-    if (!employee) return;
-
     const application = entry.application;
-    const dateRange = application?.dateRange ?? this.formatDateRange(entry.record.startDate, entry.record.endDate);
-    const reference = application?.reference ?? `${entry.record.code}-${entry.record.startDate.replaceAll('-', '')}`;
+    if (application) {
+      this.selectedLeave = application;
+      return;
+    }
+    const durationDays = Math.round((new Date(`${entry.record.endDate}T00:00:00`).getTime() - new Date(`${entry.record.startDate}T00:00:00`).getTime()) / 86_400_000) + 1;
     this.selectedLeave = {
-      title: entry.record.leaveType,
-      subtitle: `Leave request · ${reference}`,
+      employeeId: entry.record.employeeId,
+      leaveType: entry.record.leaveType,
+      reference: `${entry.record.code}-${entry.record.startDate.replaceAll('-', '')}`,
+      dateRange: this.formatDateRange(entry.record.startDate, entry.record.endDate),
+      daysTaken: `${durationDays} ${durationDays === 1 ? 'Day' : 'Days'}`,
+      startDate: entry.record.startDate,
+      endDate: entry.record.endDate,
+      days: durationDays,
       status: entry.record.status,
       statusClass: entry.record.status === 'Approved' ? 'bg-light-primary text-primary' : 'bg-light-info text-info',
-      employeeInformation: {
-        name: employee.name,
-        employeeId: employee.employeeNo,
-        department: employee.department,
-        position: employee.position,
-        contactNo: employee.contactNo,
-        nricNo: employee.nricPassportNo,
-      },
-      details: {
-        leaveType: entry.record.leaveType,
-        reference,
-        date: dateRange,
-        duration: application?.daysTaken ?? (entry.record.startDate === entry.record.endDate ? '1 Day' : this.formatDateRange(entry.record.startDate, entry.record.endDate)),
-        reason: application?.reason ?? entry.record.reason,
-      },
-      approval: entry.record.approval,
+      iconClass: '',
+      reason: entry.record.reason,
+      approval: entry.record.approval
     };
   }
 
   openPendingLeaveDetails(application: LeaveApplication): void {
-    const employee = employees.find(item => item.employeeNo === application.employeeId);
-    if (!employee) return;
-
-    this.selectedLeave = {
-      title: application.leaveType,
-      subtitle: `Leave request · ${application.reference}`,
-      status: application.status,
-      statusClass: application.statusClass,
-      employeeInformation: {
-        name: employee.name,
-        employeeId: employee.employeeNo,
-        department: employee.department,
-        position: employee.position,
-        contactNo: employee.contactNo,
-        nricNo: employee.nricPassportNo,
-      },
-      details: {
-        leaveType: application.leaveType,
-        reference: application.reference,
-        date: application.dateRange,
-        duration: application.daysTaken,
-        reason: application.reason,
-      },
-      approval: application.approval,
-    };
+    this.selectedLeave = application;
   }
 
   public chartOptions: Partial<ChartOptions> = {

@@ -70,7 +70,7 @@ export class CreateComponent {
     startDate: new FormControl<Date | null>(null, Validators.required),
     endDate: new FormControl<Date | null>(null, Validators.required),
     reason: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-    supportingDocuments: new FormControl<Array<File | string>>([], { nonNullable: true })
+    // supportingDocuments: new FormControl<Array<File | string>>([], { nonNullable: true })
   });
 
   
@@ -168,13 +168,13 @@ export class CreateComponent {
   }
 
   onLeaveTypeChange(): void {
-    const documents = this.form.controls.supportingDocuments;
-    if (this.selectedLeavePolicy?.requireSupportingDocuments) {
-      documents.setValidators([Validators.minLength(1)]);
-    } else {
-      documents.clearValidators();
-    }
-    documents.updateValueAndValidity({ emitEvent: false });
+    // const documents = this.form.controls.supportingDocuments;
+    // if (this.selectedLeavePolicy?.requireSupportingDocuments) {
+    //   documents.setValidators([Validators.minLength(1)]);
+    // } else {
+    //   documents.clearValidators();
+    // }
+    // documents.updateValueAndValidity({ emitEvent: false });
   }
 
   formatDate(date: Date | string | null): string | null {
