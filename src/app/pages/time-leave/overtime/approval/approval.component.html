@@ -107,7 +107,7 @@
 
 @if (selectedRequest; as request) {
   <app-overtime-detail-dialog
-    [request]="request"
+    [overtime]="request"
     [showDecisionActions]="request.status === 'Pending'"
     (decisionMade)="decideRequest($event)"
     (closed)="closeRequestDetails()">

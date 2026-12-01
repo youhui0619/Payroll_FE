@@ -3,7 +3,7 @@ import { Component, OnInit } from '@angular/core';
 import { SkeletonLoaderComponent } from '../../../../shared/components/skeleton-loader/skeleton-loader.component';
 import { MaterialImports, MaterialProviders } from '../../../../shared/material-imports';
 import { overtimeRequests } from '../../../../data/overtime/overtime-requests.data';
-import type { OvertimeRequestRecord, OvertimeStatus, OvertimeType } from '../../../../models/overtime/overtime.model';
+import type { Overtime, OvertimeStatus, OvertimeType } from '../../../../models/overtime/overtime.model';
 import { OvertimeDetailDialogComponent } from '../../../../shared/dialog/overtime-detail-dialog/overtime-detail-dialog.component';
 
 @Component({
@@ -22,9 +22,9 @@ export class ApprovalComponent implements OnInit {
   }
 
   readonly overtimeRequests = overtimeRequests;
-  selectedRequest: OvertimeRequestRecord | null = null;
+  selectedRequest: Overtime | null = null;
 
-  get pendingRequests(): OvertimeRequestRecord[] {
+  get pendingRequests(): Overtime[] {
     return this.overtimeRequests.filter(request => request.status === 'Pending');
   }
 
@@ -62,7 +62,7 @@ export class ApprovalComponent implements OnInit {
     }
   }
 
-  openRequestDetails(request: OvertimeRequestRecord): void {
+  openRequestDetails(request: Overtime) {
     this.selectedRequest = request;
   }
 

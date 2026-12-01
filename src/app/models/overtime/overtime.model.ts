@@ -7,12 +7,17 @@ export interface OvertimeApproval {
   comments: string;
 }
 
-export interface OvertimeRequestRecord {
+export interface Overtime {
   id: string;
   requestDate: string;
   overtimeDate: string;
   employeeId: string;
   employeeName: string;
+  employee?: {
+    id?: string;
+    employeeNo?: string;
+    name?: string;
+  };
   departmentId: string;
   departmentName: string;
   overtimeType: OvertimeType;

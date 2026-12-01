@@ -16,7 +16,7 @@ import type { ClaimStatus, ClaimType, ExpenseClaimRecord } from '../../../../mod
 import type { LeavePolicy } from '../../../../models/leave/leave-policy.model';
 import type { Employee, EmployeeOverview, OvertimeCalculationBasis } from '../../../../models/workforce/employee.model';
 import type { WorkLocation } from '../../../../models/workforce/work-location.model';
-import type { OvertimeRequestRecord, OvertimeStatus, OvertimeType } from '../../../../models/overtime/overtime.model';
+import type { Overtime, OvertimeStatus, OvertimeType } from '../../../../models/overtime/overtime.model';
 import type {
   CommissionCalculationFrequency,
   CommissionCalculationMethod,
@@ -79,7 +79,7 @@ export class ViewComponent {
   leavePolicies: LeavePolicy[] = leavePolicies.filter(policy => policy.active);
   commissionIncentiveSettings = commissionIncentiveSettings;
   claimRequests: ExpenseClaimRecord[] = [];
-  overtimeHistory: OvertimeRequestRecord[] = [];
+  overtimeHistory: Overtime[] = [];
   leaveRequests: LeaveApplication[] = [];
   attendanceEvents: EventInput[] = [];
   publicHolidayEvents: EventInput[] = [];
@@ -300,7 +300,7 @@ export class ViewComponent {
 
 
 
-  selectedOvertimeRequest: OvertimeRequestRecord | null = null;
+  selectedOvertimeRequest: Overtime | null = null;
 
   get selectedCommissionSettings(): CommissionIncentiveSetting[] {
     const selectedCodes = new Set(this.employee?.commissionSettingCodes ?? []);
@@ -619,7 +619,7 @@ export class ViewComponent {
     }
   }
 
-  openOvertimeDetails(request: OvertimeRequestRecord): void {
+  openOvertimeDetails(request: Overtime) {
     this.selectedOvertimeRequest = request;
   }
 

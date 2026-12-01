@@ -250,7 +250,7 @@
 
 @if (selectedOvertime; as request) {
   <app-overtime-detail-dialog
-    [request]="request"
+    [overtime]="request"
     (closed)="selectedOvertime = null">
   </app-overtime-detail-dialog>
 }

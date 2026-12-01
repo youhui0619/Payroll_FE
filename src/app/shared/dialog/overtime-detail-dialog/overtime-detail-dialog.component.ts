@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, HostListener, Input, Output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MaterialImports, MaterialProviders } from '../../material-imports';
-import type { OvertimeRequestRecord, OvertimeStatus, OvertimeType } from '../../../models/overtime/overtime.model';
+import type { Overtime, OvertimeStatus, OvertimeType } from '../../../models/overtime/overtime.model';
 
 @Component({
   selector: 'app-overtime-detail-dialog',
@@ -12,7 +12,7 @@ import type { OvertimeRequestRecord, OvertimeStatus, OvertimeType } from '../../
   templateUrl: './overtime-detail-dialog.component.html',
 })
 export class OvertimeDetailDialogComponent {
-  @Input({ required: true }) request!: OvertimeRequestRecord;
+  @Input({ required: true }) overtime!: Overtime;
   @Input() showDecisionActions = false;
   @Output() closed = new EventEmitter<void>();
   @Output() decisionMade = new EventEmitter<{ status: 'Approved' | 'Rejected'; comment: string }>();
@@ -21,12 +21,12 @@ export class OvertimeDetailDialogComponent {
 
   get statusClass(): string {
     const classes: Record<OvertimeStatus, string> = {
-      Pending: 'bg-light-pending text-pending',
+      Pending: 'bg-light-info text-info',
       Approved: 'bg-light-primary text-primary',
       Rejected: 'bg-light-danger text-danger',
       Paid: 'bg-light-success text-success'
     };
-    return classes[this.request.status];
+    return classes[this.overtime.status];
   }
 
   get overtimeTypeLabel(): string {
@@ -35,7 +35,7 @@ export class OvertimeDetailDialogComponent {
       REST_DAY: 'Rest Day',
       PUBLIC_HOLIDAY: 'Public Holiday'
     };
-    return labels[this.request.overtimeType];
+    return labels[this.overtime.overtimeType];
   }
 
   formatDuration(totalMinutes: number): string {

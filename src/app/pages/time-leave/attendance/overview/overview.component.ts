@@ -12,7 +12,7 @@ import { attendanceRecords } from '../../../../data/attendance/attendance.data';
 import { dailyAttendanceRecords } from '../../../../data/attendance/daily-attendance.data';
 import { LeaveDetailDialogComponent } from '../../../../shared/dialog/leave-detail-dialog/leave-detail-dialog.component';
 import { OvertimeDetailDialogComponent } from '../../../../shared/dialog/overtime-detail-dialog/overtime-detail-dialog.component';
-import type { OvertimeRequestRecord } from '../../../../models/overtime/overtime.model';
+import type { Overtime } from '../../../../models/overtime/overtime.model';
 import { AttendanceMonthDetailDialogComponent, type DailyAttendanceRow } from '../../../../shared/dialog/attendance-month-detail-dialog/attendance-month-detail-dialog.component';
 import { SkeletonLoaderComponent } from '../../../../shared/components/skeleton-loader/skeleton-loader.component';
 
@@ -31,7 +31,7 @@ export class OverviewComponent implements AfterViewInit, OnInit {
   }
 
   selectedLeave: LeaveApplication | null = null;
-  selectedOvertime: OvertimeRequestRecord | null = null;
+  selectedOvertime: Overtime | null = null;
   selectedDailyRecordsEmployee: Employee | null = null;
   @ViewChild('calendarScroller') private calendarScroller?: ElementRef<HTMLDivElement>;
   
@@ -289,7 +289,7 @@ export class OverviewComponent implements AfterViewInit, OnInit {
     if (overtime) this.openOvertimeDetails(overtime);
   }
 
-  openOvertimeDetails(request: OvertimeRequestRecord): void {
+  openOvertimeDetails(request: Overtime) {
     this.selectedOvertime = request;
   }
 

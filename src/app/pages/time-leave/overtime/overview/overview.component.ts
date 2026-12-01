@@ -1,66 +1,155 @@
-import { OnInit, Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { SkeletonLoaderComponent } from '../../../../shared/components/skeleton-loader/skeleton-loader.component';
+import { AfterViewInit, Component, OnInit, ViewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { MatPaginator } from '@angular/material/paginator';
+import { MatSort } from '@angular/material/sort';
+import { MatTableDataSource } from '@angular/material/table';
 import { MaterialImports, MaterialProviders } from '../../../../shared/material-imports';
-import { departments } from '../../../../data/workforce/departments.data';
-import { overtimeRequests } from '../../../../data/overtime/overtime-requests.data';
-import type { OvertimeRequestRecord, OvertimeStatus, OvertimeType } from '../../../../models/overtime/overtime.model';
+import { SkeletonLoaderComponent } from '../../../../shared/components/skeleton-loader/skeleton-loader.component';
 import { OvertimeDetailDialogComponent } from '../../../../shared/dialog/overtime-detail-dialog/overtime-detail-dialog.component';
+import { OvertimeApiService } from '../../../../services/api/overtime.service';
+import { DepartmentsApiService } from '../../../../services/api/departments.service';
+import { ToastService } from '../../../../shared/components/toast/toast.service';
+import type { Department } from '../../../../models/workforce/department.model';
+import type { Overtime, OvertimeStatus, OvertimeType } from '../../../../models/overtime/overtime.model';
+
+type OvertimeOverview = Overtime & { statusClass: string };
 
 @Component({
   selector: 'app-overview',
   standalone: true,
   imports: [...MaterialImports, CommonModule, FormsModule, RouterLink, OvertimeDetailDialogComponent, SkeletonLoaderComponent],
-  providers: [...MaterialProviders],
+  providers: [...MaterialProviders, OvertimeApiService, DepartmentsApiService],
   templateUrl: './overview.component.html',
   styleUrl: './overview.component.scss',
 })
-export class OverviewComponent implements OnInit {
-  loading = true;
+export class OverviewComponent implements OnInit, AfterViewInit {
+  @ViewChild(MatPaginator) paginator!: MatPaginator;
+  @ViewChild(MatSort) sort!: MatSort;
 
-  ngOnInit(): void {
-    window.setTimeout(() => this.loading = false, 3000);
+  constructor(
+    private apiService: OvertimeApiService,
+    private departmentApiService: DepartmentsApiService,
+    private toastService: ToastService
+  ) {}
+
+  loading = true;
+  overtimeList = new MatTableDataSource<OvertimeOverview>([]);
+  departmentList: Department[] = [];
+  selectedLeave: OvertimeOverview | null = null;
+  statuses: OvertimeStatus[] = ['Pending', 'Approved', 'Rejected', 'Paid'];
+  filter: { search: string; status: string; departmentId: string } = {
+    search: '',
+    status: '',
+    departmentId: ''
+  };
+  meta: { total?: number; page?: number; pageSize?: number; sortBy?: string; sortDir?: string } = {
+    page: 1,
+    pageSize: 10
+  };
+
+  ngOnInit() {
+    this.getDepartmentList();
+    this.getOvertimeRequests();
   }
 
-  readonly overtimeRequests = overtimeRequests;
-  readonly departments = departments.filter(department => department.active);
-  readonly statuses: OvertimeStatus[] = ['Pending', 'Approved', 'Rejected', 'Paid'];
+  ngAfterViewInit() {
+    this.paginator.page.subscribe(() => {
+      this.meta.pageSize = this.paginator.pageSize;
+      this.meta.page = this.paginator.pageIndex + 1;
+      this.getOvertimeRequests();
+    });
+  }
 
-  searchText = '';
-  selectedDepartmentIds: string[] = [];
-  selectedStatuses: OvertimeStatus[] = [];
-  selectedStartDate: Date | null = null;
-  selectedEndDate: Date | null = null;
-  selectedRequest: OvertimeRequestRecord | null = null;
-
-  get filteredRequests(): OvertimeRequestRecord[] {
-    const query = this.searchText.trim().toLowerCase();
-    return this.overtimeRequests.filter(request => {
-      const matchesQuery = !query || [
-        request.id, request.employeeId, request.employeeName, request.departmentName,
-        this.overtimeTypeLabel(request.overtimeType), request.description
-      ].some(value => value.toLowerCase().includes(query));
-      const matchesDepartment = this.selectedDepartmentIds.length === 0
-        || this.selectedDepartmentIds.includes(request.departmentId);
-      const matchesStatus = this.selectedStatuses.length === 0 || this.selectedStatuses.includes(request.status);
-      const matchesStartDate = !this.selectedStartDate || request.overtimeDate >= this.dateKey(this.selectedStartDate);
-      const matchesEndDate = !this.selectedEndDate || request.overtimeDate <= this.dateKey(this.selectedEndDate);
-      return matchesQuery && matchesDepartment && matchesStatus && matchesStartDate && matchesEndDate;
+  getOvertimeRequests() {
+    this.loading = true;
+    this.apiService.getAllOvertime(this.filter).subscribe({
+      next: response => {
+        console.log("this.overtimeList", response?.data)
+        const requests: Overtime[] = response?.data ?? [];
+        this.overtimeList.data = requests.map(request => ({
+          ...request,
+          statusClass: this.getStatusClass(request.status)
+        }));
+        this.meta.total = response?.meta?.total ?? this.overtimeList.data.length;
+        this.loading = false;
+      },
+      error: error => {
+        this.toastService.show({
+          title: error?.error?.code || 'Error',
+          message: error?.error?.message || 'Unable to load overtime requests.',
+          icon: 'danger'
+        });
+        this.loading = false;
+      }
     });
   }
 
   get pendingCount(): number {
-    return this.overtimeRequests.filter(request => request.status === 'Pending').length;
+    return this.overtimeList.data.filter(request => request.status === 'Pending').length;
   }
 
   get approvedCount(): number {
-    return this.overtimeRequests.filter(request => request.status === 'Approved').length;
+    return this.overtimeList.data.filter(request => request.status === 'Approved').length;
   }
 
   get totalNetMinutes(): number {
-    return this.overtimeRequests.reduce((total, request) => total + request.netMinutes, 0);
+    return this.overtimeList.data.reduce((total, request) => total + request.netMinutes, 0);
+  }
+
+  getDepartmentList() {
+    this.departmentApiService.getAllDepartments(null).subscribe({
+      next: response => this.departmentList = (response?.data ?? []).filter((department: Department) => department.active),
+      error: error => this.toastService.show({
+        title: error?.error?.code || 'Error',
+        message: error?.error?.message || 'Unable to load departments.',
+        icon: 'danger'
+      })
+    });
+  }
+
+  onSortChange(event: { active: string; direction: string }) {
+    this.meta.sortBy = event.active;
+    this.meta.sortDir = event.direction.toUpperCase() || 'ASC';
+    this.getOvertimeRequests();
+  }
+
+  applyFilter(field: 'search' | 'status' | 'departmentId', value: string) {
+    this.filter[field] = value;
+    this.meta.page = 1;
+    if (this.paginator) this.paginator.pageIndex = 0;
+    this.getOvertimeRequests();
+  }
+
+  resetFilter() {
+    this.filter = { search: '', status: '', departmentId: '' };
+    this.meta.page = 1;
+    if (this.paginator) this.paginator.pageIndex = 0;
+    this.getOvertimeRequests();
+  }
+
+  openOvertimeDetailDialog(id: string | undefined) {
+    if (!id) return;
+    this.apiService.getOvertime(id).subscribe({
+      next: response => {
+        const request = response?.data as Overtime;
+        this.selectedLeave = {
+          ...request,
+          statusClass: this.getStatusClass(request.status)
+        };
+      console.log("selectedLeave", this.selectedLeave)
+      },
+      error: error => this.toastService.show({
+        title: error?.error?.code || 'Error',
+        message: error?.error?.message || 'Unable to load overtime request details.',
+        icon: 'danger'
+      })
+    });
+  }
+
+  closeOvertimeDialog() {
+    this.selectedLeave = null;
   }
 
   overtimeTypeLabel(type: OvertimeType): string {
@@ -80,35 +169,24 @@ export class OverviewComponent implements OnInit {
     return `${minutes}m`;
   }
 
-  statusClass(status: OvertimeStatus): string {
-    switch (status) {
-      case 'Pending': return 'bg-light-info text-info';
-      case 'Approved': return 'bg-light-primary text-primary';
-      case 'Rejected': return 'bg-light-danger text-danger';
-      case 'Paid': return 'bg-light-success text-success';
-    }
+  getStatusClass(status: string): string {
+    const classes: Record<string, string> = {
+      PENDING: 'bg-light-info text-info',
+      APPROVED: 'bg-light-primary text-primary',
+      REJECTED: 'bg-light-danger text-danger',
+      PAID: 'bg-light-success text-success',
+      CANCELLED: 'bg-light-disabled text-dark'
+    };
+    return classes[status?.toUpperCase()] ?? 'bg-light-disabled text-dark';
   }
 
-  openRequestDetails(request: OvertimeRequestRecord): void {
-    this.selectedRequest = request;
-  }
-
-  closeRequestDetails(): void {
-    this.selectedRequest = null;
-  }
-
-  clearFilters(): void {
-    this.searchText = '';
-    this.selectedDepartmentIds = [];
-    this.selectedStatuses = [];
-    this.selectedStartDate = null;
-    this.selectedEndDate = null;
-  }
-
-  private dateKey(date: Date): string {
-    const year = date.getFullYear();
-    const month = String(date.getMonth() + 1).padStart(2, '0');
-    const day = String(date.getDate()).padStart(2, '0');
-    return `${year}-${month}-${day}`;
+  private normalizeStatus(status: string): OvertimeStatus {
+    const statuses: Record<string, OvertimeStatus> = {
+      PENDING: 'Pending',
+      APPROVED: 'Approved',
+      REJECTED: 'Rejected',
+      PAID: 'Paid'
+    };
+    return statuses[status?.toUpperCase()] ?? status as OvertimeStatus;
   }
 }

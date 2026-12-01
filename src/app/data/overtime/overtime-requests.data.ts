@@ -1,6 +1,6 @@
-import type { OvertimeRequestRecord } from '../../models/overtime/overtime.model';
+import type { Overtime } from '../../models/overtime/overtime.model';
 
-export const overtimeRequests: OvertimeRequestRecord[] = [
+export const overtimeRequests: Overtime[] = [
   {
     id: 'OT-0001',
     requestDate: '2026-10-05',

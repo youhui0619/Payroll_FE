@@ -1,24 +1,21 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, ViewChild } from '@angular/core';
 import { FormControl, FormGroup, FormGroupDirective, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
+import { Router } from '@angular/router';
 import { MaterialImports, MaterialProviders } from '../../../../shared/material-imports';
-import { DropzoneComponent } from '../../../../shared/dropzone/dropzone.component';
-import { DepartmentsApiService } from '../../../../services/api/departments.service';
 import { EmployeesApiService } from '../../../../services/api/employees.service';
 import { OvertimeApiService } from '../../../../services/api/overtime.service';
 import { PayrollSettingApiService } from '../../../../services/api/payroll-setting.service';
 import { ToastService } from '../../../../shared/components/toast/toast.service';
-import type { Department } from '../../../../models/workforce/department.model';
 import type { EmployeeOverview } from '../../../../models/workforce/employee.model';
 import type { PayrollSetting } from '../../../../models/payroll/payroll-settings.model';
-import type { OvertimeRequestRecord, OvertimeType } from '../../../../models/overtime/overtime.model';
+import type { OvertimeType } from '../../../../models/overtime/overtime.model';
 
 @Component({
   selector: 'app-create',
   standalone: true,
-  imports: [...MaterialImports, CommonModule, ReactiveFormsModule, DropzoneComponent],
-  providers: [...MaterialProviders, DepartmentsApiService, EmployeesApiService, OvertimeApiService, PayrollSettingApiService],
+  imports: [...MaterialImports, CommonModule, ReactiveFormsModule],
+  providers: [...MaterialProviders, EmployeesApiService, OvertimeApiService, PayrollSettingApiService],
   templateUrl: './create.component.html',
   styleUrl: './create.component.scss'
 })
@@ -27,23 +24,16 @@ export class CreateComponent implements OnInit {
 
   constructor(
     private router: Router,
-    private route: ActivatedRoute,
     private apiService: OvertimeApiService,
     private employeeApiService: EmployeesApiService,
-    private departmentApiService: DepartmentsApiService,
     private payrollSettingApiService: PayrollSettingApiService,
     private toastService: ToastService
   ) {}
 
-  departmentList: Department[] = [];
   employeeList: EmployeeOverview[] = [];
   employeeSearch = new FormControl<EmployeeOverview | string>('');
   payrollSetting: PayrollSetting | null = null;
   submitting = false;
-  submitted = false;
-  createdOvertime: OvertimeRequestRecord | null = null;
-  preselectedEmployeeNo = '';
-  preselectedDate: Date | null = null;
   breakDurationMinutess = [0, 15, 30, 45, 60];
 
   form = new FormGroup({
@@ -62,13 +52,8 @@ export class CreateComponent implements OnInit {
   });
 
   ngOnInit() {
-    this.getDepartmentList();
     this.getEmployeeList();
     this.getPayrollSetting();
-    this.route.queryParamMap.subscribe(params => {
-      this.preselectedEmployeeNo = params.get('employeeId') ?? '';
-      this.preselectedDate = this.dateFromKey(params.get('date'));
-    });
   }
 
   get overtimeTypes(): { value: OvertimeType; label: string; multiplier: number | null }[] {
@@ -138,23 +123,6 @@ export class CreateComponent implements OnInit {
     return this.employeeList.find(employee => employee.id === this.form.controls.employeeId.value);
   }
 
-  getDepartmentList() {
-    this.departmentApiService.getAllDepartments(null).subscribe({
-      next: (response) => {
-        const departments: Department[] = response?.data ?? [];
-        this.departmentList = departments.filter(department => department.active);
-        console.log("departmentList:", this.departmentList);
-      },
-      error: (error) => {
-        this.toastService.show({
-          title: error.error.code,
-          message: error.error.message,
-          icon: 'danger'
-        });
-      },
-    });
-  }
-
   getEmployeeList() {
     this.employeeApiService.getAllEmployees(null).subscribe({
       next: (response) => {
@@ -207,8 +175,6 @@ export class CreateComponent implements OnInit {
   }
 
   onSubmit(form: FormGroup) {
-    this.submitted = true;
-    this.createdOvertime = null;
     if (this.submitting) return;
     if (form.invalid) {
       form.markAllAsTouched();
@@ -281,13 +247,6 @@ export class CreateComponent implements OnInit {
     if (hours && minutes) return `${hours} hours ${minutes} minutes`;
     if (hours) return `${hours} hours`;
     return `${minutes} minutes`;
-  }
-
-  private dateFromKey(dateKey: string | null): Date | null {
-    if (!dateKey) return null;
-    const [year, month, day] = dateKey.split('-').map(Number);
-    if (!year || !month || !day) return null;
-    return new Date(year, month - 1, day);
   }
 
   private timeKey(time: Date): string {

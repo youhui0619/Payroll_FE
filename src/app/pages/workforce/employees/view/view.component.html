@@ -941,6 +941,6 @@
 </div>
 
 @if (selectedOvertimeRequest; as request) {
-  <app-overtime-detail-dialog [request]="request" (closed)="closeOvertimeDetails()"></app-overtime-detail-dialog>
+  <app-overtime-detail-dialog [overtime]="request" (closed)="closeOvertimeDetails()"></app-overtime-detail-dialog>
 }
 }
