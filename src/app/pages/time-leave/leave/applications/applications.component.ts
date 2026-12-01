@@ -65,7 +65,10 @@ export class ApplicationsComponent implements OnInit {
     this.apiService.getAllLeaveApplications(this.filter).subscribe({
       next: (response) => {
         console.log("response", response)
-        this.leaveApplications.data = response.data.length > 0 ? response.data : [];
+        this.leaveApplications.data = (response.data ?? []).map((leave: LeaveApplication) => ({
+          ...leave,
+          statusClass: leave.statusClass || this.getStatusClass(leave.status),
+        }));
         this.meta.total = response.meta.total
         this.loading = false;
         console.log("leaveApplications", this.leaveApplications)
@@ -103,7 +106,10 @@ export class ApplicationsComponent implements OnInit {
     this.apiService.getLeaveApplication(id).subscribe({
       next: (response) => {
         console.log("response", response)
-        this.selectedLeave = response.data;
+        this.selectedLeave = {
+          ...response.data,
+          statusClass: response.data.statusClass || this.getStatusClass(response.data.status),
+        };
         console.log("this.selectedLeave", this.selectedLeave)
       },
       error: (error) => {
@@ -117,6 +123,28 @@ export class ApplicationsComponent implements OnInit {
     });
   }
 
+  private getStatusClass(status: string): string {
+    const classes: Record<string, string> = {
+      PENDING: 'bg-light-info text-info',
+      APPROVED: 'bg-light-primary text-primary',
+      REJECTED: 'bg-light-danger text-danger',
+      CANCELLED: 'bg-light-disabled text-dark',
+    };
+
+    return classes[status?.toUpperCase()] ?? 'bg-light-disabled text-dark';
+  }
+
+
+  get statusClass(): string {
+    const classes: any = {
+      PENDING: 'bg-light-info text-info',
+      APPROVED: 'bg-light-primary text-primary',
+      REJECTED: 'bg-light-danger text-danger',
+      CANCELLED: 'bg-light-ghost text-dark',
+    };
+    return classes
+  }
+  
   // decideLeave(decision: { status: 'Approved' | 'Rejected'; comment: string }): void {
   //   const leave = this.activeLeave;
   //   if (!leave) return;

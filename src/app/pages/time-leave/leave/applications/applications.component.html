@@ -194,7 +194,7 @@
                         }
                       </td>
                       <td class="text-muted">{{ leave.days ?? leave.daysTaken }} days</td>
-                      <td class="text-muted"><span class="chip" [ngClass]="leave.status == 'APPROVED' ? 'bg-light-primary text-primary' : 'text-danger bg-light-danger'">{{ leave.status | titlecase }}</span></td>
+                      <td class="text-muted"><span class="chip" [ngClass]="leave.statusClass">{{ leave.status | titlecase }}</span></td>
                       <td class="text-muted">
                         <button
                           type="button"
@@ -208,7 +208,7 @@
                             type="button"
                             class="text-muted action-btn"
                             mat-icon-button
-                            [routerLink]="['/time-leave/leave/edit', leave.reference]">
+                            [routerLink]="['/time-leave/leave/edit', leave.id]">
                             <tabler-icon icon="edit"></tabler-icon>
                           </button>
                         }
@@ -240,7 +240,7 @@
 @if (selectedLeave; as leave) {
   <app-leave-detail-dialog
     [data]="leave"
-    [showDecisionActions]="leave.status.toUpperCase() === 'PENDING'"
+    [showDecisionActions]="leave.status.toUpperCase() === 'CANCELLED'"
     (closed)="closeLeaveDialog()">
   </app-leave-detail-dialog>
 }

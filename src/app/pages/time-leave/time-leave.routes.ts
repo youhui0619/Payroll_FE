@@ -37,7 +37,7 @@ export const TIME_LEAVE_ROUTES: Routes = [
     component: LeaveCreateComponent
   },
   {
-    path: 'leave/edit/:reference',
+    path: 'leave/edit/:id',
     component: LeaveEditComponent
   },
   {

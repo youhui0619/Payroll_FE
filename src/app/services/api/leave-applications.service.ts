@@ -51,20 +51,25 @@ export class LeaveApplicationApiService {
     });
   }
 
+  updateLeaveApplication(id: any, data: any): Observable<any> {
+    return this.http.patch(environment.apiURL + '/leave/applications/'+id, data,  {
+      headers: this.getHeaders()
+    });
+  }
   leaveSubmit(id: any): Observable<any> {
-    return this.http.post(environment.apiURL + '/leave/applications/'+id+'/submit', {
+    return this.http.post(environment.apiURL + '/leave/applications/'+id+'/submit', null, {
       headers: this.getHeaders()
     });
   }
 
-  leaveDecision(id: any): Observable<any> {
-    return this.http.post(environment.apiURL + '/leave/applications/'+id+'/decision', {
+  leaveDecision(id: any, data: any): Observable<any> {
+    return this.http.post(environment.apiURL + '/leave/applications/'+id+'/decision', data, {
       headers: this.getHeaders()
     });
   }
   
   leaveCancel(id: any): Observable<any> {
-    return this.http.post(environment.apiURL + '/leave/applications/'+id+'/cancel', {
+    return this.http.post(environment.apiURL + '/leave/applications/'+id+'/cancel', null,  {
       headers: this.getHeaders()
     });
   }

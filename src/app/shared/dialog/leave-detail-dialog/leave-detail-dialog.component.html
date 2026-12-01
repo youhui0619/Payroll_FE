@@ -116,11 +116,11 @@
             </mat-form-field>
           </div>
           <div class="decision-actions">
-            <button type="button" class="decision-button reject-button" (click)="decide('Rejected')">
+            <button type="button" class="decision-button reject-button" (click)="decide('REJECT', data.id)">
               <tabler-icon icon="x" [size]="16"></tabler-icon>
               Reject
             </button>
-            <button type="button" class="decision-button approve-button" (click)="decide('Approved')" [disabled]="!decisionComment.trim()">
+            <button type="button" class="decision-button approve-button" (click)="decide('APPROVE', data.id)" [disabled]="!decisionComment.trim()">
               <tabler-icon icon="check" [size]="16"></tabler-icon>
               Approve
             </button>
