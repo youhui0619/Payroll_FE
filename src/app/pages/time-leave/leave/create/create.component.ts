@@ -4,9 +4,8 @@ import { FormControl, FormGroup, FormGroupDirective, ReactiveFormsModule, Valida
 import { ActivatedRoute, Router } from '@angular/router';
 import { MaterialImports, MaterialProviders } from '../../../../shared/material-imports';
 import { departments } from '../../../../data/workforce/departments.data';
-import { employees } from '../../../../data/workforce/employees.data';
 import { leaveApplications } from '../../../../data/leave/leave-applications.data';
-import type { Employee, EmployeeOverview } from '../../../../models/workforce/employee.model';
+import type { EmployeeOverview } from '../../../../models/workforce/employee.model';
 import type { LeavePolicy } from '../../../../models/leave/leave-policy.model';
 import type { LeaveApplication } from '../../../../models/leave/leave.model';
 import { DropzoneComponent } from '../../../../shared/dropzone/dropzone.component';
@@ -37,7 +36,7 @@ export class CreateComponent {
     private toastService: ToastService
   ) {
     // this.route.queryParamMap.subscribe(params => {
-    //   const employee = this.employees.find(item => item.employeeNo === params.get('employeeId'));
+    //   const employee = this.employeeList.find(item => item.id === params.get('employeeId'));
     //   const selectedDate = this.dateFromKey(params.get('date'));
     //   if (employee) {
     //     const department = this.departments.find(item => item.name === employee.department);
@@ -60,7 +59,6 @@ export class CreateComponent {
 
 
   readonly departments = departments.filter(department => department.active);
-  employees = employees;
   createdLeave: LeaveApplication | null = null;
 
   form = new FormGroup({
@@ -128,15 +126,15 @@ export class CreateComponent {
     );
   }
 
-  employeeDisplayName = (value: Employee | string | null): string => {
+  employeeDisplayName = (value: EmployeeOverview | string | null): string => {
     if (value && typeof value === 'object') return `${value.employeeNo} - ${value.name}`;
     if (!value) return '';
-    const employee = this.employeeList.find(item => item.employeeNo === value);
+    const employee = this.employeeList.find(item => item.id === value);
     return employee ? `${employee.employeeNo} - ${employee.name}` : value;
   };
 
   get selectedEmployee(): EmployeeOverview | undefined {
-    return this.employeeList.find(employee => employee.employeeNo === this.form.controls.employeeId.value);
+    return this.employeeList.find(employee => employee.id === this.form.controls.employeeId.value);
   }
 
   get selectedLeavePolicy() {
@@ -154,7 +152,7 @@ export class CreateComponent {
   }
 
   onEmployeeSelected(employee: EmployeeOverview): void {
-    this.form.controls.employeeId.setValue(employee.employeeNo);
+    this.form.controls.employeeId.setValue(employee.id);
     this.employeeSearch.setValue(employee);
     this.getLeavePolicyList(employee.id);
   }
@@ -217,7 +215,7 @@ export class CreateComponent {
         this.formDirective.resetForm();
         this.submitting = false;
         setTimeout(() => {
-          this.router.navigate(['/settings/commission-incentives/overview']);
+          this.router.navigate(['/time-leave/leave/applications']);
         }, 1000);
       },
       error: (error) => {

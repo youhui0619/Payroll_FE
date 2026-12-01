@@ -111,51 +111,45 @@
 </div>
 }
 
-<div class="row mt-4">
-  <div class="d-flex align-items-center flex-wrap gap-2">
-    <mat-form-field
-      appearance="outline"
-      class="form-input"
-      subscriptSizing="dynamic">
-      <input type="text" matInput placeholder="Search...">
-      <span matTextPrefix class="text-muted me-2">
-        <tabler-icon icon="search" [size]="16"></tabler-icon>
-      </span>
-    </mat-form-field>
+<div class="row g-2 align-items-start">
+    <div class="col-12 col-sm-6 col-md-5 col-lg-5">
+      <mat-form-field appearance="outline"
+        class="form-input w-100"
+        subscriptSizing="dynamic">
+        <input type="text" matInput placeholder="Search..." [ngModel]="filter.search" (ngModelChange)="applyFilter('search', $event)">
+        <span matTextPrefix class="text-muted me-2">
+            <tabler-icon icon="search" [size]="16"></tabler-icon>
+        </span>
+      </mat-form-field>
+    </div>
 
-    <mat-form-field
-      appearance="outline"
-      class="form-input"
-      subscriptSizing="dynamic">
-      <mat-select
-        placeholder="Select Department"
-        multiple
-        [value]="selectedDepartments"
-        (selectionChange)="selectedDepartments = $event.value">
-        @for (department of departments; track department) {
-          <mat-option [value]="department">{{ department }}</mat-option>
-        }
-      </mat-select>
-    </mat-form-field>
+    <div class="col-12 col-sm-6 col-md-3 col-lg-3">
+      <mat-form-field appearance="outline" class="form-input w-100" subscriptSizing="dynamic">
+        <mat-select placeholder="Select department" [ngModel]="filter.departmentId" (ngModelChange)="applyFilter('departmentId', $event)">
+          @for (department of departmentList; track department) {
+            <mat-option [value]="department.id">{{ department.name }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    </div>
 
-    <mat-form-field
-      appearance="outline"
-      class="form-input"
-      subscriptSizing="dynamic">
-      <mat-select placeholder="Select Month" [value]="currentDate.getMonth() + 1" (selectionChange)="setMonth($event.value)">
-        @for (month of months; track month) {
-          <mat-option [value]="month.value">{{ month.label }}</mat-option>
-        }
-      </mat-select>
-    </mat-form-field>
-
-    <mat-form-field
-      appearance="outline"
-      class="form-input"
-      subscriptSizing="dynamic">
-      <mat-select placeholder="Select Year" [value]="currentDate.getFullYear()" (selectionChange)="setYear($event.value)">
+  <div class="col-12 col-sm-6 col-md-3 col-lg-3">
+      <mat-form-field appearance="outline" class="form-input w-100" subscriptSizing="dynamic">
+      <mat-select placeholder="Year" [value]="filter.year" (selectionChange)="applyFilter('year', $event.value)">
+        <mat-option value="">All years</mat-option>
         @for (year of years; track year) {
           <mat-option [value]="year">{{ year }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+  </div>
+
+  <div class="col-12 col-sm-6 col-md-3 col-lg-3">
+      <mat-form-field appearance="outline" class="form-input w-100" subscriptSizing="dynamic">
+      <mat-select placeholder="Month" [value]="filter.month" (selectionChange)="applyFilter('month', $event.value)">
+        <mat-option value="">All months</mat-option>
+        @for (month of months; track month.value) {
+          <mat-option [value]="month.value">{{ month.label }}</mat-option>
         }
       </mat-select>
     </mat-form-field>
@@ -167,46 +161,45 @@
     <div class="card">
       <div class="card-header mb-3">
         <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
-          <h6 class="fs-14 fw-400 text-muted my-0"><span class="fw-550 text-primary">All ({{ filteredEmployees.length }})</span></h6>
+          <h6 class="fs-14 fw-400 text-muted my-0"><span class="fw-550 text-primary">All ()</span></h6>
           <div class="d-flex align-items-center flex-wrap gap-2">
             <mat-form-field appearance="outline" class="form-input column-picker" subscriptSizing="dynamic">
               <mat-select [(ngModel)]="selectedLeaveColumns" multiple placeholder="Select leave columns">
                 <mat-select-trigger>{{ selectedLeaveColumns.length }} leave types selected</mat-select-trigger>
-                @for (column of leaveColumnOptions; track column) {
-                  <mat-option [value]="column.id">
-                    {{ column.label }}
+                @for (policy of leavePolicyList; track policy.id) {
+                  <mat-option [value]="policy.id">
+                    {{ policy.name }}
                   </mat-option>
                 }
               </mat-select>
             </mat-form-field>
-            <button mat-flat-button color="primary-outline" class="btn-sm px-2 me-2"><tabler-icon icon="x" [size]="16"></tabler-icon> Clear</button>
-            <button mat-flat-button color="primary-outline" class="btn-sm px-2 me-2"><tabler-icon icon="upload" [size]="16"></tabler-icon> Import</button>
-            <button mat-flat-button color="primary-outline" class="btn-sm px-2 me-2"> <tabler-icon icon="download" [size]="16"></tabler-icon> Export</button>
+                <button mat-flat-button color="primary-outline" class="btn-sm" (click)="resetFilter()">
+                    <tabler-icon icon="x" [size]="16"></tabler-icon>
+                    Clear
+                </button>
+                <button mat-flat-button color="primary-outline" class="btn-sm">
+                    <tabler-icon icon="upload" [size]="16"></tabler-icon>
+                    Import
+                </button>
+                <button mat-flat-button color="primary-outline" class="btn-sm">
+                    <tabler-icon icon="download" [size]="16"></tabler-icon>
+                    Export
+                </button>
+            </div>
           </div>
         </div>
-      </div>
       <div class="card-body">
         <div class="material-datatables table-responsive">
           @if (loading) {
-            <app-skeleton-loader [rows]="7" [columns]="3 + (isLeaveColumnVisible('annual') ? 3 : 0) + (isLeaveColumnVisible('medical') ? 3 : 0)"></app-skeleton-loader>
+            <app-skeleton-loader [rows]="7" [columns]="3 + selectedLeavePolicies.length * 3"></app-skeleton-loader>
           } @else {
-<table matSort class="mat-sort table no-wrap w-100 text-left leave-balance-table" matSort>
+          <table class="mat-sort table no-wrap w-100 text-left leave-balance-table" matSort>
             <thead>
               <tr>
                 <th class="text-dark sticky-col sticky-col-employee border-right" mat-sort-header="assigned">Employee</th>
-                @if (isLeaveColumnVisible('annual')) {
+                @for (policy of selectedLeavePolicies; track policy.id) {
                   <th class="text-dark text-nowrap text-center leave-group-header border-right" colspan="3">
-                    <span>Annual Leave</span>
-                    <span class="leave-subheading">
-                      <span>Entitled</span>
-                      <span>Taken</span>
-                      <span>Balance</span>
-                    </span>
-                  </th>
-                }
-                @if (isLeaveColumnVisible('medical')) {
-                  <th class="text-dark text-nowrap text-center leave-group-header border-right" colspan="3">
-                    <span>Medical Leave</span>
+                    <span>{{ policy.name }}</span>
                     <span class="leave-subheading">
                       <span>Entitled</span>
                       <span>Taken</span>
@@ -220,30 +213,28 @@
             </thead>
             <tbody>
 
-              @for (employee of filteredEmployees; track employee.employeeNo) {
+              @for (leave of leaveOverview.data; track leave.id) {
                 <tr>
-                  <td class="text-muted sticky-col sticky-col-employee border-right" [routerLink]="['/workforce/employees/view', employee.employeeNo]">
+                  <td class="text-muted sticky-col sticky-col-employee border-right" [routerLink]="['/workforce/employees/view', leave.employeeNo]">
                     <div class="d-flex align-items-center justify-content-start">
-                      <div class="initial-avatar me-3">{{ employee.initials }}</div>
+                      <div class="initial-avatar me-3">{{ initials(leave.name) }}</div>
                       <div>
-                        <p class="text-dark my-0">{{ employee.name }}</p>
-                        <p class="fs-10 fw-300 text-muted my-0">{{ employee.employeeNo }}</p>
+                        <p class="text-dark my-0">{{ leave.name }}</p>
+                        <p class="fs-10 fw-300 text-muted my-0">{{ leave.employeeNo }}</p>
                       </div>
                     </div>
                   </td>
-                  @if (isLeaveColumnVisible('annual')) {
-                    <td class="text-muted text-center leave-value-cell">{{ leaveBalancesFor(employee.employeeNo).annual.entitled | number:'1.1-1' }}</td>
-                    <td class="text-muted text-center leave-value-cell">{{ leaveBalancesFor(employee.employeeNo).annual.taken | number:'1.1-1' }}</td>
-                    <td class="text-muted text-center leave-value-cell border-right"><span class="chip" [ngClass]="leaveBalanceClass(leaveBalancesFor(employee.employeeNo).annual.balance, leaveBalancesFor(employee.employeeNo).annual.entitled)">{{ leaveBalancesFor(employee.employeeNo).annual.balance | number:'1.1-1' }}</span></td>
+                  @for (policy of selectedLeavePolicies; track policy.id) {
+                    @let balance = leaveBalanceFor(leave, policy);
+                    <td class="text-muted text-center leave-value-cell">{{ (balance?.entitled ?? 0) | number:'1.1-1' }}</td>
+                    <td class="text-muted text-center leave-value-cell">{{ (balance?.taken ?? 0) | number:'1.1-1' }}</td>
+                    <td class="text-muted text-center leave-value-cell border-right">
+                      <span class="chip bg-light-primary text-primary">{{ (balance?.balance ?? 0) | number:'1.1-1' }}</span>
+                    </td>
                   }
-                  @if (isLeaveColumnVisible('medical')) {
-                    <td class="text-muted text-center leave-value-cell">{{ leaveBalancesFor(employee.employeeNo).medical.entitled | number:'1.1-1' }}</td>
-                    <td class="text-muted text-center leave-value-cell">{{ leaveBalancesFor(employee.employeeNo).medical.taken | number:'1.1-1' }}</td>
-                    <td class="text-muted text-center leave-value-cell border-right"><span class="chip" [ngClass]="leaveBalanceClass(leaveBalancesFor(employee.employeeNo).medical.balance, leaveBalancesFor(employee.employeeNo).medical.entitled)">{{ leaveBalancesFor(employee.employeeNo).medical.balance | number:'1.1-1' }}</span></td>
-                  }
-                  <td class="text-muted as-at-cell">30 Sep 2026</td>
+                  <td class="text-muted as-at-cell">{{ asAtDate | date:'dd/MM/yyyy' }}</td>
                   <td class="action-cell">
-                    <button class="text-muted action-btn" mat-icon-button [routerLink]="['/workforce/employees/view', employee.employeeNo]">
+                    <button class="text-muted action-btn" mat-icon-button [routerLink]="['/workforce/employees/view', leave.employeeNo]">
                       <tabler-icon icon="eye"></tabler-icon>
                     </button>
                   </td>
@@ -252,7 +243,7 @@
                 <tr>
                   <td
                     class="text-muted text-center py-4"
-                    [attr.colspan]="3 + (isLeaveColumnVisible('annual') ? 3 : 0) + (isLeaveColumnVisible('medical') ? 3 : 0)">
+                    [attr.colspan]="3 + selectedLeavePolicies.length * 3">
                     No employees to display.
                   </td>
                 </tr>

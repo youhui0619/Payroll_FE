@@ -51,13 +51,6 @@ export class LeaveApplicationApiService {
     });
   }
 
-
-  getAllPendingLeave(): Observable<any> {
-    return this.http.get(environment.apiURL + '/leave/pending', {
-      headers: this.getHeaders()
-    });
-  }
-  
   leaveSubmit(id: any): Observable<any> {
     return this.http.post(environment.apiURL + '/leave/applications/'+id+'/submit', {
       headers: this.getHeaders()
@@ -73,6 +66,30 @@ export class LeaveApplicationApiService {
   leaveCancel(id: any): Observable<any> {
     return this.http.post(environment.apiURL + '/leave/applications/'+id+'/cancel', {
       headers: this.getHeaders()
+    });
+  }
+
+  getAllPendingLeaveApplications(searchTerms: any): Observable<any> {
+    const params: any = Object.fromEntries(
+      Object.entries(searchTerms || {}).filter(
+        ([key, value]) =>
+          value !== '' && value !== null && value !== undefined
+    ));
+    return this.http.get(environment.apiURL + '/leave/pending/', {
+      headers: this.getHeaders(),
+      params
+    });
+  }
+
+  getLeaveOverview(searchTerms: any): Observable<any> {
+    const params: any = Object.fromEntries(
+      Object.entries(searchTerms || {}).filter(
+        ([key, value]) =>
+          value !== '' && value !== null && value !== undefined
+    ));
+    return this.http.get(environment.apiURL + '/leave/overview/', {
+      headers: this.getHeaders(),
+      params
     });
   }
 }

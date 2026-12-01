@@ -38,7 +38,7 @@
               (input)="onEmployeeSearchInput()">
             <mat-autocomplete #employeeAuto="matAutocomplete" [displayWith]="employeeDisplayName"
               (optionSelected)="onEmployeeSelected($event.option.value)">
-              @for (employee of filteredEmployees; track employee.employeeNo) {
+              @for (employee of filteredEmployees; track employee.id) {
                 <mat-option [value]="employee">{{ employee.employeeNo }} - {{ employee.name }}</mat-option>
               }
               @if (filteredEmployees.length === 0) {
