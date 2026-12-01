@@ -37,7 +37,7 @@
         </div>
       </section>
 
-      <section class="section-block">
+      <!-- <section class="section-block">
         <div class="section-heading"><h4 class="text-primary mb-0">Supporting documents</h4></div>
         <div class="detail-grid">
           @if (overtime.supportingDocuments.length) {
@@ -46,7 +46,7 @@
             <div class="detail-full-width"><p class="text-dark my-0 fw-500">No documents attached.</p></div>
           }
         </div>
-      </section>
+      </section> -->
 
       <section class="section-block">
         <div class="section-heading"><h4 class="text-primary mb-0">Submission and approval</h4></div>
@@ -66,9 +66,16 @@
               <textarea matInput id="overtime-review-comment" rows="2" [(ngModel)]="decisionComment" placeholder="Add a comment before approving"></textarea>
             </mat-form-field>
           </div>
+          
           <div class="decision-actions">
-            <button type="button" class="decision-button reject-button" (click)="decide('Rejected')"><tabler-icon icon="x" [size]="16"></tabler-icon> Reject</button>
-            <button type="button" class="decision-button approve-button" (click)="decide('Approved')" [disabled]="!decisionComment.trim()"><tabler-icon icon="check" [size]="16"></tabler-icon> Approve</button>
+            <button type="button" class="decision-button reject-button" (click)="decide('REJECT', overtime.id)">
+              <tabler-icon icon="x" [size]="16"></tabler-icon>
+              Reject
+            </button>
+            <button type="button" class="decision-button approve-button" (click)="decide('APPROVE', overtime.id)" [disabled]="!decisionComment.trim()">
+              <tabler-icon icon="check" [size]="16"></tabler-icon>
+              Approve
+            </button>
           </div>
         </section>
       }

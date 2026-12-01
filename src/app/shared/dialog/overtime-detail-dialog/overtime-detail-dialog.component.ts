@@ -3,6 +3,8 @@ import { Component, EventEmitter, HostListener, Input, Output } from '@angular/c
 import { FormsModule } from '@angular/forms';
 import { MaterialImports, MaterialProviders } from '../../material-imports';
 import type { Overtime, OvertimeStatus, OvertimeType } from '../../../models/overtime/overtime.model';
+import { ToastService } from '../../components/toast/toast.service';
+import { OvertimeApiService } from '../../../services/api/overtime.service';
 
 @Component({
   selector: 'app-overtime-detail-dialog',
@@ -18,6 +20,11 @@ export class OvertimeDetailDialogComponent {
   @Output() decisionMade = new EventEmitter<{ status: 'Approved' | 'Rejected'; comment: string }>();
 
   decisionComment = '';
+
+  constructor(
+    private apiService: OvertimeApiService,
+    private toastService: ToastService
+  ) {}
 
   get statusClass(): string {
     const classes: Record<OvertimeStatus, string> = {
@@ -50,8 +57,29 @@ export class OvertimeDetailDialogComponent {
     this.closed.emit();
   }
 
-  decide(status: 'Approved' | 'Rejected'): void {
-    this.decisionMade.emit({ status, comment: this.decisionComment.trim() });
+  
+  decide(status: any, id: any) {
+    const value = {
+      decision: status,
+      comment: this.decisionComment
+    }
+    this.apiService.overtimeDecision(id, value).subscribe({
+      next: (response) => {
+        this.toastService.show({
+        title: 'Success',
+        message: 'Leave has been ' + status.toLowerCase(),
+        icon: 'success'
+      });
+        console.log("response", response)
+      },
+      error: (error) => {
+        this.toastService.show({
+          title: error.error.code,
+          message: error.error.message,
+          icon: 'danger'
+        });
+      },
+    });
   }
 
   @HostListener('document:keydown.escape')
