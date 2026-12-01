@@ -2,39 +2,34 @@ import { CommonModule } from '@angular/common';
 import { Component, DestroyRef, OnInit, inject } from '@angular/core';
 import { FormArray, FormControl, FormGroup, FormRecord, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MaterialImports, MaterialProviders } from '../../../../shared/material-imports';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DropzoneComponent } from '../../../../shared/dropzone/dropzone.component';
-import { leavePolicies } from '../../../../data/leave/leave-policies.data';
 import type { LeavePolicy, LeaveServiceEntitlementTier } from '../../../../models/leave/leave-policy.model';
-import { departments } from '../../../../data/workforce/departments.data';
-import { positions } from '../../../../data/workforce/positions.data';
-import { workLocations } from '../../../../data/workforce/work-locations.data';
+import type { LeaveEntitlementPeriod } from '../../../../models/leave/leave.model';
+import type { EmployeeOverview } from '../../../../models/workforce/employee.model';
 import type { Department } from '../../../../models/workforce/department.model';
 import type { Position } from '../../../../models/workforce/position.model';
 import type { WorkLocation } from '../../../../models/workforce/work-location.model';
-import { overtimeBasisOptions, type OvertimeCalculationBasis } from '../../../../models/workforce/employee.model';
+import { bankOptions, countryOptions, emergencyContactRelationshipOptions, employmentStatuses, employmentTypes, genderOptions, maritalStatusOptions, nationalityOptions, overtimeBasisOptions, paymentMethodOptions, raceOptions, religionOptions, salaryTypeOptions, stateOptions, statutoryEntitlementOptions, type OvertimeCalculationBasis } from '../../../../models/workforce/employee.model';
 import type { EmploymentStatus, EmploymentType } from '../../../../models/workforce/employment-status.model';
-import { employmentStatuses, employmentTypes } from '../../../../data/workforce/options/employment-options.data';
-import { getEmployee } from '../../../../data/workforce/employees.data';
-import { commissionIncentiveSettings } from '../../../../data/commission/commission-incentive-settings.data';
-import { payrollSettings } from '../../../../data/payroll/payroll-settings.data';
-import { WORKING_SCHEDULE } from '../../../../data/working-schedule/working-schedule.data';
 import type {
   CommissionCalculationFrequency,
   CommissionCalculationMethod,
   CommissionIncentiveSetting
 } from '../../../../models/commission/commission-incentive-setting.model';
 import { NavigationService } from '../../../../services/navigation.service';
+import { EmployeesApiService } from '../../../../services/api/employees.service';
+import { ToastService } from '../../../../shared/components/toast/toast.service';
 import type { WorkingDayName, WorkingDaySchedule, WorkingSchedule } from '../../../../models/working-schedule/working-schedule.model';
-
-const statutoryEntitlementOptions = [
-  { code: 'EPF', name: 'EPF / KWSP', setting: 'includeEpf' },
-  { code: 'SOCSO', name: 'SOCSO / PERKESO', setting: 'includeSocso' },
-  { code: 'LHDN', name: 'LHDN (PCB / MTD)', setting: 'includePcb' },
-  { code: 'EIS', name: 'EIS / SIP', setting: 'includeEis' },
-  { code: 'HRD_CORP_LEVY', name: 'HRD Corp Levy', setting: 'includeHrdCorpLevy' },
-] as const;
+import { DepartmentsApiService } from '../../../../services/api/departments.service';
+import { PositionsApiService } from '../../../../services/api/positions.service';
+import { WorkLocationApiService } from '../../../../services/api/work-location.service';
+import { LeavePolicyApiService } from '../../../../services/api/leave-policy.service';
+import { PayrollSettingApiService } from '../../../../services/api/payroll-setting.service';
+import { CommissionSettingApiService } from '../../../../services/api/commission-setting.service';
+import { WorkScheduleSettingApiService } from '../../../../services/api/working-schedule-setting.service';
+import type { PayrollSetting } from '../../../../models/payroll/payroll-settings.model';
 
 type LeaveServiceTierForm = FormGroup<{
   serviceFrom: FormControl<number | null>;
@@ -77,51 +72,71 @@ function createWorkingScheduleForm(schedule: WorkingSchedule) {
 @Component({
   selector: 'app-edit',
   imports: [...MaterialImports, CommonModule, FormsModule, ReactiveFormsModule,  DropzoneComponent],
-  providers: [...MaterialProviders],
+  providers: [...MaterialProviders, EmployeesApiService, DepartmentsApiService, PositionsApiService, WorkLocationApiService, LeavePolicyApiService, PayrollSettingApiService, CommissionSettingApiService, WorkScheduleSettingApiService],
   templateUrl: './edit.component.html',
   styleUrl: './edit.component.scss'
 })
 export class EditComponent implements OnInit {
 
-  constructor(private readonly route: ActivatedRoute, private readonly destroyRef: DestroyRef) {
-    for (const policy of this.leavePolicies) {
-      if (policy.entitlementCalculationMethod === 'SERVICE') {
-        const tiers = new FormArray<LeaveServiceTierForm>((policy.serviceEntitlementTiers ?? []).map(createLeaveServiceTierForm));
-        this.employeeForm.controls.leave.controls.leaveServiceEntitlementTiers.addControl(policy.code, tiers);
-        this.updateLeaveServiceToValidators(policy.code);
-      } else {
-        this.employeeForm.controls.leave.controls.leaveEntitlementOverrides.addControl(
-          policy.code,
-          new FormControl<number | null>(policy.defaultEntitlement, [Validators.min(0)])
-        );
-      }
-    }
+  constructor(
+    private route: ActivatedRoute,
+    private destroyRef: DestroyRef,
+    private apiService: EmployeesApiService,
+    private departmentApiService: DepartmentsApiService,
+    private positionApiService: PositionsApiService,
+    private workLocationApiService: WorkLocationApiService,
+    private leavePolicyApiService: LeavePolicyApiService,
+    private payrollSettingApiService: PayrollSettingApiService,
+    private commissionSettingApiService: CommissionSettingApiService,
+    private workScheduleSettingApiService: WorkScheduleSettingApiService,
+    private toastService: ToastService,
+    private router: Router
+  ) {
   }
 
   private navigation = inject(NavigationService);
-  private readonly editingLeavePolicyCodes = new Set<string>();
+  private employeeRecordId = '';
+  private loadedEmployee: any = null;
+  submitting = false;
+  loadingLookups = true;
+  loadingEmployee = true;
+  private pendingLookupRequests = 7;
+  private editingLeavePolicyCodes = new Set<string>();
   
-  readonly departments: Department[] = departments.filter(department => department.active);
-  readonly positions: Position[] = positions;
-  readonly workLocations = workLocations;
-  readonly workLocationSearch = new FormControl<WorkLocation | string>('', { nonNullable: true });
-  readonly employmentStatuses = employmentStatuses;
-  readonly employmentTypes = employmentTypes;
-  readonly leavePolicies: LeavePolicy[] = leavePolicies.filter(policy => policy.active);
-  readonly commissionIncentiveSettings: CommissionIncentiveSetting[] = commissionIncentiveSettings;
-  readonly availableStatutoryEntitlements = statutoryEntitlementOptions.filter(option => payrollSettings[option.setting]);
-  readonly overtimeEnabledInPayrollSettings = payrollSettings.includeOvertime;
-  readonly overtimeBasisOptions = overtimeBasisOptions;
+  departmentList: Department[] = [];
+  positionList: Position[] = [];
+  workLocationList: WorkLocation[] = [];
+  managers: EmployeeOverview[] = [];
+  workLocationSearch = new FormControl<WorkLocation | string>('', { nonNullable: true });
+  employmentStatuses = employmentStatuses;
+  employmentTypes = employmentTypes;
+  leavePolicyList: LeavePolicy[] = [];
+  commissionIncentiveSettings: CommissionIncentiveSetting[] = [];
+  statutoryEntitlementList: typeof statutoryEntitlementOptions[number][] = [];
+  includeOvertime = false;
+  private workingScheduleSettings: Partial<Record<EmploymentType, WorkingSchedule>> = {};
+  overtimeBasisOptions = overtimeBasisOptions;
+  stateOptions = stateOptions;
+  countryOptions = countryOptions;
+  emergencyContactRelationshipOptions = emergencyContactRelationshipOptions;
+  paymentMethodOptions = paymentMethodOptions;
+  genderOptions = genderOptions;
+  nationalityOptions = nationalityOptions;
+  raceOptions = raceOptions;
+  religionOptions = religionOptions;
+  maritalStatusOptions = maritalStatusOptions;
+  salaryTypeOptions = salaryTypeOptions;
+  bankOptions = bankOptions;
 
   get selectedWorkLocation(): WorkLocation | undefined {
-    const locationId = this.employeeForm.controls.employment.controls.workLocationId.value;
-    return this.workLocations.find(location => location.id === locationId);
+    const locationId = this.form.controls.employment.controls.locationId.value;
+    return this.workLocationList.find(location => location.id === locationId);
   }
 
   get filteredWorkLocations(): WorkLocation[] {
     const searchValue = this.workLocationSearch.value;
     const query = typeof searchValue === 'string' ? searchValue.trim().toLowerCase() : '';
-    return this.workLocations.filter(location => !query || [
+    return this.workLocationList.filter(location => !query || [
       location.name,
       location.code,
       location.city,
@@ -129,107 +144,257 @@ export class EditComponent implements OnInit {
     ].some(value => value.toLowerCase().includes(query)));
   }
 
-  readonly workLocationDisplayName = (value: WorkLocation | string | null): string => {
+  workLocationDisplayName = (value: WorkLocation | string | null): string => {
     return value && typeof value === 'object' ? value.name : value ?? '';
   };
 
-  onWorkLocationSelected(location: WorkLocation): void {
-    this.employeeForm.controls.employment.controls.workLocationId.setValue(location.id);
+  onWorkLocationSelected(location: WorkLocation) {
+    this.form.controls.employment.controls.locationId.setValue(location.id);
     this.workLocationSearch.setValue(location);
   }
 
-  onWorkLocationSearchInput(): void {
+  onWorkLocationSearchInput() {
     if (typeof this.workLocationSearch.value === 'string') {
-      this.employeeForm.controls.employment.controls.workLocationId.setValue('');
+      this.form.controls.employment.controls.locationId.setValue('');
     }
   }
 
-  employeeForm = new FormGroup({
-    personal: new FormGroup({
-      employeeId: new FormControl(''),
-      employeeName: new FormControl(''),
-      nricPassportNo: new FormControl(''),
-      dateOfBirth: new FormControl<Date | null>(null),
-      gender: new FormControl(''),
-      nationality: new FormControl(''),
-      race: new FormControl(''),
-      religion: new FormControl(''),
-      maritalStatus: new FormControl(''),
-      email: new FormControl(''),
-      contactNo: new FormControl(''),
-      addressLine1: new FormControl(''),
-      addressLine2: new FormControl(''),
-      city: new FormControl(''),
-      postcode: new FormControl(''),
-      state: new FormControl(''),
-      country: new FormControl(''),
-    }),
-    employment: new FormGroup({
-      employmentStatus: new FormControl<EmploymentStatus | null>(null),
-      employmentType: new FormControl<EmploymentType | null>(null),
-      workingSchedule: createWorkingScheduleForm(WORKING_SCHEDULE.PERMANENT),
-      department: new FormControl(''),
-      position: new FormControl(''),
-      reportingManager: new FormControl(''),
-      workLocationId: new FormControl(''),
-      joinedDate: new FormControl<Date | null>(null),
-      confirmationDate: new FormControl<Date | null>(null),
-      resignationDate: new FormControl<Date | null>(null),
-    }),
-    payroll: new FormGroup({
-      basicSalary: new FormControl<number | null>(null),
-      salaryType: new FormControl(''),
-      paymentMethod: new FormControl(''),
-      bank: new FormControl(''),
-      bankAccount: new FormControl(''),
-      epfEmployeeNo: new FormControl(''),
-      epfEmployerNo: new FormControl(''),
-      epfRate: new FormControl(''),
-      socsoNo: new FormControl(''),
-      contributionCategory: new FormControl(''),
-      eisStatus: new FormControl(''),
-      hrdRegisterNo: new FormControl(''),
-      statutoryEntitlementCodes: new FormControl<string[]>([], { nonNullable: true }),
-      commissionSettingCodes: new FormControl<string[]>([], { nonNullable: true }),
-      includeOvertime: new FormControl(false, { nonNullable: true }),
-      overtimeCalculationBasis: new FormControl<OvertimeCalculationBasis>('HOURLY_RATE', { nonNullable: true }),
-      overtimeHourlyRate: new FormControl<number | null>(null),
-    }),
-    taxInformation: new FormGroup({
-      agreeWithTerms: new FormControl(false),
-    }),
-    leave: new FormGroup({
-      leavePolicyCodes: new FormControl<string[]>(['AL', 'ML'], { nonNullable: true }),
-      leaveEntitlementOverrides: new FormRecord<FormControl<number | null>>({}),
-      leaveServiceEntitlementTiers: new FormRecord<FormArray<LeaveServiceTierForm>>({}),
-    }),
-    emergencyContact: new FormGroup({
-      contactName: new FormControl(''),
-      relationship: new FormControl(''),
-      contactNo: new FormControl(''),
-      addressLine1: new FormControl(''),
-      addressLine2: new FormControl(''),
-      city: new FormControl(''),
-      postcode: new FormControl(''),
-      state: new FormControl(''),
-      country: new FormControl(''),
-    }),
-  });
+  onPaymentMethodChange(method: string) {
+    const payroll = this.form.controls.payroll.controls;
+    const isBankTransfer = method === 'BANK';
+    if (isBankTransfer) {
+      payroll.bank.setValidators(Validators.required);
+      payroll.bankAccount.setValidators(Validators.required);
+    } else {
+      payroll.bank.clearValidators();
+      payroll.bankAccount.clearValidators();
+      payroll.bank.setValue('');
+      payroll.bankAccount.setValue('');
+    }
+    payroll.bank.updateValueAndValidity({ emitEvent: false });
+    payroll.bankAccount.updateValueAndValidity({ emitEvent: false });
+  }
 
-  ngOnInit(): void {
+  form = new FormGroup({
+      personal: new FormGroup({
+        employeeNo: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+        name: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+        nricPassportNo: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+        dateOfBirth: new FormControl<Date | null>(null, Validators.required),
+        gender: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+        nationality: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+        race: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+        religion: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+        maritalStatus: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+        email: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.email] }),
+        contactNo: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+        addressLine1: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+        addressLine2: new FormControl(''),
+        city: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+        postcode: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+        state: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+        country: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+      }),
+      employment: new FormGroup({
+        employmentStatus: new FormControl<EmploymentStatus | null>(null, Validators.required),
+        employmentType: new FormControl<EmploymentType | null>(null, Validators.required),
+        workingSchedule: createWorkingScheduleForm(this.emptyWorkingSchedule()),
+        departmentId: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+        positionId: new FormControl(''),
+        managerId: new FormControl(''),
+        locationId: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+        joinedDate: new FormControl<Date | null>(null, Validators.required),
+        confirmationDate: new FormControl<Date | null>(null),
+        resignationDate: new FormControl<Date | null>(null),
+      }),
+      payroll: new FormGroup({
+        basicSalary: new FormControl<number | null>(null),
+        salaryType: new FormControl('', { nonNullable: true }),
+        paymentMethod: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+        bank: new FormControl('', { nonNullable: true }),
+        bankAccount: new FormControl('', { nonNullable: true }),
+        epfEmployeeNo: new FormControl(''),
+        epfEmployerNo: new FormControl(''),
+        epfRate: new FormControl(''),
+        socsoNo: new FormControl(''),
+        contributionCategory: new FormControl(''),
+        eisStatus: new FormControl(''),
+        hrdRegisterNo: new FormControl(''),
+        statutoryEntitlementCodes: new FormControl<string[]>([], { nonNullable: true }),
+        commissionSettingCodes: new FormControl<string[]>([], { nonNullable: true }),
+        includeOvertime: new FormControl(false, { nonNullable: true }),
+        overtimeCalculationBasis: new FormControl<OvertimeCalculationBasis>('HOURLY_RATE', { nonNullable: true }),
+        overtimeHourlyRate: new FormControl<number | null>(null),
+      }),
+      taxInformation: new FormGroup({
+      }),
+      leave: new FormGroup({
+        leavePolicyCodes: new FormControl<string[]>(['AL', 'ML'], { nonNullable: true }),
+        leaveEntitlementOverrides: new FormRecord<FormControl<number | null>>({}),
+        leaveServiceEntitlementTiers: new FormRecord<FormArray<LeaveServiceTierForm>>({}),
+        medicalLeaveEntitlement: new FormControl<number | null>(2),
+        medicalLeavePeriod: new FormControl<LeaveEntitlementPeriod>('month', { nonNullable: true }),
+      }),
+      emergencyContact: new FormGroup({
+        emergencyContactName: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+        emergencyContactRelationship: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+        emergencyContactNo: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+        emergencyContactAddressLine1: new FormControl(''),
+        emergencyContactAddressLine2: new FormControl(''),
+        emergencyContactCity: new FormControl(''),
+        emergencyContactPostcode: new FormControl(''),
+        emergencyContactState: new FormControl(''),
+        emergencyContactCountry: new FormControl(''),
+      }),
+    });
+
+  ngOnInit() {
+    this.getDepartmentList();
+    this.getPositionList();
+    this.getWorkLocationList();
+    this.getEmployeeList();
+    this.getPayrollSetting();
+    this.getCommissionSettingList();
+    this.getWorkingScheduleSetting();
     this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(params => {
       const employeeId = params.get('id');
-      if (employeeId) this.patchEmployeeForm(employeeId);
+      if (employeeId) {
+        this.employeeRecordId = employeeId;
+        this.getLeavePolicyList(() => this.getEmployeeData(employeeId));
+      }
     });
   }
 
-  get availablePositions(): Position[] {
-    const departmentName = this.employeeForm.controls.employment.controls.department.value;
-    const department = this.departments.find(item => item.name === departmentName);
-    if (!department) return [];
+  private emptyWorkingSchedule(): WorkingSchedule {
+    const days: WorkingDayName[] = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+    return { days: days.map(day => ({ day, isWorkingDay: false, startTime: '', endTime: '', breakStartTime: '', breakEndTime: '' })) };
+  }
 
-    return this.positions.filter(position =>
-      position.departmentId === department.id && this.isEffective(position.effectiveFrom, position.effectiveTo)
+  getDepartmentList() {
+    this.departmentApiService.getAllDepartments(null).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: response => { this.departmentList = (response?.data ?? []).filter((item: Department) => item.active); this.syncEmployeeLookups(); this.lookupRequestComplete(); },
+      error: error => { this.showApiError(error, 'Could not load departments.'); this.lookupRequestComplete(); }
+    });
+  }
+
+  getEmployeeList() {
+    this.apiService.getAllEmployees(null).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: response => {
+        this.managers = (response?.data ?? []).filter((employee: EmployeeOverview) =>
+          employee.employmentStatus === 'ACTIVE' && employee.id !== this.employeeRecordId
+        );
+        this.lookupRequestComplete();
+      },
+      error: error => {
+        this.showApiError(error, 'Could not load employees.');
+        this.lookupRequestComplete();
+      }
+    });
+  }
+
+  getPositionList() {
+    this.positionApiService.getAllPositions(null).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: response => { this.positionList = (response?.data ?? []).filter((item: Position) => item.active); this.syncEmployeeLookups(); this.lookupRequestComplete(); },
+      error: error => { this.showApiError(error, 'Could not load positions.'); this.lookupRequestComplete(); }
+    });
+  }
+
+  getWorkLocationList() {
+    this.workLocationApiService.getAllWorkLocations(null).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: response => {
+        this.workLocationList = (response?.data ?? []).filter((item: WorkLocation) => item.active);
+        this.syncEmployeeLookups();
+        this.lookupRequestComplete();
+      },
+      error: error => { this.showApiError(error, 'Could not load work locations.'); this.lookupRequestComplete(); }
+    });
+  }
+
+  getPayrollSetting() {
+    this.payrollSettingApiService.getPayrollSetting().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: response => {
+        const setting: PayrollSetting | null = response?.data ?? null;
+        this.statutoryEntitlementList = setting ? statutoryEntitlementOptions.filter(option => setting[option.setting]) : [];
+        this.includeOvertime = setting?.includeOvertime ?? false;
+        this.lookupRequestComplete();
+      },
+      error: error => { this.showApiError(error, 'Could not load payroll settings.'); this.lookupRequestComplete(); }
+    });
+  }
+
+  getCommissionSettingList() {
+    this.commissionSettingApiService.getAllCommissionSettings(null).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: response => { this.commissionIncentiveSettings = response?.data ?? []; this.lookupRequestComplete(); },
+      error: error => { this.showApiError(error, 'Could not load commission settings.'); this.lookupRequestComplete(); }
+    });
+  }
+
+  getWorkingScheduleSetting() {
+    this.workScheduleSettingApiService.getWorkingScheduleSetting().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: response => {
+        const settings = response?.data?.workingScheduleSettings ?? response?.data?.workingSchedule ?? response?.data?.workingSchedules;
+        if (settings && typeof settings === 'object') this.workingScheduleSettings = settings;
+        if (this.loadedEmployee && !this.loadedEmployee.workingSchedule) {
+          const schedule = this.workingScheduleSettings[this.loadedEmployee.employmentType as EmploymentType];
+          if (schedule) this.form.controls.employment.controls.workingSchedule.patchValue(schedule);
+        }
+        this.lookupRequestComplete();
+      },
+      error: error => { this.showApiError(error, 'Could not load working schedule settings.'); this.lookupRequestComplete(); }
+    });
+  }
+
+  private lookupRequestComplete() {
+    this.pendingLookupRequests--;
+    this.loadingLookups = this.pendingLookupRequests > 0;
+  }
+
+  getLeavePolicyList(onLoaded: () => unknown) {
+    this.leavePolicyApiService.getAllLeavePolicies(null).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: response => {
+        this.leavePolicyList = (response?.data ?? []).filter((policy: LeavePolicy) => policy.active);
+        for (const policy of this.leavePolicyList) this.addLeavePolicyFormControls(policy);
+        onLoaded();
+      },
+      error: error => {
+        this.showApiError(error, 'Could not load leave policies.');
+        onLoaded();
+      }
+    });
+  }
+
+  private syncEmployeeLookups() {
+    if (!this.loadedEmployee) return;
+    const employee = this.loadedEmployee;
+    const employment = this.form.controls.employment.controls;
+    const departmentId = employee.departmentId ?? employee.department?.id;
+    const positionId = employee.positionId ?? employee.position?.id;
+    if (departmentId) employment.departmentId.setValue(departmentId);
+    if (positionId) employment.positionId.setValue(positionId);
+    const locationId = employee.locationId ?? employee.workLocationId ?? employee.workLocation?.id;
+    if (locationId) {
+      employment.locationId.setValue(locationId);
+      this.workLocationSearch.setValue(this.workLocationList.find(item => item.id === locationId) ?? '', { emitEvent: false });
+    }
+  }
+
+  private addLeavePolicyFormControls(policy: LeavePolicy) {
+    const leave = this.form.controls.leave.controls;
+    if (policy.entitlementCalculationMethod === 'SERVICE') {
+      const tiers = policy.serviceEntitlementTiers?.length ? policy.serviceEntitlementTiers : [{ serviceFrom: 0, serviceTo: null, daysPerYear: null }];
+      leave.leaveServiceEntitlementTiers.addControl(policy.code, new FormArray<LeaveServiceTierForm>(tiers.map(createLeaveServiceTierForm)));
+      this.updateLeaveServiceToValidators(policy.code);
+    } else {
+      leave.leaveEntitlementOverrides.addControl(policy.code, new FormControl<number | null>(policy.defaultEntitlement, [Validators.min(0)]));
+    }
+  }
+
+  get availablePositions(): Position[] {
+    const departmentId = this.form.controls.employment.controls.departmentId.value;
+    if (!departmentId) return [];
+
+    return this.positionList.filter(position =>
+      position.departmentId === departmentId && this.isEffective(position.effectiveFrom, position.effectiveTo)
     );
   }
 
@@ -237,26 +402,29 @@ export class EditComponent implements OnInit {
     return this.availablePositions.length > 0;
   }
 
-  onEmploymentTypeChange(type: EmploymentType | null): void {
+  onEmploymentTypeChange(type: EmploymentType | null) {
     if (!type) return;
 
-    const scheduleDays = this.employeeForm.controls.employment.controls.workingSchedule.controls.days;
-    WORKING_SCHEDULE[type].days.forEach((day, index) => scheduleDays.at(index)?.patchValue(day));
+    const scheduleDays = this.form.controls.employment.controls.workingSchedule.controls.days;
+    const schedule = this.workingScheduleSettings[type];
+    if (schedule?.days?.length === scheduleDays.length) {
+      schedule.days.forEach((day, index) => scheduleDays.at(index)?.patchValue(day));
+    }
   }
 
   get availableCommissionSettings(): CommissionIncentiveSetting[] {
-    const employeeId = (this.employeeForm.controls.personal.controls.employeeId.value ?? '').trim();
-    const department = this.departments.find(item => item.name === this.employeeForm.controls.employment.controls.department.value);
-    const position = this.positions.find(item => item.title === this.employeeForm.controls.employment.controls.position.value);
+    const employeeId = (this.form.controls.personal.controls.employeeNo.value ?? '').trim();
+    const departmentId = this.form.controls.employment.controls.departmentId.value;
+    const positionId = this.form.controls.employment.controls.positionId.value;
 
     return this.commissionIncentiveSettings.filter(setting => {
       switch (setting.eligibleEmployees) {
         case 'ALL_EMPLOYEES':
           return true;
         case 'SELECTED_DEPARTMENTS':
-          return !!department && setting.eligibleDepartmentIds.includes(department.id);
+          return !!departmentId && setting.eligibleDepartmentIds.includes(departmentId);
         case 'SELECTED_POSITIONS':
-          return !!position && setting.eligiblePositionIds.includes(position.id);
+          return !!positionId && setting.eligiblePositionIds.includes(positionId);
         case 'SELECTED_EMPLOYEES':
           return !!employeeId && setting.eligibleEmployeeIds.includes(employeeId);
       }
@@ -268,11 +436,11 @@ export class EditComponent implements OnInit {
   }
 
   isCommissionSelected(code: string): boolean {
-    return this.employeeForm.controls.payroll.controls.commissionSettingCodes.value.includes(code);
+    return this.form.controls.payroll.controls.commissionSettingCodes.value.includes(code);
   }
 
-  setCommissionSelected(code: string, selected: boolean): void {
-    const codes = this.employeeForm.controls.payroll.controls.commissionSettingCodes;
+  setCommissionSelected(code: string, selected: boolean) {
+    const codes = this.form.controls.payroll.controls.commissionSettingCodes;
     const selectedCodes = new Set(codes.value);
 
     if (selected) selectedCodes.add(code);
@@ -281,16 +449,16 @@ export class EditComponent implements OnInit {
     codes.setValue([...selectedCodes]);
   }
 
-  setOvertimeIncluded(selected: boolean): void {
-    const payroll = this.employeeForm.controls.payroll.controls;
+  setOvertimeIncluded(selected: boolean) {
+    const payroll = this.form.controls.payroll.controls;
     payroll.includeOvertime.setValue(selected);
     if (!selected) payroll.overtimeHourlyRate.setValue(null);
     this.syncOvertimeHourlyRateValidation();
   }
 
-  setOvertimeCalculationBasis(basis: OvertimeCalculationBasis): void {
-    this.employeeForm.controls.payroll.controls.overtimeCalculationBasis.setValue(basis);
-    if (basis !== 'HOURLY_RATE') this.employeeForm.controls.payroll.controls.overtimeHourlyRate.setValue(null);
+  setOvertimeCalculationBasis(basis: OvertimeCalculationBasis) {
+    this.form.controls.payroll.controls.overtimeCalculationBasis.setValue(basis);
+    if (basis !== 'HOURLY_RATE') this.form.controls.payroll.controls.overtimeHourlyRate.setValue(null);
     this.syncOvertimeHourlyRateValidation();
   }
 
@@ -300,11 +468,11 @@ export class EditComponent implements OnInit {
       DAILY_RATE_CONVERTED: 'Daily rate converted to hourly',
       MONTHLY_SALARY_CONVERTED: 'Monthly salary converted to hourly'
     };
-    return labels[this.employeeForm.controls.payroll.controls.overtimeCalculationBasis.value];
+    return labels[this.form.controls.payroll.controls.overtimeCalculationBasis.value];
   }
 
-  private syncOvertimeHourlyRateValidation(): void {
-    const payroll = this.employeeForm.controls.payroll.controls;
+  private syncOvertimeHourlyRateValidation() {
+    const payroll = this.form.controls.payroll.controls;
     if (payroll.includeOvertime.value && payroll.overtimeCalculationBasis.value === 'HOURLY_RATE') {
       payroll.overtimeHourlyRate.setValidators([Validators.required, Validators.min(0.01)]);
     } else {
@@ -314,11 +482,11 @@ export class EditComponent implements OnInit {
   }
 
   isStatutoryEntitlementSelected(code: string): boolean {
-    return this.employeeForm.controls.payroll.controls.statutoryEntitlementCodes.value.includes(code);
+    return this.form.controls.payroll.controls.statutoryEntitlementCodes.value.includes(code);
   }
 
-  setStatutoryEntitlementSelected(code: string, selected: boolean): void {
-    const codes = this.employeeForm.controls.payroll.controls.statutoryEntitlementCodes;
+  setStatutoryEntitlementSelected(code: string, selected: boolean) {
+    const codes = this.form.controls.payroll.controls.statutoryEntitlementCodes;
     const selectedCodes = new Set(codes.value);
 
     if (selected) selectedCodes.add(code);
@@ -358,8 +526,8 @@ export class EditComponent implements OnInit {
     return labels[frequency];
   }
 
-  onDepartmentChange(): void {
-    this.employeeForm.controls.employment.controls.position.setValue('');
+  onDepartmentChange() {
+    this.form.controls.employment.controls.positionId.setValue('');
   }
 
   private isEffective(effectiveFrom: string | null, effectiveTo: string | null): boolean {
@@ -367,102 +535,178 @@ export class EditComponent implements OnInit {
     return (!effectiveFrom || effectiveFrom <= today) && (!effectiveTo || effectiveTo >= today);
   }
 
-  private patchEmployeeForm(employeeId: string): void {
-    const employee = getEmployee(employeeId);
-    const [addressLine1 = '', ...addressLine2] = employee.address.split(', ');
+  private getEmployeeData(employeeId: string) {
+    this.apiService.getEmployee(employeeId).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: response => {
+        const employee = response?.data;
+        console.log('Employee loaded from API:', employee);
+        this.loadingEmployee = false;
+        if (!employee) {
+          this.showApiError(null, 'Employee data was not returned by the server.');
+          return;
+        }
+        this.loadedEmployee = employee;
+        const addressParts = (employee.address ?? '').split(', ');
+        const [addressLine1 = '', addressLine2 = '', city = '', postcode = '', state = '', country = ''] = addressParts;
+        const employeeDepartmentId = employee.departmentId ?? employee.department?.id ?? '';
+        const employeePositionId = employee.positionId ?? employee.position?.id ?? '';
+        const employeeLocationId = employee.locationId ?? employee.workLocationId ?? employee.workLocation?.id ?? '';
 
-    this.employeeForm.patchValue({
+        this.form.patchValue({
       personal: {
-        employeeId: employee.employeeNo,
-        employeeName: employee.name,
-        nricPassportNo: employee.nricPassportNo,
-        dateOfBirth: employee.dateOfBirth ? new Date(`${employee.dateOfBirth}T00:00:00`) : null,
-        gender: employee.gender.toUpperCase(),
-        nationality: employee.nationality,
-        race: employee.race,
-        religion: employee.religion,
-        maritalStatus: employee.maritalStatus,
-        email: employee.email,
-        contactNo: employee.contactNo,
-        addressLine1,
-        addressLine2: addressLine2.join(', '),
+        employeeNo: employee.employeeNo ?? employee.employeeId ?? '',
+        name: employee.name ?? employee.employeeName ?? '',
+        nricPassportNo: employee.nricPassportNo ?? '',
+        dateOfBirth: this.toDate(employee.dateOfBirth),
+        gender: this.matchOption(employee.gender ?? '', ['MALE', 'FEMALE']) ?? '',
+        nationality: this.matchOption(employee.nationality ?? '', nationalityOptions.map(option => option.value)) ?? '',
+        race: this.matchOption(employee.race ?? '', raceOptions.map(option => option.value)) ?? '',
+        religion: this.matchOption(employee.religion ?? '', religionOptions.map(option => option.value)) ?? '',
+        maritalStatus: this.matchOption(employee.maritalStatus ?? '', maritalStatusOptions.map(option => option.value)) ?? '',
+        email: employee.email ?? '',
+        contactNo: employee.contactNo ?? '',
+        addressLine1: employee.addressLine1 ?? addressLine1,
+        addressLine2: employee.addressLine2 ?? addressLine2,
+        city: employee.city ?? city,
+        postcode: employee.postcode ?? postcode,
+        state: employee.state ?? state,
+        country: employee.country ?? country,
       },
       employment: {
-        employmentStatus: this.matchOption(employee.employmentStatus, this.employmentStatuses.map(option => option.value)),
-        employmentType: this.matchOption(employee.employmentType, this.employmentTypes.map(option => option.value)),
-        workingSchedule: employee.workingSchedule ?? WORKING_SCHEDULE[employee.employmentType],
-        department: employee.department,
-        position: employee.position,
-        reportingManager: employee.reportingManager,
-        workLocationId: employee.workLocationId,
-        joinedDate: employee.joinedDate ? new Date(`${employee.joinedDate}T00:00:00`) : null,
-        confirmationDate: employee.confirmationDate ? new Date(`${employee.confirmationDate}T00:00:00`) : null,
-        resignationDate: employee.resignationDate ? new Date(`${employee.resignationDate}T00:00:00`) : null,
+        employmentStatus: this.matchOption(employee.employmentStatus ?? '', this.employmentStatuses.map(option => option.value)),
+        employmentType: this.matchOption(employee.employmentType ?? '', this.employmentTypes.map(option => option.value)),
+        workingSchedule: employee.workingSchedule ?? this.workingScheduleSettings[employee.employmentType as EmploymentType] ?? this.emptyWorkingSchedule(),
+        departmentId: employeeDepartmentId,
+        positionId: employeePositionId,
+        managerId: employee.managerId ?? employee.reportingManager ?? '',
+        locationId: employeeLocationId,
+        joinedDate: this.toDate(employee.joinedDate),
+        confirmationDate: this.toDate(employee.confirmationDate),
+        resignationDate: this.toDate(employee.resignationDate),
       },
       payroll: {
-        basicSalary: employee.basicSalary,
-        salaryType: employee.salaryType,
-        paymentMethod: employee.paymentMethod,
-        bank: employee.bank,
-        bankAccount: employee.bankAccount,
-        epfEmployeeNo: employee.epfEmployeeNo,
-        epfEmployerNo: employee.epfEmployerNo,
+        basicSalary: employee.basicSalary ?? null,
+        salaryType: this.matchOption(employee.salaryType ?? '', salaryTypeOptions.map(option => option.value)) ?? '',
+        paymentMethod: this.matchOption(employee.paymentMethod ?? '', paymentMethodOptions.map(option => option.value)) ?? '',
+        bank: this.matchOption(employee.bank ?? '', bankOptions.map(option => option.value)) ?? '',
+        bankAccount: employee.bankAccount ?? '',
+        epfEmployeeNo: employee.epfEmployeeNo ?? '',
+        epfEmployerNo: employee.epfEmployerNo ?? '',
         epfRate: employee.epfRate ?? '',
-        socsoNo: employee.socsoNo,
+        socsoNo: employee.socsoNo ?? '',
         contributionCategory: employee.contributionCategory ?? '',
-        eisStatus: employee.eisStatus,
+        eisStatus: employee.eisStatus ?? '',
         hrdRegisterNo: employee.hrdRegisterNo ?? '',
-        statutoryEntitlementCodes: employee.statutoryEntitlementCodes ?? this.availableStatutoryEntitlements.map(option => option.code),
+        statutoryEntitlementCodes: employee.statutoryEntitlementCodes ?? this.statutoryEntitlementList.map(option => option.code),
         commissionSettingCodes: employee.commissionSettingCodes ?? [],
-        includeOvertime: payrollSettings.includeOvertime && (employee.includeOvertime ?? false),
+        includeOvertime: this.includeOvertime && (employee.includeOvertime ?? false),
         overtimeCalculationBasis: employee.overtimeCalculationBasis ?? 'HOURLY_RATE',
         overtimeHourlyRate: employee.overtimeHourlyRate ?? null,
       },
       leave: {
         leavePolicyCodes: employee.leavePolicyCodes ?? ['AL', 'ML'],
+        medicalLeaveEntitlement: employee.medicalLeaveEntitlement ?? 2,
+        medicalLeavePeriod: employee.medicalLeavePeriod ?? 'month',
       },
       emergencyContact: {
-        contactName: employee.emergencyContactName,
-        relationship: employee.emergencyContactRelationship,
-        contactNo: employee.emergencyContactNo,
+        emergencyContactName: employee.emergencyContactName ?? employee.contactName ?? '',
+        emergencyContactRelationship: this.matchOption(employee.emergencyContactRelationship ?? employee.relationship ?? '', emergencyContactRelationshipOptions.map(option => option.value)) ?? '',
+        emergencyContactNo: employee.emergencyContactNo ?? employee.emergencyContact?.contactNo ?? '',
+        ...this.splitEmergencyContactAddress(employee.emergencyContactAddress ?? employee.emergencyContact?.address ?? ''),
       },
     });
-    this.workLocationSearch.setValue(this.workLocations.find(location => location.id === employee.workLocationId) ?? '');
-    for (const policy of this.leavePolicies) {
+    this.workLocationSearch.setValue(this.workLocationList.find(location => location.id === employeeLocationId) ?? '');
+        this.syncEmployeeLookups();
+    for (const policy of this.leavePolicyList) {
       if (policy.entitlementCalculationMethod === 'SERVICE') {
         const customTiers = employee.leaveServiceEntitlementTiers?.[policy.code];
         if (customTiers) {
           const tiers = this.serviceEntitlementTiers(policy.code);
           tiers.clear({ emitEvent: false });
-          customTiers.forEach(tier => tiers.push(createLeaveServiceTierForm(tier), { emitEvent: false }));
+          customTiers.forEach((tier: LeaveServiceEntitlementTier) => tiers.push(createLeaveServiceTierForm(tier), { emitEvent: false }));
           this.updateLeaveServiceToValidators(policy.code);
         }
       } else {
         const override = employee.leaveEntitlementOverrides?.[policy.code];
         if (override !== undefined) {
-          this.employeeForm.controls.leave.controls.leaveEntitlementOverrides.controls[policy.code].setValue(override);
+          this.form.controls.leave.controls.leaveEntitlementOverrides.controls[policy.code].setValue(override);
         }
       }
     }
     this.syncOvertimeHourlyRateValidation();
+    this.onPaymentMethodChange(this.form.controls.payroll.controls.paymentMethod.value);
+      },
+      error: error => { this.loadingEmployee = false; this.showApiError(error, 'Unable to load employee details.'); }
+    });
   }
 
-  private matchOption<T extends string>(value: string, options: readonly T[]): T | null {
+  private formatDate(date: Date | null): string | null {
+    if (!date || Number.isNaN(date.getTime())) return null;
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+  }
+
+  private splitEmergencyContactAddress(address: string): {
+    emergencyContactAddressLine1: string;
+    emergencyContactAddressLine2: string;
+    emergencyContactCity: string;
+    emergencyContactPostcode: string;
+    emergencyContactState: string;
+    emergencyContactCountry: string;
+  } {
+    const [addressLine1 = '', addressLine2 = '', city = '', postcode = '', state = '', country = ''] = address.split(', ');
+    return {
+      emergencyContactAddressLine1: addressLine1,
+      emergencyContactAddressLine2: addressLine2,
+      emergencyContactCity: city,
+      emergencyContactPostcode: postcode,
+      emergencyContactState: state,
+      emergencyContactCountry: country,
+    };
+  }
+
+  private showApiError(error: any, fallback: string) {
+    const apiError = error?.error;
+    if (apiError?.errors?.length) {
+      apiError.errors.forEach((item: any) => this.toastService.show({
+        title: apiError.code || 'Error',
+        message: item.message || fallback,
+        icon: 'danger'
+      }));
+      return;
+    }
+    this.toastService.show({
+      title: apiError?.code || 'Error',
+      message: apiError?.message || fallback,
+      icon: 'danger'
+    });
+  }
+
+  private toDate(value: string | null | undefined): Date | null {
+    if (!value) return null;
+    const [year, month, day] = value.slice(0, 10).split('-').map(Number);
+    const date = new Date(year, month - 1, day);
+    return Number.isNaN(date.getTime()) ? null : date;
+  }
+
+  private matchOption<T extends string>(value: string, options: T[]): T | null {
     return options.find(option => option.toLowerCase() === value.trim().toLowerCase()) ?? null;
   }
 
-  readonly leaveYear = new Date().getFullYear();
+  leaveYear = new Date().getFullYear();
 
   get selectedLeavePolicies(): LeavePolicy[] {
-    const selectedCodes = new Set(this.employeeForm.controls.leave.controls.leavePolicyCodes.value);
-    return this.leavePolicies.filter(policy => selectedCodes.has(policy.code));
+    const selectedCodes = new Set(this.form.controls.leave.controls.leavePolicyCodes.value);
+    return this.leavePolicyList.filter(policy => selectedCodes.has(policy.code));
   }
 
   serviceEntitlementTiers(code: string): FormArray<LeaveServiceTierForm> {
-    return this.employeeForm.controls.leave.controls.leaveServiceEntitlementTiers.controls[code];
+    return this.form.controls.leave.controls.leaveServiceEntitlementTiers.controls[code];
   }
 
-  addLeaveServiceTier(code: string): void {
+  addLeaveServiceTier(code: string) {
     const tiers = this.serviceEntitlementTiers(code);
     const previousTier = tiers.at(tiers.length - 1);
     tiers.push(createLeaveServiceTierForm({
@@ -473,14 +717,14 @@ export class EditComponent implements OnInit {
     this.updateLeaveServiceToValidators(code);
   }
 
-  removeLeaveServiceTier(code: string, index: number): void {
+  removeLeaveServiceTier(code: string, index: number) {
     const tiers = this.serviceEntitlementTiers(code);
     if (tiers.length <= 1) return;
     tiers.removeAt(index);
     this.updateLeaveServiceToValidators(code);
   }
 
-  private updateLeaveServiceToValidators(code: string): void {
+  private updateLeaveServiceToValidators(code: string) {
     const tiers = this.serviceEntitlementTiers(code);
     tiers.controls.forEach((tier, index) => {
       tier.controls.serviceTo.setValidators(index < tiers.length - 1
@@ -491,11 +735,11 @@ export class EditComponent implements OnInit {
   }
 
   isLeavePolicySelected(code: string): boolean {
-    return this.employeeForm.controls.leave.controls.leavePolicyCodes.value.includes(code);
+    return this.form.controls.leave.controls.leavePolicyCodes.value.includes(code);
   }
 
-  setLeavePolicySelected(code: string, selected: boolean): void {
-    const codes = this.employeeForm.controls.leave.controls.leavePolicyCodes;
+  setLeavePolicySelected(code: string, selected: boolean) {
+    const codes = this.form.controls.leave.controls.leavePolicyCodes;
     const selectedCodes = new Set(codes.value);
 
     if (selected) selectedCodes.add(code);
@@ -511,7 +755,7 @@ export class EditComponent implements OnInit {
     return this.editingLeavePolicyCodes.has(code);
   }
 
-  toggleLeavePolicyEditor(code: string): void {
+  toggleLeavePolicyEditor(code: string) {
     if (this.editingLeavePolicyCodes.has(code)) this.editingLeavePolicyCodes.delete(code);
     else this.editingLeavePolicyCodes.add(code);
   }
@@ -539,7 +783,7 @@ export class EditComponent implements OnInit {
 
   private employeeLeaveEntitlement(policy: LeavePolicy): number | null {
     if (policy.entitlementCalculationMethod !== 'SERVICE') {
-      return this.employeeForm.controls.leave.controls.leaveEntitlementOverrides.controls[policy.code]?.value ?? null;
+      return this.form.controls.leave.controls.leaveEntitlementOverrides.controls[policy.code]?.value ?? null;
     }
     const yearsOfService = this.yearsOfService();
     if (yearsOfService === null) return null;
@@ -552,7 +796,7 @@ export class EditComponent implements OnInit {
   }
 
   private yearsOfService(): number | null {
-    const joinedDate = this.employeeForm.controls.employment.controls.joinedDate.value;
+    const joinedDate = this.form.controls.employment.controls.joinedDate.value;
     if (!joinedDate || Number.isNaN(joinedDate.getTime())) return null;
     const today = new Date();
     let years = today.getFullYear() - joinedDate.getFullYear();
@@ -561,19 +805,76 @@ export class EditComponent implements OnInit {
     return Math.max(0, years);
   }
 
-  onSubmit(): void {
-    const availableStatutoryCodes = new Set<string>(this.availableStatutoryEntitlements.map(option => option.code));
-    const selectedStatutoryCodes = this.employeeForm.controls.payroll.controls.statutoryEntitlementCodes;
+  onSubmit(form: FormGroup) {
+    if (this.submitting || this.loadingLookups || this.loadingEmployee || !this.employeeRecordId) return;
+    if (form.invalid) {
+      form.markAllAsTouched();
+      return;
+    }
+
+    const availableStatutoryCodes = new Set<string>(this.statutoryEntitlementList.map(option => option.code));
+    const selectedStatutoryCodes = this.form.controls.payroll.controls.statutoryEntitlementCodes;
     selectedStatutoryCodes.setValue(selectedStatutoryCodes.value.filter(code => availableStatutoryCodes.has(code)));
     const availableCodes = new Set(this.availableCommissionSettings.map(setting => setting.code));
-    const selectedCodes = this.employeeForm.controls.payroll.controls.commissionSettingCodes;
+    const selectedCodes = this.form.controls.payroll.controls.commissionSettingCodes;
     selectedCodes.setValue(selectedCodes.value.filter(code => availableCodes.has(code)));
-    const overtimePayroll = this.employeeForm.controls.payroll.controls;
-    if (!payrollSettings.includeOvertime || !overtimePayroll.includeOvertime.value) {
+    const overtimePayroll = this.form.controls.payroll.controls;
+    if (!this.includeOvertime || !overtimePayroll.includeOvertime.value) {
       overtimePayroll.includeOvertime.setValue(false);
       overtimePayroll.overtimeHourlyRate.setValue(null);
     }
-    console.log('form.value', this.employeeForm.value);
+    const { personal, employment, payroll, taxInformation, leave, emergencyContact } = this.form.getRawValue();
+    const data = {
+      employeeNo: personal.employeeNo,
+      name: personal.name,
+      nricPassportNo: personal.nricPassportNo,
+      dateOfBirth: this.formatDate(personal.dateOfBirth),
+      gender: personal.gender,
+      nationality: personal.nationality,
+      race: personal.race,
+      religion: personal.religion,
+      maritalStatus: personal.maritalStatus,
+      email: personal.email,
+      contactNo: personal.contactNo,
+      address: [personal.addressLine1, personal.addressLine2, personal.city, personal.postcode, personal.state, personal.country]
+        .map(value => value?.trim()).filter(Boolean).join(', '),
+      employmentStatus: employment.employmentStatus,
+      employmentType: employment.employmentType,
+      workingSchedule: employment.workingSchedule,
+      departmentId: employment.departmentId,
+      positionId: employment.positionId || null,
+      managerId: employment.managerId || null,
+      locationId: employment.locationId || null,
+      joinedDate: this.formatDate(employment.joinedDate),
+      confirmationDate: this.formatDate(employment.confirmationDate),
+      resignationDate: this.formatDate(employment.resignationDate),
+      ...payroll,
+      basicSalary: Number(payroll.basicSalary),
+      ...taxInformation,
+      ...leave,
+      leaveEntitlementOverrides: Object.fromEntries(Object.entries(leave.leaveEntitlementOverrides)
+        .filter(([code]) => leave.leavePolicyCodes.includes(code))),
+      leaveServiceEntitlementTiers: Object.fromEntries(Object.entries(leave.leaveServiceEntitlementTiers)
+        .filter(([code]) => leave.leavePolicyCodes.includes(code))),
+      emergencyContactName: emergencyContact.emergencyContactName,
+      emergencyContactRelationship: emergencyContact.emergencyContactRelationship,
+      emergencyContactNo: emergencyContact.emergencyContactNo,
+    };
+
+    this.submitting = true;
+    this.apiService.updateEmployee(this.employeeRecordId, data)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.toastService.show({ title: 'Success', message: 'Employee record has been updated.', icon: 'success' });
+          this.submitting = false;
+          setTimeout(() => this.router.navigate(['/workforce/employees/list']), 1000);
+        },
+        error: error => {
+          this.showApiError(error, 'Unable to update employee.');
+          this.submitting = false;
+        }
+      });
   }
 
   entitlementLabel(policy: LeavePolicy): string {

@@ -8,6 +8,8 @@
     </div>
   </div>
 </div>
+
+    <form id="employee-edit-form" [formGroup]="form" (ngSubmit)="onSubmit(form)">
 <div class="row justify-content-between mb-4">
   <div class="col-sm-7">
     <h3 class="text-dark my-0">Edit Employee</h3>
@@ -15,20 +17,18 @@
   </div>
 
   <div class="col-sm-5 d-flex align-items-center justify-content-end">
-    <button mat-flat-button color="primary" class="ms-2">
-      <tabler-icon icon="check" [size]="16"></tabler-icon>
-      Save
-    </button>
-  </div>
+    <button mat-flat-button color="primary" type="submit" [disabled]="submitting || loadingLookups || loadingEmployee">
+      <tabler-icon icon="check" [size]="16"></tabler-icon>Submit</button>
+    </div>
 </div>
 <div class="row">
   <div class="col-sm-12">
-    <form [formGroup]="employeeForm" (ngSubmit)="onSubmit()">
       <mat-stepper
         #stepper
         class="custom-stepper"
+        [linear]="true"
         [attr.data-step]="stepper.selectedIndex">
-        <mat-step formGroupName="personal">
+        <mat-step [stepControl]="form.controls.personal" formGroupName="personal">
 
           <ng-template matStepLabel>Account</ng-template>
           <div class="px-2 mt-3">
@@ -46,7 +46,7 @@
                         type="text"
                         matInput
                         placeholder="Enter employee ID"
-                        formControlName="employeeId">
+                        formControlName="employeeNo">
                       <mat-error class="text-danger">Employee ID is required</mat-error>
                     </mat-form-field>
                   </div>
@@ -61,7 +61,7 @@
                         type="text"
                         matInput
                         placeholder="Enter employee name"
-                        formControlName="employeeName">
+                        formControlName="name">
                       <mat-error class="text-danger">Employee name is required</mat-error>
                     </mat-form-field>
                   </div>
@@ -103,8 +103,9 @@
                     </mat-label>
                     <mat-form-field appearance="outline" class="form-input w-100">
                       <mat-select placeholder="Select gender" formControlName="gender">
-                        <mat-option value="MALE">Male</mat-option>
-                        <mat-option value="FEMALE">Female</mat-option>
+                        @for (option of genderOptions; track option.value) {
+                          <mat-option [value]="option.value">{{ option.name }}</mat-option>
+                        }
                       </mat-select>
                       <mat-error class="text-danger">Gender is required</mat-error>
                     </mat-form-field>
@@ -116,9 +117,9 @@
                     </mat-label>
                     <mat-form-field appearance="outline" class="form-input w-100">
                       <mat-select placeholder="Select nationality" formControlName="nationality">
-                        <mat-option value="Malaysian">Malaysian</mat-option>
-                        <mat-option value="Singaporean">Singaporean</mat-option>
-                        <mat-option value="Other">Other</mat-option>
+                        @for (option of nationalityOptions; track option.value) {
+                          <mat-option [value]="option.value">{{ option.name }}</mat-option>
+                        }
                       </mat-select>
                       <mat-error class="text-danger">Nationality is required</mat-error>
                     </mat-form-field>
@@ -130,10 +131,9 @@
                     </mat-label>
                     <mat-form-field appearance="outline" class="form-input w-100">
                       <mat-select placeholder="Select race" formControlName="race">
-                        <mat-option value="Malay">Malay</mat-option>
-                        <mat-option value="Chinese">Chinese</mat-option>
-                        <mat-option value="Indian">Indian</mat-option>
-                        <mat-option value="Other">Other</mat-option>
+                        @for (option of raceOptions; track option.value) {
+                          <mat-option [value]="option.value">{{ option.name }}</mat-option>
+                        }
                       </mat-select>
                       <mat-error class="text-danger">Race is required</mat-error>
                     </mat-form-field>
@@ -145,11 +145,9 @@
                     </mat-label>
                     <mat-form-field appearance="outline" class="form-input w-100">
                       <mat-select placeholder="Select religion" formControlName="religion">
-                        <mat-option value="Islam">Islam</mat-option>
-                        <mat-option value="Buddhism">Buddhism</mat-option>
-                        <mat-option value="Christianity">Christianity</mat-option>
-                        <mat-option value="Hinduism">Hinduism</mat-option>
-                        <mat-option value="Other">Other</mat-option>
+                        @for (option of religionOptions; track option.value) {
+                          <mat-option [value]="option.value">{{ option.name }}</mat-option>
+                        }
                       </mat-select>
                       <mat-error class="text-danger">Religion is required</mat-error>
                     </mat-form-field>
@@ -160,10 +158,9 @@
                     </mat-label>
                     <mat-form-field appearance="outline" class="form-input w-100">
                       <mat-select placeholder="Select marital status" formControlName="maritalStatus">
-                        <mat-option value="Single">Single</mat-option>
-                        <mat-option value="Married">Married</mat-option>
-                        <mat-option value="Divorced">Divorced</mat-option>
-                        <mat-option value="Widowed">Widowed</mat-option>
+                        @for (option of maritalStatusOptions; track option.value) {
+                          <mat-option [value]="option.value">{{ option.name }}</mat-option>
+                        }
                       </mat-select>
                       <mat-error class="text-danger">Marital Status is required</mat-error>
                     </mat-form-field>
@@ -264,8 +261,9 @@
                       </mat-label>
                       <mat-form-field appearance="outline" class="form-input w-100">
                         <mat-select placeholder="Select state" formControlName="state">
-                          <mat-option value="MALE">Male</mat-option>
-                          <mat-option value="FEMALE">Female</mat-option>
+                          @for (state of stateOptions; track state.value) {
+                            <mat-option [value]="state.value">{{ state.name }}</mat-option>
+                          }
                         </mat-select>
                         <mat-error class="text-danger">Gender is required</mat-error>
                       </mat-form-field>
@@ -277,8 +275,9 @@
                       </mat-label>
                       <mat-form-field appearance="outline" class="form-input w-100">
                         <mat-select placeholder="Select country" formControlName="country">
-                          <mat-option value="MALAYSIA">Malaysia</mat-option>
-                          <mat-option value="SINGAPORE">Singapore</mat-option>
+                          @for (country of countryOptions; track country.value) {
+                            <mat-option [value]="country.value">{{ country.name }}</mat-option>
+                          }
                         </mat-select>
                         <mat-error class="text-danger">Country is required</mat-error>
                       </mat-form-field>
@@ -293,7 +292,7 @@
               </div>
 
             </mat-step>
-            <mat-step formGroupName="employment">
+            <mat-step [stepControl]="form.controls.employment" formGroupName="employment">
 
               <ng-template matStepLabel>Employment Information</ng-template>
               <div class="px-2 mt-3">
@@ -343,10 +342,10 @@
                       <mat-form-field appearance="outline" class="form-input w-100">
                         <mat-select
                           placeholder="Select department"
-                          formControlName="department"
+                          formControlName="departmentId"
                           (selectionChange)="onDepartmentChange()">
-                          @for (department of departments; track department) {
-                            <mat-option [value]="department.name">{{ department.name }}</mat-option>
+                          @for (department of departmentList; track department) {
+                            <mat-option [value]="department.id">{{ department.name }}</mat-option>
                           }
                         </mat-select>
                         <mat-error class="text-danger">Department is required</mat-error>
@@ -361,17 +360,29 @@
                         <mat-form-field appearance="outline" class="form-input w-100">
                           <mat-select
                             placeholder="Select position"
-                            formControlName="position"
-                            [disabled]="!employeeForm.controls.employment.controls.department.value">
+                            formControlName="positionId"
+                            [disabled]="!form.controls.employment.controls.departmentId.value">
                             @for (position of availablePositions; track position) {
                               <mat-option
-                              [value]="position.title">{{ position.title }}</mat-option>
+                              [value]="position.id">{{ position.title }}</mat-option>
                             }
                           </mat-select>
                           <mat-error class="text-danger">Position is required</mat-error>
                         </mat-form-field>
                       </div>
                     }
+
+                    <div class="col-sm-4 px-2">
+                      <mat-label class="form-label">Reporting Manager</mat-label>
+                      <mat-form-field appearance="outline" class="form-input w-100">
+                        <mat-select placeholder="Select reporting manager" formControlName="managerId">
+                          <mat-option value="">None</mat-option>
+                          @for (manager of managers; track manager.id) {
+                            <mat-option [value]="manager.id">{{ manager.name }} ({{ manager.employeeNo }})</mat-option>
+                          }
+                        </mat-select>
+                      </mat-form-field>
+                    </div>
 
                     <div class="col-sm-12 px-2">
                       <mat-label class="form-label">Work Location
@@ -478,7 +489,7 @@
             <h4 class="text-primary mt-4">Working Schedule</h4>
             <div class="card mb-4" formGroupName="workingSchedule">
               <div class="card-body">
-                @if (employeeForm.controls.employment.controls.employmentType.value; as selectedEmploymentType) {
+                @if (form.controls.employment.controls.employmentType.value; as selectedEmploymentType) {
                   <p class="text-muted mb-3">Default schedule for {{ selectedEmploymentType }}. Adjust the hours for this employee below.</p>
                   <div class="employee-working-schedule-scroll" formArrayName="days">
                     <table class="table align-middle employee-working-schedule-table mb-0">
@@ -486,7 +497,7 @@
                         <tr><th>Day</th><th>Start</th><th>End</th><th>Break starts</th><th>Break ends</th></tr>
                       </thead>
                       <tbody>
-                        @for (day of employeeForm.controls.employment.controls.workingSchedule.controls.days.controls; track day.controls.day.value; let i = $index) {
+                        @for (day of form.controls.employment.controls.workingSchedule.controls.days.controls; track day.controls.day.value; let i = $index) {
                           <tr [formGroupName]="i">
                             <td>
                               <mat-checkbox class="form-checkbox" color="primary" formControlName="isWorkingDay">
@@ -523,7 +534,7 @@
             </div>
 
           </mat-step>
-          <mat-step formGroupName="payroll">
+              <mat-step [stepControl]="form.controls.payroll" formGroupName="payroll">
             <ng-template matStepLabel>Payroll Information</ng-template>
             <div class="px-2 mt-3">
               <h4 class="text-primary">Salary & payment</h4>
@@ -551,9 +562,9 @@
                         </mat-label>
                         <mat-form-field appearance="outline" class="form-input w-100">
                           <mat-select placeholder="Select salary type" formControlName="salaryType">
-                            <mat-option value="Monthly">Monthly</mat-option>
-                            <mat-option value="Daily">Daily</mat-option>
-                            <mat-option value="Hourly">Hourly</mat-option>
+                            @for (option of salaryTypeOptions; track option.value) {
+                              <mat-option [value]="option.value">{{ option.name }}</mat-option>
+                            }
                           </mat-select>
                           <mat-error class="text-danger">Salary type is required</mat-error>
                         </mat-form-field>
@@ -565,10 +576,10 @@
                           *</span>
                         </mat-label>
                         <mat-form-field appearance="outline" class="form-input w-100">
-                          <mat-select placeholder="Select payment method" formControlName="paymentMethod">
-                            <mat-option value="Transfer by bank">Transfer by bank</mat-option>
-                            <mat-option value="Cash">Cash</mat-option>
-                            <mat-option value="Cheque">Cheque</mat-option>
+                          <mat-select placeholder="Select payment method" formControlName="paymentMethod" (selectionChange)="onPaymentMethodChange($event.value)">
+                            @for (option of paymentMethodOptions; track option.value) {
+                              <mat-option [value]="option.value">{{ option.name }}</mat-option>
+                            }
                           </mat-select>
                           <mat-error class="text-danger">Payment Method is required</mat-error>
                         </mat-form-field>
@@ -581,13 +592,9 @@
                         </mat-label>
                         <mat-form-field appearance="outline" class="form-input w-100">
                           <mat-select placeholder="Select bank" formControlName="bank">
-                            <mat-option value="Maybank">Maybank</mat-option>
-                            <mat-option value="CIMB">CIMB</mat-option>
-                            <mat-option value="Public Bank">Public Bank</mat-option>
-                            <mat-option value="RHB">RHB</mat-option>
-                            <mat-option value="Hong Leong Bank">Hong Leong Bank</mat-option>
-                            <mat-option value="AmBank">AmBank</mat-option>
-                            <mat-option value="Bank Islam">Bank Islam</mat-option>
+                            @for (option of bankOptions; track option.value) {
+                              <mat-option [value]="option.value">{{ option.name }}</mat-option>
+                            }
                           </mat-select>
                           <mat-error class="text-danger">Bank is required</mat-error>
                         </mat-form-field>
@@ -614,7 +621,7 @@
                 <h4 class="text-primary">Statutory Entitlements</h4>
                 <div class="card mb-4">
                   <div class="card-body">
-                    @for (entitlement of availableStatutoryEntitlements; track entitlement.code; let last = $last) {
+                    @for (entitlement of statutoryEntitlementList; track entitlement.code; let last = $last) {
                       <div
                         class="d-flex align-items-center justify-content-between gap-3 py-3"
                         [class.border-bottom]="!last">
@@ -746,7 +753,7 @@
                   }
                 </div>
               </div>
-              @if (overtimeEnabledInPayrollSettings) {
+              @if (includeOvertime) {
                 <h4 class="text-primary mt-4">Overtime</h4>
                 <div class="card mb-4">
                   <div class="card-body">
@@ -766,7 +773,7 @@
                       </mat-slide-toggle>
                     </div>
 
-                    @if (employeeForm.controls.payroll.controls.includeOvertime.value) {
+                    @if (form.controls.payroll.controls.includeOvertime.value) {
                       <div class="border-top mt-3 pt-3">
                         <mat-label class="form-label d-block">Overtime calculation basis</mat-label>
                         <mat-radio-group
@@ -778,24 +785,24 @@
                           }
                         </mat-radio-group>
 
-                        @if (employeeForm.controls.payroll.controls.overtimeCalculationBasis.value === 'HOURLY_RATE') {
+                        @if (form.controls.payroll.controls.overtimeCalculationBasis.value === 'HOURLY_RATE') {
                           <div class="row mt-3">
                             <div class="col-sm-6 px-2">
                               <mat-label class="form-label">Hourly rate <span class="text-danger">*</span></mat-label>
                               <mat-form-field appearance="outline" class="form-input w-100">
                                 <span matTextPrefix class="text-muted me-2">MYR</span>
                                 <input type="number" min="0.01" step="0.01" matInput placeholder="Enter hourly rate" formControlName="overtimeHourlyRate">
-                                @if (employeeForm.controls.payroll.controls.overtimeHourlyRate.hasError('required')) {
+                                @if (form.controls.payroll.controls.overtimeHourlyRate.hasError('required')) {
                                   <mat-error class="text-danger">Hourly rate is required when overtime is enabled.</mat-error>
                                 }
-                                @if (employeeForm.controls.payroll.controls.overtimeHourlyRate.hasError('min')) {
+                                @if (form.controls.payroll.controls.overtimeHourlyRate.hasError('min')) {
                                   <mat-error class="text-danger">Hourly rate must be greater than zero.</mat-error>
                                 }
                               </mat-form-field>
                             </div>
                           </div>
                         } @else {
-                          <p class="text-muted mt-3 mb-0">{{ overtimeCalculationBasisLabel }} will be calculated from the employee's {{ employeeForm.controls.payroll.controls.overtimeCalculationBasis.value === 'DAILY_RATE_CONVERTED' ? 'daily salary' : 'monthly salary' }} and payroll working-hour settings.</p>
+                          <p class="text-muted mt-3 mb-0">{{ overtimeCalculationBasisLabel }} will be calculated from the employee's {{ form.controls.payroll.controls.overtimeCalculationBasis.value === 'DAILY_RATE_CONVERTED' ? 'daily salary' : 'monthly salary' }} and payroll working-hour settings.</p>
                         }
                       </div>
                     }
@@ -815,7 +822,7 @@
                 </div>
                 </div>
               </mat-step>
-              <mat-step formGroupName="taxInformation">
+              <mat-step [stepControl]="form.controls.taxInformation" formGroupName="taxInformation">
                 <ng-template matStepLabel>Tax / PCB Information</ng-template>
                 <h4 class="mat-headline-6 mt-6">Terms and condition</h4>
                 <p class="mt-2 text-sm">
@@ -824,7 +831,7 @@
                   to it, but you cannot figure out what it is or what it can do. MTA web directory
                   is
                 </p>
-                <mat-checkbox color="primary" formControlName="agreeWithTerms">Agree with terms?</mat-checkbox>
+                <mat-checkbox color="primary">Agree with terms?</mat-checkbox>
                 <div class="d-flex align-items-center justify-content-end gap-3">
                   <button
                     mat-flat-button
@@ -837,14 +844,14 @@
                   <tabler-icon icon="arrow-right" [size]="16"></tabler-icon>Next</button>
                 </div>
               </mat-step>
-              <mat-step formGroupName="leave">
+                <mat-step [stepControl]="form.controls.leave" formGroupName="leave">
                 <ng-template matStepLabel>Leave</ng-template>
                 <h4 class="text-primary">Leave Entitlements</h4>
                 <div class="card mb-3">
                   <div class="card-body">
                     <div class="row">
                       <div class="col-sm-12 px-2">
-                        @for (policy of leavePolicies; track policy; let last = $last) {
+                        @for (policy of leavePolicyList; track policy; let last = $last) {
                           <div
                             class="d-flex justify-content-between align-items-center gap-3 py-3"
                             [class.border-bottom]="!last">
@@ -932,13 +939,13 @@
                                 <mat-label class="form-label">{{ policy.name }} employee entitlement ({{ policy.entitlementUnit === 'DAILY' ? 'days' : 'hours' }} per year)</mat-label>
                                 <mat-form-field appearance="outline" class="form-input w-100">
                                   <input type="number" min="0" step="0.5" matInput [formControlName]="policy.code" placeholder="Enter entitlement">
-                                  @if (employeeForm.controls.leave.controls.leaveEntitlementOverrides.controls[policy.code]?.hasError('min')) { <mat-error class="text-danger">Enter zero or more.</mat-error> }
+                                  @if (form.controls.leave.controls.leaveEntitlementOverrides.controls[policy.code]?.hasError('min')) { <mat-error class="text-danger">Enter zero or more.</mat-error> }
                                 </mat-form-field>
                               </div>
                             </div>
                           }
                         }
-                        @if (leavePolicies.length === 0) {
+                        @if (leavePolicyList.length === 0) {
                           <p class="text-muted mb-0 py-3">
                             No active leave policies are available.
                           </p>
@@ -997,7 +1004,7 @@
                   <tabler-icon icon="arrow-right" [size]="16"></tabler-icon>Next</button>
                   </div>
                 </mat-step>
-                <mat-step formGroupName="emergencyContact">
+                <mat-step [stepControl]="form.controls.emergencyContact" formGroupName="emergencyContact">
                   <ng-template matStepLabel>Emergency Contact</ng-template>
                   <div class="px-2 mt-3">
                     <h4 class="text-primary">Primary emergency contact</h4>
@@ -1014,7 +1021,7 @@
                                 type="email"
                                 matInput
                                 placeholder="Enter contact name"
-                                formControlName="contactName">
+                                formControlName="emergencyContactName">
                               <mat-error class="text-danger">Contact name. is required</mat-error>
                             </mat-form-field>
                           </div>
@@ -1024,16 +1031,10 @@
                               <span class="text-danger">*</span>
                             </mat-label>
                             <mat-form-field appearance="outline" class="form-input w-100">
-                              <mat-select placeholder="Select relationship" formControlName="relationship">
-                                <mat-option value="Spouse">Spouse</mat-option>
-                                <mat-option value="Child">Child</mat-option>
-                                <mat-option value="Parent">Parent</mat-option>
-                                <mat-option value="Sibling">Sibling</mat-option>
-                                <mat-option value="Guardian">Guardian</mat-option>
-                                <mat-option value="Relative">Relative</mat-option>
-                                <mat-option value="Family member">Family member</mat-option>
-                                <mat-option value="Friend">Friend</mat-option>
-                                <mat-option value="Other">Other</mat-option>
+                              <mat-select placeholder="Select relationship" formControlName="emergencyContactRelationship">
+                                @for (option of emergencyContactRelationshipOptions; track option.value) {
+                                  <mat-option [value]="option.value">{{ option.name }}</mat-option>
+                                }
                               </mat-select>
                               <mat-error class="text-danger">Relationship is required</mat-error>
                             </mat-form-field>
@@ -1049,7 +1050,7 @@
                                 type="text"
                                 matInput
                                 placeholder="Enter contact no."
-                                formControlName="contactNo">
+                                formControlName="emergencyContactNo">
                               <mat-error class="text-danger">Contact No. is required</mat-error>
                             </mat-form-field>
                           </div>
@@ -1064,7 +1065,7 @@
                                 type="text"
                                 matInput
                                 placeholder="Enter address line 1"
-                                formControlName="addressLine1">
+                                formControlName="emergencyContactAddressLine1">
                               <mat-error class="text-danger">Address line 1 is required</mat-error>
                             </mat-form-field>
                           </div>
@@ -1079,7 +1080,7 @@
                                 type="text"
                                 matInput
                                 placeholder="Enter address line 2"
-                                formControlName="addressLine2">
+                                formControlName="emergencyContactAddressLine2">
                               <mat-error class="text-danger">Address line 2 is required</mat-error>
                             </mat-form-field>
                           </div>
@@ -1090,7 +1091,7 @@
                               *</span>
                             </mat-label>
                             <mat-form-field appearance="outline" class="form-input w-100">
-                              <input type="text" matInput placeholder="Enter city" formControlName="city">
+                              <input type="text" matInput placeholder="Enter city" formControlName="emergencyContactCity">
                               <mat-error class="text-danger">City is required</mat-error>
                             </mat-form-field>
                           </div>
@@ -1105,7 +1106,7 @@
                                 type="text"
                                 matInput
                                 placeholder="Enter postcode"
-                                formControlName="postcode">
+                                formControlName="emergencyContactPostcode">
                               <mat-error class="text-danger">Postcode is required</mat-error>
                             </mat-form-field>
                           </div>
@@ -1115,9 +1116,10 @@
                               <span class="text-danger">*</span>
                             </mat-label>
                             <mat-form-field appearance="outline" class="form-input w-100">
-                              <mat-select placeholder="Select state" formControlName="state">
-                                <mat-option value="MALE">Male</mat-option>
-                                <mat-option value="FEMALE">Female</mat-option>
+                              <mat-select placeholder="Select state" formControlName="emergencyContactState">
+                                @for (state of stateOptions; track state.value) {
+                                  <mat-option [value]="state.value">{{ state.name }}</mat-option>
+                                }
                               </mat-select>
                               <mat-error class="text-danger">Gender is required</mat-error>
                             </mat-form-field>
@@ -1128,9 +1130,10 @@
                               <span class="text-danger">*</span>
                             </mat-label>
                             <mat-form-field appearance="outline" class="form-input w-100">
-                              <mat-select placeholder="Select country" formControlName="country">
-                                <mat-option value="MALAYSIA">Malaysia</mat-option>
-                                <mat-option value="SINGAPORE">Singapore</mat-option>
+                              <mat-select placeholder="Select country" formControlName="emergencyContactCountry">
+                                @for (country of countryOptions; track country.value) {
+                                  <mat-option [value]="country.value">{{ country.name }}</mat-option>
+                                }
                               </mat-select>
                               <mat-error class="text-danger">Country is required</mat-error>
                             </mat-form-field>
@@ -1181,11 +1184,11 @@
                         matStepperPrevious>
                         <tabler-icon icon="arrow-left" [size]="16"></tabler-icon>Back
                       </button>
-                      <button mat-flat-button color="primary" type="submit">
+                      <button mat-flat-button color="primary" type="submit" [disabled]="submitting || loadingLookups || loadingEmployee">
                         <tabler-icon icon="check"></tabler-icon>Submit</button>
                       </div>
                     </mat-step>
                   </mat-stepper>
-                </form>
               </div>
             </div>
+          </form>
