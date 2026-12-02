@@ -734,10 +734,11 @@
                 </div>
                 <div class="card-body">
                   <div class="material-datatables table-responsive">
-                    <table matSort class="mat-sort table no-wrap w-100 text-left leave-balance-table">
+                    <table class="mat-sort table no-wrap w-100 text-left leave-balance-table" mat-table matSort>
                       <thead>
                         <tr>
                           <th class="text-dark">Leave Type / Ref</th>
+                          <th class="text-dark">Employee</th>
                           <th class="text-dark">Date</th>
                           <th class="text-dark">Days Taken</th>
                           <th class="text-dark">Status</th>
@@ -745,34 +746,62 @@
                         </tr>
                       </thead>
                       <tbody>
-                        @for (leave of leaveRequests; track leave) {
+                        @for (leave of leaveApllicationList; track leave) {
                           <tr>
-                            <td>
-                              <div class="d-flex align-items-center">
-                                <div [class]="leave.iconClass + ' text-end icon me-3'">
-                                  <tabler-icon icon="calendar"></tabler-icon>
-                                </div>
-                                <div>
-                                  <p class="text-dark fw-500 my-0">{{ leave.leaveType }}</p>
-                                  <p class="fs-10 fw-300 text-muted my-0">{{ leave.reference }}</p>
-                                </div>
-                              </div>
-                            </td>
-                            <td class="text-muted">{{ leave.dateRange }}</td>
-                            <td class="text-muted">{{ leave.daysTaken }}</td>
-                            <td class="text-muted"><span class="chip" [ngClass]="leave.statusClass">{{ leave.status }}</span></td>
-                            <td class="text-muted">
-                              <button type="button" class="text-muted action-btn" mat-icon-button (click)="openLeaveRequestDetails(leave)">
-                                <tabler-icon icon="eye"></tabler-icon>
-                              </button>
-                            </td>
-                          </tr>
+                      <td>
+                        <div class="d-flex align-items-center">
+                          <div class="text-end icon me-3 bg-light-primary text-primary">
+                            <tabler-icon icon="calendar" ></tabler-icon>
+                          </div>
+                          <div>
+                            <p class="text-dark fw-500 my-0">{{ leave.policy?.name ?? leave.leaveType }}</p>
+                            <p class="fs-10 fw-300 text-muted my-0">{{ leave.reference }}</p>
+                          </div>
+                        </div>
+                      </td>
+                      <td>
+                        <div>
+                          <p class="text-dark my-0">{{ leave.employee?.name }}</p>
+                          <p class="fs-10 fw-300 text-muted my-0">{{ leave.employee?.employeeNo }}</p>
+                        </div>
+                      </td>
+                      <td class="text-muted">
+                        @if (leave.startDate) {
+                          {{ leave.startDate | date: 'shortDate' }}
+                          @if (leave.endDate && leave.endDate !== leave.startDate) {
+                            <span> ~ {{ leave.endDate | date: 'shortDate' }}</span>
+                          }
+                        } @else {
+                          <span> - </span>
                         }
-                        @if (leaveRequests.length === 0) {
-                          <tr>
-                            <td colspan="5" class="text-muted text-center py-3">No leave found for this employee.</td>
-                          </tr>
+                      </td>
+                      <td class="text-muted">{{ leave.days ?? leave.daysTaken }} days</td>
+                      <td class="text-muted"><span class="chip" [ngClass]="leave.statusClass">{{ leave.status | titlecase }}</span></td>
+                      <td class="text-muted">
+                        <button
+                          type="button"
+                          class="text-muted action-btn"
+                          mat-icon-button
+                          (click)="openLeaveDetailDialog(leave.id)">
+                          <tabler-icon icon="eye"></tabler-icon>
+                        </button>
+                        @if (leave.status === 'PENDING') {
+                          <button
+                            type="button"
+                            class="text-muted action-btn"
+                            mat-icon-button
+                            [routerLink]="['/time-leave/leave/edit', leave.id]">
+                            <tabler-icon icon="edit"></tabler-icon>
+                          </button>
                         }
+                      </td>
+                    </tr>
+                    }
+                    @empty {
+                      <tr>
+                        <td colspan="6" class="text-muted text-center py-4">No leave requests match your search or filters.</td>
+                      </tr>
+                    }
                       </tbody>
                     </table>
                   </div>

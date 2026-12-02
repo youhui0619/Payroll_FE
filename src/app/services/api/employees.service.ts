@@ -118,4 +118,10 @@ export class EmployeesApiService {
       headers: this.getHeaders(),
     });
   }
+
+  getEmployeeLeaveApplications(id: any): Observable<any> {
+    return this.http.get(environment.apiURL + '/leave/employees/' +id+ '/applications', {
+      headers: this.getHeaders()
+    });
+  }
 }

@@ -8,7 +8,6 @@ import dayGridPlugin from '@fullcalendar/angular/daygrid';
 import interactionPlugin from '@fullcalendar/angular/interaction';
 import themePlugin from "@fullcalendar/angular/themes/monarch";
 import { attendanceRecords } from '../../../../data/attendance/attendance.data';
-// import { getEmployeeLeaveBalances } from '../../../../data/leave/leave-balances.data';
 import { leavePolicies } from '../../../../data/leave/leave-policies.data';
 import { commissionIncentiveSettings } from '../../../../data/commission/commission-incentive-settings.data';
 import { LeaveApplication } from '../../../../models/leave/leave.model';
@@ -28,6 +27,7 @@ import { OvertimeDetailDialogComponent } from '../../../../shared/dialog/overtim
 import { EmployeesApiService } from '../../../../services/api/employees.service';
 import { ToastService } from '../../../../shared/components/toast/toast.service';
 import { AlertService } from '../../../../shared/components/alert/alert.service';
+import { LeaveApplicationApiService } from '../../../../services/api/leave-applications.service';
 
 type EmployeeLocation = Pick<WorkLocation, 'id' | 'code' | 'name'> & Partial<Omit<WorkLocation, 'id' | 'code' | 'name'>>;
 type EmployeeView = Omit<Employee, 'department' | 'position'>
@@ -49,7 +49,7 @@ const leaveEventColors: Record<string, { background: string; text: string }> = {
 @Component({
   selector: 'app-view',
   imports: [...MaterialImports, CommonModule, FullCalendarModule, RouterLink, LeaveDetailDialogComponent, ClaimDetailDialogComponent, OvertimeDetailDialogComponent],
-  providers: [...MaterialProviders, EmployeesApiService],
+  providers: [...MaterialProviders, EmployeesApiService, LeaveApplicationApiService],
   templateUrl: './view.component.html',
   styleUrl: './view.component.scss'
 })
@@ -58,6 +58,7 @@ export class ViewComponent {
     private router: Router,
     private route: ActivatedRoute,
     private apiService: EmployeesApiService,
+    private leaveApiService: LeaveApplicationApiService,
     private toastService: ToastService,
     private alertService: AlertService,
     private cdr: ChangeDetectorRef,
@@ -109,6 +110,7 @@ export class ViewComponent {
         this.employee = response.data;
         this.getEmployeeAttendanceCalendar(id, this.params)
         this.getEmployeeLeaveBalances(id, this.year);
+        this.getEmployeeLeaveApplications(id);
         // this.getEmployeeLeaveApplications(id)
         console.log("employee:", this.employee);
       },
@@ -273,22 +275,25 @@ export class ViewComponent {
   }
 
 
-  // getEmployeeLeaveApplications(id: any){
-  //   console.log(id)
-  //   this.apiService.getEmployeeLeaveApplications(id).subscribe({
-  //     next: (response) => {
-  //       this.leaveApllicationList = response.data;
-  //       console.log("leaveApllicationList:", this.leaveApllicationList);
-  //     },
-  //     error: (error) => {
-  //       this.toastService.show({
-  //         title: error.error.code,
-  //         message: error.error.message,
-  //         icon: 'danger'
-  //       });
-  //     },
-  //   });
-  // }
+  getEmployeeLeaveApplications(id: any){
+    console.log(id)
+    this.apiService.getEmployeeLeaveApplications(id).subscribe({
+      next: (response) => {
+        this.leaveApllicationList = (response?.data ?? []).map((leave: LeaveApplication) => ({
+          ...leave,
+          statusClass: leave.statusClass || this.getStatusClass(leave.status)
+        }));
+        console.log("leaveApllicationList:", this.leaveApllicationList);
+      },
+      error: (error) => {
+        this.toastService.show({
+          title: error.error.code,
+          message: error.error.message,
+          icon: 'danger'
+        });
+      },
+    });
+  }
 
 
   initials(name: string | null | undefined) {
@@ -853,7 +858,38 @@ export class ViewComponent {
     }
   }
 
-  openLeaveRequestDetails(leave: LeaveApplication): void {
-    this.selectedLeave = leave;
+  openLeaveDetailDialog(id: string | undefined): void {
+    if (!id) return;
+
+    this.leaveApiService.getLeaveApplication(id).subscribe({
+      next: (response) => {
+        console.log("response", response)
+        this.selectedLeave = {
+          ...response.data,
+          statusClass: response.data.statusClass || this.getStatusClass(response.data.status),
+        };
+        console.log("this.selectedLeave", this.selectedLeave)
+      },
+      error: (error) => {
+        this.toastService.show({
+          title: error.error.code,
+          message: error.error.message,
+          icon: 'danger'
+        });
+      },
+    });
   }
+
+
+  private getStatusClass(status: string): string {
+    const classes: Record<string, string> = {
+      PENDING: 'bg-light-info text-info',
+      APPROVED: 'bg-light-primary text-primary',
+      REJECTED: 'bg-light-danger text-danger',
+      CANCELLED: 'bg-light-disabled text-dark',
+    };
+
+    return classes[status?.toUpperCase()] ?? 'bg-light-disabled text-dark';
+  }
+
 }
