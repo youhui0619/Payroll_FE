@@ -233,7 +233,7 @@
     <button
       mat-menu-item
       [routerLink]="['/time-leave/overtime/create']"
-      [queryParams]="{ employeeId: context.employee.employeeNo, date: context.day.dateKey }">
+      [queryParams]="{ employeeId: context.employee.id, date: context.day.dateKey }">
       <tabler-icon icon="clock" [size]="16" class="text-muted me-2"></tabler-icon>
       <span class="text-muted">Create overtime request</span>
     </button>

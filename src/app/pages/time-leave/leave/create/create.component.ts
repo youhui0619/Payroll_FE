@@ -34,23 +34,11 @@ export class CreateComponent {
     private employeeApiService: EmployeesApiService,
     private leavePolicyApiService: LeavePolicyApiService,
     private toastService: ToastService
-  ) {
-    // this.route.queryParamMap.subscribe(params => {
-    //   const employee = this.employeeList.find(item => item.id === params.get('employeeId'));
-    //   const selectedDate = this.dateFromKey(params.get('date'));
-    //   if (employee) {
-    //     const department = this.departments.find(item => item.name === employee.department);
-    //     if (department) this.form.controls.departmentId.setValue(department.id);
-    //     this.onEmployeeSelected(employee);
-    //   }
-    //   if (selectedDate) {
-    //     this.form.controls.startDate.setValue(selectedDate);
-    //     this.form.controls.endDate.setValue(selectedDate);
-    //   }
-    // });
-  }
+  ) {}
+
   employeeList: EmployeeOverview[] = [];
   employeeSearch = new FormControl<EmployeeOverview | string>('');
+  preselectedEmployeeId = '';
   submitting: boolean = false;
   year = new Date().getFullYear();
   leavePolicyList: LeavePolicy[] = [];
@@ -74,6 +62,10 @@ export class CreateComponent {
   
   ngOnInit() {
     this.getEmployeeList();
+    this.route.queryParamMap.subscribe(params => {
+      this.preselectedEmployeeId = params.get('employeeId') ?? '';
+      this.applyPreselectedEmployee();
+    });
   }
   
 
@@ -81,6 +73,7 @@ export class CreateComponent {
     this.employeeApiService.getAllEmployees(null).subscribe({
       next: (response) => {
         this.employeeList = response.data || [];
+        this.applyPreselectedEmployee();
       },
       error: (error) => {
         this.toastService.show({
@@ -90,6 +83,13 @@ export class CreateComponent {
         });
       },
     });
+  }
+
+  private applyPreselectedEmployee() {
+    if (!this.preselectedEmployeeId || !this.employeeList.length) return;
+    if (this.form.controls.employeeId.value === this.preselectedEmployeeId) return;
+    const employee = this.employeeList.find(item => item.id === this.preselectedEmployeeId);
+    if (employee) this.onEmployeeSelected(employee);
   }
   
   getLeavePolicyList(id: string){

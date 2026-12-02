@@ -722,8 +722,7 @@
             <div class="col-sm-5 px-2 d-flex align-items-center justify-content-end">
               <button mat-flat-button color="primary" class="ms-2" 
               [routerLink]="['/time-leave/leave/create']"
-                [queryParams]="{ id: employee.id }">
-                >
+                [queryParams]="{ employeeId: employee.id }">
                 <tabler-icon icon="plus" [size]="16"></tabler-icon>
                 Create leave request
               </button>
