@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectorRef, Component, NgZone } from '@angular/core';
+import { ChangeDetectorRef, Component, NgZone, AfterViewInit, OnInit, ViewChild } from '@angular/core';
 import { MaterialImports, MaterialProviders } from '../../../../shared/material-imports';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { FullCalendarModule, CalendarOptions } from '@fullcalendar/angular';
@@ -28,11 +28,17 @@ import { EmployeesApiService } from '../../../../services/api/employees.service'
 import { ToastService } from '../../../../shared/components/toast/toast.service';
 import { AlertService } from '../../../../shared/components/alert/alert.service';
 import { LeaveApplicationApiService } from '../../../../services/api/leave-applications.service';
+import { OvertimeApiService } from '../../../../services/api/overtime.service';
+
+import { MatPaginator } from '@angular/material/paginator';
+import { MatSort } from '@angular/material/sort';
+import { MatTableDataSource } from '@angular/material/table';
 
 type EmployeeLocation = Pick<WorkLocation, 'id' | 'code' | 'name'> & Partial<Omit<WorkLocation, 'id' | 'code' | 'name'>>;
 type EmployeeView = Omit<Employee, 'department' | 'position'>
   & Pick<EmployeeOverview, 'department' | 'position'>
   & { location: EmployeeLocation | null };
+type EmployeeOvertime = Overtime & Pick<LeaveApplication, 'statusClass'>;
 
 function dayAfter(dateString: string): string {
   const [year, month, day] = dateString.split('-').map(Number);
@@ -49,16 +55,20 @@ const leaveEventColors: Record<string, { background: string; text: string }> = {
 @Component({
   selector: 'app-view',
   imports: [...MaterialImports, CommonModule, FullCalendarModule, RouterLink, LeaveDetailDialogComponent, ClaimDetailDialogComponent, OvertimeDetailDialogComponent],
-  providers: [...MaterialProviders, EmployeesApiService, LeaveApplicationApiService],
+  providers: [...MaterialProviders, EmployeesApiService, LeaveApplicationApiService, OvertimeApiService],
   templateUrl: './view.component.html',
   styleUrl: './view.component.scss'
 })
-export class ViewComponent {
+export class ViewComponent implements OnInit {
+  @ViewChild(MatPaginator) paginator!: MatPaginator;
+  @ViewChild(MatSort) sort!: MatSort;
+
  constructor(
     private router: Router,
     private route: ActivatedRoute,
     private apiService: EmployeesApiService,
     private leaveApiService: LeaveApplicationApiService,
+    private overtimeApiService: OvertimeApiService,
     private toastService: ToastService,
     private alertService: AlertService,
     private cdr: ChangeDetectorRef,
@@ -75,7 +85,8 @@ export class ViewComponent {
   year = new Date().getFullYear();
   month = new Date().getMonth();
   employeeLeaveBalances:any;
-  leaveApllicationList: LeaveApplication[] = [];
+  leaveApplicationList = new MatTableDataSource<LeaveApplication>([]);
+  overtimeList = new MatTableDataSource<EmployeeOvertime>([]);
 
   leavePolicies: LeavePolicy[] = leavePolicies.filter(policy => policy.active);
   commissionIncentiveSettings = commissionIncentiveSettings;
@@ -86,6 +97,7 @@ export class ViewComponent {
   publicHolidayEvents: EventInput[] = [];
   selectedTabIndex = 0;
   selectedLeave: LeaveApplication | null = null;
+  selectedOvertime: EmployeeOvertime | null = null;
   selectedClaim: ExpenseClaimRecord | null = null;
 
   ngOnInit() {
@@ -108,10 +120,12 @@ export class ViewComponent {
     this.apiService.getEmployee(id).subscribe({
       next: (response) => {
         this.employee = response.data;
-        this.getEmployeeAttendanceCalendar(id, this.params)
-        this.getEmployeeLeaveBalances(id, this.year);
-        this.getEmployeeLeaveApplications(id);
-        // this.getEmployeeLeaveApplications(id)
+        if(this.employee){
+          this.getEmployeeAttendanceCalendar(id, this.params)
+          this.getEmployeeLeaveBalances(id, this.year);
+          this.getEmployeeLeaveApplications(id);
+          this.getEmployeeOvertime(id);
+        }
         console.log("employee:", this.employee);
       },
       error: (error) => {
@@ -274,16 +288,41 @@ export class ViewComponent {
     });
   }
 
-
   getEmployeeLeaveApplications(id: any){
-    console.log(id)
-    this.apiService.getEmployeeLeaveApplications(id).subscribe({
+    const params = {
+      employeeId: id
+    }
+    this.leaveApiService.getAllLeaveApplications(params).subscribe({
       next: (response) => {
-        this.leaveApllicationList = (response?.data ?? []).map((leave: LeaveApplication) => ({
+        const leaveApplications: LeaveApplication[] = response?.data ?? [];
+        this.leaveApplicationList.data = leaveApplications.map((leave: LeaveApplication) => ({
           ...leave,
-          statusClass: leave.statusClass || this.getStatusClass(leave.status)
+          statusClass: this.getStatusClass(leave.status)
         }));
-        console.log("leaveApllicationList:", this.leaveApllicationList);
+        console.log("leaveApplicationList:", this.leaveApplicationList);
+      },
+      error: (error) => {
+        this.toastService.show({
+          title: error.error.code,
+          message: error.error.message,
+          icon: 'danger'
+        });
+      },
+    });
+  }
+
+  getEmployeeOvertime(id: any){
+    const params = {
+      employeeId: id
+    }
+    this.overtimeApiService.getAllOvertime(params).subscribe({
+      next: (response) => {
+        const overtimes: Overtime[] = response?.data ?? [];
+        this.overtimeList.data = overtimes.map((overtime: Overtime): EmployeeOvertime => ({
+          ...overtime,
+          statusClass: this.getStatusClass(overtime.status)
+        }));
+        console.log("overtimeList:", this.overtimeList);
       },
       error: (error) => {
         this.toastService.show({
@@ -628,9 +667,6 @@ export class ViewComponent {
     this.selectedOvertimeRequest = request;
   }
 
-  closeOvertimeDetails(): void {
-    this.selectedOvertimeRequest = null;
-  }
 
   claimTypeLabel(type: ClaimType): string {
     return ""
@@ -777,84 +813,12 @@ export class ViewComponent {
 
   private openCalendarEventDetails(event: Record<string, any>, date: string): void {
     if (event['eventType'] === 'leave') {
-      const status = this.displayStatus(event['status']);
-      const approval = event['approval'] ?? {};
-      this.selectedLeave = {
-        employeeId: this.employee.employeeNo,
-        employee: {
-          id: this.employee.id,
-          employeeId: this.employee.employeeNo,
-          employeeNo: this.employee.employeeNo,
-          name: this.employee.name,
-          employmentType: this.employee.employmentType,
-          employmentStatus: this.employee.employmentStatus,
-          department: this.employee.department,
-          position: this.employee.position
-        },
-        leaveType: event['policyName'] ?? 'Leave',
-        reference: event['reference'] ?? event['id'] ?? '',
-        dateRange: date,
-        daysTaken: event['days'] ? `${event['days']} days` : '1 day',
-        startDate: date,
-        endDate: date,
-        days: Number(event['days'] ?? 1),
-        status,
-        statusClass: this.leaveStatusClass(status),
-        iconClass: '',
-        reason: event['reason'] ?? '',
-        approval: {
-          approver: approval['approver'] ?? '—',
-          status,
-          comments: approval['comments'] ?? '',
-          approvedDate: approval['approvedDate'] ?? null
-        }
-      };
+      this.openLeaveDetailDialog(event['id']);
       return;
     }
 
     if (event['eventType'] === 'overtime') {
-      const status = this.displayStatus(event['status']);
-      const approval = event['approval'] ?? {};
-      this.selectedOvertimeRequest = {
-        id: event['id'] ?? `overtime-${date}`,
-        requestDate: event['requestDate'] ?? date,
-        overtimeDate: date,
-        employeeId: this.employee.employeeNo,
-        employeeName: this.employee.name,
-        departmentId: this.employee.department?.id ?? '',
-        departmentName: this.employee.department?.name ?? '',
-        overtimeType: event['overtimeType'] ?? 'NORMAL_WORKING_DAY',
-        startTime: event['startTime'] ?? (event['attendance']?.clockIn ? this.formatCalendarTime(event['attendance'].clockIn) : '—'),
-        endTime: event['endTime'] ?? (event['attendance']?.clockOut ? this.formatCalendarTime(event['attendance'].clockOut) : '—'),
-        totalMinutes: event['totalMinutes'] ?? event['netMinutes'] ?? 0,
-        breakDurationMinutes: event['breakDurationMinutes'] ?? 0,
-        netMinutes: event['netMinutes'] ?? 0,
-        hourlyRateMultiplier: event['hourlyRateMultiplier'] ?? 1,
-        earningCode: event['earningCode'] ?? '—',
-        description: event['description'] ?? '',
-        supportingDocuments: event['supportingDocuments'] ?? [],
-        status: status as OvertimeStatus,
-        submittedAt: event['submittedAt'] ?? `${date}T00:00:00`,
-        approval: {
-          approver: approval['approver'] ?? '—',
-          approvedDate: approval['approvedDate'] ?? null,
-          comments: approval['comments'] ?? ''
-        }
-      };
-    }
-  }
-
-  private displayStatus(status: string | undefined): string {
-    if (!status) return 'Pending';
-    return status.charAt(0).toUpperCase() + status.slice(1).toLowerCase();
-  }
-
-  private leaveStatusClass(status: string): string {
-    switch (status) {
-      case 'Approved': return 'bg-light-primary text-primary';
-      case 'Rejected': return 'bg-light-danger text-danger';
-      case 'Pending': return 'bg-light-warning text-warning';
-      default: return 'bg-light-secondary text-secondary';
+      this.openOvertimeDetailDialog(event['id']);
     }
   }
 
@@ -880,16 +844,43 @@ export class ViewComponent {
     });
   }
 
+  openOvertimeDetailDialog(id: string | undefined) {
+    if (!id) return;
+    this.overtimeApiService.getOvertime(id).subscribe({
+      next: response => {
+        const request = response?.data as Overtime;
+        this.selectedOvertime = {
+          ...request,
+          statusClass: this.getStatusClass(request.status)
+        };
+      console.log("selectedOvertime", this.selectedOvertime)
+      },
+      error: error => this.toastService.show({
+        title: error?.error?.code || 'Error',
+        message: error?.error?.message || 'Unable to load overtime request details.',
+        icon: 'danger'
+      })
+    });
+  }
 
   private getStatusClass(status: string): string {
     const classes: Record<string, string> = {
       PENDING: 'bg-light-info text-info',
       APPROVED: 'bg-light-primary text-primary',
       REJECTED: 'bg-light-danger text-danger',
+      PAID: 'bg-light-success text-success',
       CANCELLED: 'bg-light-disabled text-dark',
     };
 
     return classes[status?.toUpperCase()] ?? 'bg-light-disabled text-dark';
+  }
+
+  formatDuration(totalMinutes: number): string {
+    const hours = Math.floor(totalMinutes / 60);
+    const minutes = totalMinutes % 60;
+    if (hours && minutes) return `${hours}h ${minutes}m`;
+    if (hours) return `${hours}h`;
+    return `${minutes}m`;
   }
 
 }

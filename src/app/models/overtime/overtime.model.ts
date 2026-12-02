@@ -31,6 +31,7 @@ export interface Overtime {
   description: string;
   supportingDocuments: string[];
   status: OvertimeStatus;
+  statusClass?: string;
   submittedAt: string;
   approval: OvertimeApproval;
 }
