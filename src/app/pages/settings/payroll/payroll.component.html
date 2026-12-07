@@ -184,6 +184,109 @@
     </div>
   </div>
 
+  <h4 class="text-primary">Payroll Prefix</h4>
+  <div class="card mb-4">
+    <div class="card-body">
+      <div class="row mx-0">
+          <div class="col-sm-6 px-2 mb-4">
+              <mat-label class="form-label">Payslip number format <span class="text-danger">*</span></mat-label>
+              <mat-form-field appearance="outline" class="form-input w-100">
+                  <input #payslipNumberFormatInput type="text" matInput placeholder="Enter Payslip number format" formControlName="payslipNumberFormat">
+                  <mat-hint class="fs-10 fw-300 text-muted">Example: PAY-2026-11-EMP001. Generate a unique reference for each payslip.</mat-hint>
+              </mat-form-field>
+              <div class="format-token-list">
+                  @for (token of payslipFormatTokens; track token) {
+                      <span class="badge text-primary bg-light-primary fw-400 py-2 cursor-pointer me-2"  (click)="insertPayslipFormatToken(token.value)">{{ token.name }}</span>
+                  }
+              </div>
+          </div>
+          <div class="col-sm-6 px-2 mb-4">
+              <mat-label class="form-label">Leave number format <span class="text-danger">*</span></mat-label>
+              <mat-form-field appearance="outline" class="form-input w-100">
+                  <input #leaveNumberFormatInput type="text" matInput placeholder="Enter Leave number format" formControlName="leaveNumberFormat">
+                  <mat-hint class="fs-10 fw-300 text-muted">Example: LEAVE-2026-11-EMP001. Generate a unique reference for each leave.</mat-hint>
+              </mat-form-field>
+              <div class="format-token-list">
+                  @for (token of leaveFormatTokens; track token) {
+                      <span class="badge text-primary bg-light-primary fw-400 py-2 cursor-pointer me-2"  (click)="insertLeaveFormatToken(token.value)">{{ token.name }}</span>
+                  }
+              </div>
+          </div>
+
+          @if (form.controls.includeBasicSalary.value) {
+            <div class="col-sm-6 px-2 mb-4">
+              <mat-label class="form-label">Basic salary number format <span class="text-danger">*</span></mat-label>
+              <mat-form-field appearance="outline" class="form-input w-100">
+                <input #basicSalaryFormatInput type="text" matInput placeholder="Enter basic salary number format" formControlName="basicSalaryNumberFormat">
+                <mat-hint class="fs-10 fw-300 text-muted">Example: SAL-2026-11-EMP001-0001.</mat-hint>
+              </mat-form-field>
+              <div class="format-token-list">
+                @for (token of earningFormatTokens; track token.value) {
+                  <span class="badge text-primary bg-light-primary fw-400 py-2 cursor-pointer me-2" (click)="insertEarningFormatToken(token.value, basicSalaryFormatInput, form.controls.basicSalaryNumberFormat)">{{ token.name }}</span>
+                }
+              </div>
+            </div>
+          }
+          @if (form.controls.includeOvertime.value) {
+            <div class="col-sm-6 px-2 mb-4">
+              <mat-label class="form-label">Overtime number format <span class="text-danger">*</span></mat-label>
+              <mat-form-field appearance="outline" class="form-input w-100">
+                <input #overtimeFormatInput type="text" matInput placeholder="Enter overtime number format" formControlName="overtimeNumberFormat">
+                <mat-hint class="fs-10 fw-300 text-muted">Example: OT-2026-11-EMP001-0001.</mat-hint>
+              </mat-form-field>
+              <div class="format-token-list">
+                @for (token of earningFormatTokens; track token.value) {
+                  <span class="badge text-primary bg-light-primary fw-400 py-2 cursor-pointer me-2" (click)="insertEarningFormatToken(token.value, overtimeFormatInput, form.controls.overtimeNumberFormat)">{{ token.name }}</span>
+                }
+              </div>
+            </div>
+          }
+          @if (form.controls.includeClaimsAndAllowance.value) {
+            <div class="col-sm-6 px-2 mb-4">
+              <mat-label class="form-label">Claims and allowance number format <span class="text-danger">*</span></mat-label>
+              <mat-form-field appearance="outline" class="form-input w-100">
+                <input #claimsFormatInput type="text" matInput placeholder="Enter claims and allowance number format" formControlName="claimsAndAllowanceNumberFormat">
+                <mat-hint class="fs-10 fw-300 text-muted">Example: CLM-2026-11-EMP001-0001.</mat-hint>
+              </mat-form-field>
+              <div class="format-token-list">
+                @for (token of earningFormatTokens; track token.value) {
+                  <span class="badge text-primary bg-light-primary fw-400 py-2 cursor-pointer me-2" (click)="insertEarningFormatToken(token.value, claimsFormatInput, form.controls.claimsAndAllowanceNumberFormat)">{{ token.name }}</span>
+                }
+              </div>
+            </div>
+          }
+          @if (form.controls.includeBonus.value) {
+            <div class="col-sm-6 px-2 mb-4">
+              <mat-label class="form-label">Bonus number format <span class="text-danger">*</span></mat-label>
+              <mat-form-field appearance="outline" class="form-input w-100">
+                <input #bonusFormatInput type="text" matInput placeholder="Enter bonus number format" formControlName="bonusNumberFormat">
+                <mat-hint class="fs-10 fw-300 text-muted">Example: BON-2026-11-EMP001-0001.</mat-hint>
+              </mat-form-field>
+              <div class="format-token-list">
+                @for (token of earningFormatTokens; track token.value) {
+                  <span class="badge text-primary bg-light-primary fw-400 py-2 cursor-pointer me-2" (click)="insertEarningFormatToken(token.value, bonusFormatInput, form.controls.bonusNumberFormat)">{{ token.name }}</span>
+                }
+              </div>
+            </div>
+          }
+          @if (form.controls.includeCommissionAndIncentives.value) {
+            <div class="col-sm-6 px-2 mb-4">
+              <mat-label class="form-label">Commission and incentives number format <span class="text-danger">*</span></mat-label>
+              <mat-form-field appearance="outline" class="form-input w-100">
+                <input #commissionFormatInput type="text" matInput placeholder="Enter commission and incentives number format" formControlName="commissionAndIncentivesNumberFormat">
+                <mat-hint class="fs-10 fw-300 text-muted">Example: COM-2026-11-EMP001-0001.</mat-hint>
+              </mat-form-field>
+              <div class="format-token-list">
+                @for (token of earningFormatTokens; track token.value) {
+                  <span class="badge text-primary bg-light-primary fw-400 py-2 cursor-pointer me-2" (click)="insertEarningFormatToken(token.value, commissionFormatInput, form.controls.commissionAndIncentivesNumberFormat)">{{ token.name }}</span>
+                }
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+
   @if (form.controls.includeOvertime.value) {
     <h4 class="text-primary">Overtime Settings</h4>
     <div class="card mb-4">

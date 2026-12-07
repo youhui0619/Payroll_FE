@@ -1,5 +1,5 @@
 
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, ElementRef, OnInit, ViewChild } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MaterialImports, MaterialProviders } from '../../../shared/material-imports';
 import {
@@ -27,6 +27,10 @@ import { ToastService } from '../../../shared/components/toast/toast.service';
   styleUrl: './payroll.component.scss'
 })
 export class PayrollComponent implements OnInit {
+
+  @ViewChild('payslipNumberFormatInput') payslipNumberFormatInput?: ElementRef<HTMLInputElement>;
+  @ViewChild('leaveNumberFormatInput') leaveNumberFormatInput?: ElementRef<HTMLInputElement>;
+
 
   constructor(
     private toastService: ToastService,
@@ -78,10 +82,38 @@ export class PayrollComponent implements OnInit {
     lockAfterFinalApproval: new FormControl(false, { nonNullable: true }),
     notifyApprovers: new FormControl(false, { nonNullable: true }),
     minimumOvertimeDuration: new FormControl<PayrollSetting['minimumOvertimeDuration']| null>(null, { nonNullable: true, validators: [Validators.required] }),
-    approvalWorkflow: new FormControl<PayrollSetting['approvalWorkflow']| null>(null, { nonNullable: true, validators: [Validators.required] })
+    approvalWorkflow: new FormControl<PayrollSetting['approvalWorkflow']| null>(null, { nonNullable: true, validators: [Validators.required] }),
+    payslipNumberFormat: new FormControl('PAY-{YYYY}-{MM}-{EMPLOYEE_ID}', { nonNullable: true, validators: [Validators.required] }),
+    leaveNumberFormat: new FormControl('LV-{LEAVE_CODE}-{NUMBERING}', { nonNullable: true, validators: [Validators.required] }),
+    basicSalaryNumberFormat: new FormControl('SAL-{YYYY}-{MM}-{EMPLOYEE_ID}-{NUMBERING}', { nonNullable: true, validators: [Validators.required] }),
+    overtimeNumberFormat: new FormControl('OT-{YYYY}-{MM}-{EMPLOYEE_ID}-{NUMBERING}', { nonNullable: true, validators: [Validators.required] }),
+    claimsAndAllowanceNumberFormat: new FormControl('CLM-{YYYY}-{MM}-{EMPLOYEE_ID}-{NUMBERING}', { nonNullable: true, validators: [Validators.required] }),
+    bonusNumberFormat: new FormControl('BON-{YYYY}-{MM}-{EMPLOYEE_ID}-{NUMBERING}', { nonNullable: true, validators: [Validators.required] }),
+    commissionAndIncentivesNumberFormat: new FormControl('COM-{YYYY}-{MM}-{EMPLOYEE_ID}-{NUMBERING}', { nonNullable: true, validators: [Validators.required] }),
   });
 
   payrollSetting: PayrollSetting | null = null;
+
+  payslipFormatTokens = [
+    { name: 'Year (YYYY)', value: '{YYYY}' },
+    { name: 'Month (MM)', value: '{MM}' },
+    { name: 'Employee ID', value: '{EMPLOYEE_ID}' },
+    { name: 'Numbering', value: '{NUMBERING}' }
+  ];
+  leaveFormatTokens = [
+    { name: 'Leave Code', value: '{LEAVE_CODE}' },
+    { name: 'Employee ID', value: '{EMPLOYEE_NO}' },
+    { name: 'Department Code', value: '{DEPARTMENT_CODE}' },
+    { name: 'Position Code', value: '{POSITION_CODE}' },
+    { name: 'Numbering', value: '{NUMBERING}' }
+  ];
+  earningFormatTokens = [
+    { name: 'Year (YYYY)', value: '{YYYY}' },
+    { name: 'Month (MM)', value: '{MM}' },
+    { name: 'Employee ID', value: '{EMPLOYEE_ID}' },
+    { name: 'Numbering', value: '{NUMBERING}' }
+  ];
+
   submitting: boolean = false;
   
   ngOnInit() {
@@ -118,16 +150,51 @@ export class PayrollComponent implements OnInit {
     return 'NONE';
   }
 
-onSubmit(form: FormGroup) {
+  private insertFormatToken(token: string, input: HTMLInputElement | undefined, control: FormControl<string>): void {
+    const currentValue = control.value;
+    const start = input?.selectionStart ?? currentValue.length;
+    const end = input?.selectionEnd ?? start;
+    const nextValue = `${currentValue.slice(0, start)}${token}${currentValue.slice(end)}`;
+
+    control.setValue(nextValue);
+    control.markAsDirty();
+    input?.focus();
+    input?.setSelectionRange(start + token.length, start + token.length);
+  }
+
+  insertPayslipFormatToken(token: string): void {
+    this.insertFormatToken(token, this.payslipNumberFormatInput?.nativeElement, this.form.controls.payslipNumberFormat);
+  }
+
+  insertLeaveFormatToken(token: string): void {
+    this.insertFormatToken(token, this.leaveNumberFormatInput?.nativeElement, this.form.controls.leaveNumberFormat);
+  }
+
+  insertEarningFormatToken(token: string, input: HTMLInputElement, control: FormControl<string>): void {
+    this.insertFormatToken(token, input, control);
+  }
+
+  onSubmit(form: FormGroup) {
     if (form.invalid) {
       form.markAllAsTouched();
       return;
     }
 
     this.submitting = true;
-    const data = {
+    const data: Record<string, unknown> = {
       ...form.value,
     };
+
+    const earningPrefixControls: Array<{ enabled: boolean; field: string }> = [
+      { enabled: this.form.controls.includeBasicSalary.value, field: 'basicSalaryNumberFormat' },
+      { enabled: this.form.controls.includeOvertime.value, field: 'overtimeNumberFormat' },
+      { enabled: this.form.controls.includeClaimsAndAllowance.value, field: 'claimsAndAllowanceNumberFormat' },
+      { enabled: this.form.controls.includeBonus.value, field: 'bonusNumberFormat' },
+      { enabled: this.form.controls.includeCommissionAndIncentives.value, field: 'commissionAndIncentivesNumberFormat' },
+    ];
+    earningPrefixControls
+      .filter(({ enabled }) => !enabled)
+      .forEach(({ field }) => delete data[field]);
 
     console.log("data", data)
     this.apiService.updatePayrollSetting(data).subscribe({

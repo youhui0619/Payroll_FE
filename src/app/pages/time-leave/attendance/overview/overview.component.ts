@@ -15,27 +15,29 @@ import { OvertimeDetailDialogComponent } from '../../../../shared/dialog/overtim
 import type { Overtime } from '../../../../models/overtime/overtime.model';
 import { AttendanceMonthDetailDialogComponent, type DailyAttendanceRow } from '../../../../shared/dialog/attendance-month-detail-dialog/attendance-month-detail-dialog.component';
 import { SkeletonLoaderComponent } from '../../../../shared/components/skeleton-loader/skeleton-loader.component';
+import { LeaveApplicationApiService } from '../../../../services/api/leave-applications.service';
+import { AttendanceApiService } from '../../../../services/api/attendance.service';
+import { ToastService } from '../../../../shared/components/toast/toast.service';
 
 @Component({
   selector: 'app-overview',
   imports: [...MaterialImports, CommonModule, FormsModule, ReactiveFormsModule, RouterLink, LeaveDetailDialogComponent, OvertimeDetailDialogComponent, AttendanceMonthDetailDialogComponent, SkeletonLoaderComponent],
-  providers: [...MaterialProviders],
+  providers: [...MaterialProviders, AttendanceApiService],
   templateUrl: './overview.component.html',
   styleUrl: './overview.component.scss'
 })
 export class OverviewComponent implements AfterViewInit, OnInit {
   loading = true;
-
-  ngOnInit(): void {
-    window.setTimeout(() => this.loading = false, 3000);
-  }
-
   selectedLeave: LeaveApplication | null = null;
   selectedOvertime: Overtime | null = null;
   selectedDailyRecordsEmployee: Employee | null = null;
   @ViewChild('calendarScroller') private calendarScroller?: ElementRef<HTMLDivElement>;
   
-  constructor(private readonly changeDetector: ChangeDetectorRef) {
+  constructor(
+    private changeDetector: ChangeDetectorRef,
+    private apiService: AttendanceApiService,
+    private toastService: ToastService,
+  ) {
     this.generateCalendar();
   }
 
@@ -46,6 +48,75 @@ export class OverviewComponent implements AfterViewInit, OnInit {
 
   days: CalendarDay[] = [];
   monthLabel = '';
+
+  attendanceList: any;
+  attendanceCalendarEmployeeList: any;
+  attendanceCalendar: any;
+  filter: any = {};
+  meta: any = {};
+  
+
+  ngOnInit() {
+    this.resetFilter();
+  }
+
+
+  resetFilter(){
+    this.filter = {
+      year: new Date().getFullYear(),
+      month: new Date().getMonth() + 1,
+      departmentId: "",
+    };
+    this.getAttendanceCalendar()
+  }
+
+
+  getAttendanceCalendar(){
+    this.apiService.getAllAttendanceCalendar(this.filter).subscribe({
+      next: (response) => {
+        console.log("response", response)
+        this.attendanceCalendarEmployeeList = response.data.employees.length > 0 ? response.data.employees : [];
+        this.attendanceCalendar = response.data.length > 0 ? response.data : {};
+        this.loading = false;
+        console.log("attendanceCalendarEmployeeList", this.attendanceCalendarEmployeeList)
+        console.log("attendanceCalendar", this.attendanceCalendar)
+      },
+      error: (error) => {
+        this.toastService.show({
+          title: error.error.code,
+          message: error.error.message,
+          icon: 'danger'
+        });
+        this.loading = false;
+      },
+    });
+  }
+
+  // getAttendanceOverview(){
+  //   this.apiService.getAllAttendance(this.afilter).subscribe({
+  //     next: (response) => {
+  //       console.log("response", response)
+  //       this.attendanceList.data = response.data.length > 0 ? response.data : [];
+  //       this.meta.total = response.meta.total
+  //       this.loading = false;
+  //       console.log("attendanceList", this.attendanceList)
+  //     },
+  //     error: (error) => {
+  //       this.toastService.show({
+  //         title: error.error.code,
+  //         message: error.error.message,
+  //         icon: 'danger'
+  //       });
+  //       this.loading = false;
+  //     },
+  //   });
+  // }
+
+
+
+
+
+
 
   employees: Employee[] = employeeDirectory;
   selectedDepartments: string[] = [];
@@ -402,5 +473,9 @@ export class OverviewComponent implements AfterViewInit, OnInit {
       left: Math.max(0, Math.min(targetScrollLeft, maxScrollLeft)),
       behavior: 'smooth'
     });
+  }
+
+  initials(name: string): string {
+    return name.split(/\s+/).filter(Boolean).slice(0, 2).map(part => part[0]).join('').toUpperCase();
   }
 }

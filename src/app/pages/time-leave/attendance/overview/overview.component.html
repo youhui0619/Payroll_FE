@@ -158,7 +158,7 @@
             @if (loading) {
             <app-skeleton-loader [rows]="7" [columns]="6" firstColumnWidth="240px" columnWidth="68px"></app-skeleton-loader>
           } @else {
-<table class="leave-table">
+          <table class="leave-table">
               <thead>
                 <tr>
                   <th class="text-dark text-nowrap sticky-col sticky-col-employee border-right">Employee</th>
@@ -172,12 +172,12 @@
               </thead>
               <tbody>
 
-                @for (employee of filteredEmployees; track employee) {
+                @for (employee of attendanceCalendarEmployeeList; track employee) {
                   <tr>
                     <td class="text-muted text-nowrap sticky-col sticky-col-employee cursor-pointer border-right" [routerLink]="['/workforce/employees/view', employee.employeeNo]">
                       <div class="d-flex align-items-center justify-content-start">
-                        <div class="initial-avatar me-3">{{ employee.initials }}</div>
-                        <div class="flex-grow-1"><p class="text-dark my-0">{{ employee.name }}</p><p class="fs-10 fw-300 text-muted my-0">{{ employee.employeeNo }}</p></div>
+                        <div class="initial-avatar me-3">{{ initials(employee.employee) }}</div>
+                        <div class="flex-grow-1"><p class="text-dark my-0">{{ employee.employee }}</p><p class="fs-10 fw-300 text-muted my-0">{{ employee.employeeNo }}</p></div>
                         <button
                           type="button"
                           mat-icon-button

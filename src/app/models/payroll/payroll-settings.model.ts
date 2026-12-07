@@ -96,6 +96,13 @@ export interface PayrollSetting {
   includeClaimsAndAllowance: boolean;
   includeBonus: boolean;
   includeCommissionAndIncentives: boolean;
+  payslipNumberFormat?: string;
+  leaveNumberFormat?: string;
+  basicSalaryNumberFormat?: string;
+  overtimeNumberFormat?: string;
+  claimsAndAllowanceNumberFormat?: string;
+  bonusNumberFormat?: string;
+  commissionAndIncentivesNumberFormat?: string;
   standardWorkingHoursPerDay: number | null;
   minimumOvertimeDuration: PayrollMinimumOvertimeDuration;
   normalWorkingDayMultiplier: number | null;

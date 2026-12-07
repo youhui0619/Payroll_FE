@@ -48,10 +48,27 @@ export class AttendanceApiService {
     });
   }
 
-  getAllAttendance(searchTerm: any): Observable<any> {
-    console.log("searchTerm", searchTerm)
-    const params: any = searchTerm ? { search: searchTerm } : {};
+  getAllAttendance(searchTerms: any): Observable<any> {
+    console.log("searchTerms", searchTerms)
+    const params: any = Object.fromEntries(
+      Object.entries(searchTerms || {}).filter(
+        ([key, value]) =>
+          value !== '' && value !== null && value !== undefined
+    ));
     return this.http.get(environment.apiURL + '/attendance', {
+      headers: this.getHeaders(),
+      params,
+    });
+  }
+
+  getAllAttendanceCalendar(searchTerms: any): Observable<any> {
+    console.log("searchTerms", searchTerms)
+    const params: any = Object.fromEntries(
+      Object.entries(searchTerms || {}).filter(
+        ([key, value]) =>
+          value !== '' && value !== null && value !== undefined
+    ));
+    return this.http.get(environment.apiURL + '/attendance/calendar', {
       headers: this.getHeaders(),
       params,
     });
