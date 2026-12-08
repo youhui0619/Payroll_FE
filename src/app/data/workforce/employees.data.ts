@@ -46,6 +46,7 @@ type SampleEmployeeInput = Pick<
   | 'hrdRegisterNo'
   | 'statutoryEntitlementCodes'
   | 'commissionSettingCodes'
+  | 'claimTypeCodes'
   | 'includeOvertime'
   | 'overtimeCalculationBasis'
   | 'overtimeHourlyRate'
@@ -120,6 +121,7 @@ function createSampleEmployee(input: SampleEmployeeInput): Employee {
     hrdRegisterNo: input.hrdRegisterNo ?? (hasHrdCorpLevy ? `HRD-${employeeNumber}` : ''),
     statutoryEntitlementCodes,
     commissionSettingCodes: input.commissionSettingCodes ?? [],
+    claimTypeCodes: input.claimTypeCodes ?? [],
     includeOvertime: input.includeOvertime ?? false,
     overtimeCalculationBasis: input.overtimeCalculationBasis ?? 'HOURLY_RATE',
     overtimeHourlyRate: input.includeOvertime && (input.overtimeCalculationBasis ?? 'HOURLY_RATE') === 'HOURLY_RATE'

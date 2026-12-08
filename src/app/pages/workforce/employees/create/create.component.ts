@@ -246,6 +246,7 @@ export class CreateComponent {
       hrdRegisterNo: new FormControl(''),
       statutoryEntitlementCodes: new FormControl<string[]>([], { nonNullable: true }),
       commissionSettingCodes: new FormControl<string[]>([], { nonNullable: true }),
+      claimTypeCodes: new FormControl<string[]>([], { nonNullable: true }),
       includeOvertime: new FormControl(false, { nonNullable: true }),
       overtimeCalculationBasis: new FormControl<OvertimeCalculationBasis>('HOURLY_RATE', { nonNullable: true }),
       overtimeHourlyRate: new FormControl<number | null>(null),
@@ -297,7 +298,7 @@ export class CreateComponent {
         this.includeBonus = setting?.includeBonus ?? false;
         this.includeCommissionAndIncentives = setting?.includeCommissionAndIncentives ?? false;
 
-        const { basicSalary, salaryType, includeOvertime, overtimeHourlyRate, commissionSettingCodes } = this.form.controls.payroll.controls;
+        const { basicSalary, salaryType, includeOvertime, overtimeHourlyRate, commissionSettingCodes, claimTypeCodes } = this.form.controls.payroll.controls;
         if (this.includeBasicSalary) {
           basicSalary.setValidators([Validators.required, Validators.min(0)]);
           salaryType.setValidators(Validators.required);
@@ -317,6 +318,7 @@ export class CreateComponent {
           overtimeHourlyRate.updateValueAndValidity({ emitEvent: false });
         }
         if (!this.includeCommissionAndIncentives) commissionSettingCodes.setValue([]);
+        if (!this.includeClaimsAndAllowance) claimTypeCodes.setValue([]);
 
         this.form.controls.payroll.controls.statutoryEntitlementCodes.setValue(
           this.statutoryEntitlementList.map(option => option.code)
@@ -529,6 +531,20 @@ export class CreateComponent {
 
   setCommissionSelected(code: string, selected: boolean) {
     const codes = this.form.controls.payroll.controls.commissionSettingCodes;
+    const selectedCodes = new Set(codes.value);
+
+    if (selected) selectedCodes.add(code);
+    else selectedCodes.delete(code);
+
+    codes.setValue([...selectedCodes]);
+  }
+
+  isClaimTypeSelected(code: string): boolean {
+    return this.form.controls.payroll.controls.claimTypeCodes.value.includes(code);
+  }
+
+  setClaimTypeSelected(code: string, selected: boolean) {
+    const codes = this.form.controls.payroll.controls.claimTypeCodes;
     const selectedCodes = new Set(codes.value);
 
     if (selected) selectedCodes.add(code);
@@ -848,6 +864,13 @@ export class CreateComponent {
     const availableCodes = new Set(this.availableCommissionSettings.map(setting => setting.code));
     const selectedCodes = this.form.controls.payroll.controls.commissionSettingCodes;
     selectedCodes.setValue(selectedCodes.value.filter(code => availableCodes.has(code)));
+    const availableClaimTypeCodes = new Set(this.claimTypeList.map(type => type.code));
+    const selectedClaimTypeCodes = this.form.controls.payroll.controls.claimTypeCodes;
+    selectedClaimTypeCodes.setValue(
+      this.includeClaimsAndAllowance
+        ? selectedClaimTypeCodes.value.filter(code => availableClaimTypeCodes.has(code))
+        : []
+    );
     const overtimeControls = this.form.controls.payroll.controls;
     if (!this.includeOvertime || !overtimeControls.includeOvertime.value) {
       overtimeControls.includeOvertime.setValue(false);
