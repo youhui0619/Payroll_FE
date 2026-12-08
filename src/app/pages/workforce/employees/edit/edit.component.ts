@@ -30,6 +30,8 @@ import { PayrollSettingApiService } from '../../../../services/api/payroll-setti
 import { CommissionSettingApiService } from '../../../../services/api/commission-setting.service';
 import { WorkScheduleSettingApiService } from '../../../../services/api/working-schedule-setting.service';
 import type { PayrollSetting } from '../../../../models/payroll/payroll-settings.model';
+import { ClaimTypeApiService } from '../../../../services/api/claim-type.service';
+import type { ClaimType } from '../../../../models/claims/claim-type.model';
 
 type LeaveServiceTierForm = FormGroup<{
   serviceFrom: FormControl<number | null>;
@@ -72,7 +74,7 @@ function createWorkingScheduleForm(schedule: WorkingSchedule) {
 @Component({
   selector: 'app-edit',
   imports: [...MaterialImports, CommonModule, FormsModule, ReactiveFormsModule,  DropzoneComponent],
-  providers: [...MaterialProviders, EmployeesApiService, DepartmentsApiService, PositionsApiService, WorkLocationApiService, LeavePolicyApiService, PayrollSettingApiService, CommissionSettingApiService, WorkScheduleSettingApiService],
+  providers: [...MaterialProviders, EmployeesApiService, DepartmentsApiService, PositionsApiService, WorkLocationApiService, LeavePolicyApiService, PayrollSettingApiService, CommissionSettingApiService, WorkScheduleSettingApiService, ClaimTypeApiService],
   templateUrl: './edit.component.html',
   styleUrl: './edit.component.scss'
 })
@@ -89,6 +91,7 @@ export class EditComponent implements OnInit {
     private payrollSettingApiService: PayrollSettingApiService,
     private commissionSettingApiService: CommissionSettingApiService,
     private workScheduleSettingApiService: WorkScheduleSettingApiService,
+    private claimTypeApiService: ClaimTypeApiService,
     private toastService: ToastService,
     private router: Router
   ) {
@@ -100,7 +103,7 @@ export class EditComponent implements OnInit {
   submitting = false;
   loadingLookups = true;
   loadingEmployee = true;
-  private pendingLookupRequests = 7;
+  private pendingLookupRequests = 8;
   private editingLeavePolicyCodes = new Set<string>();
   
   departmentList: Department[] = [];
@@ -111,7 +114,8 @@ export class EditComponent implements OnInit {
   employmentStatuses = employmentStatuses;
   employmentTypes = employmentTypes;
   leavePolicyList: LeavePolicy[] = [];
-  commissionIncentiveSettings: CommissionIncentiveSetting[] = [];
+  claimTypeList: ClaimType[] = [];
+  commissionList: CommissionIncentiveSetting[] = [];
   statutoryEntitlementList: typeof statutoryEntitlementOptions[number][] = [];
   includeOvertime = false;
   private workingScheduleSettings: Partial<Record<EmploymentType, WorkingSchedule>> = {};
@@ -254,8 +258,9 @@ export class EditComponent implements OnInit {
     this.getWorkLocationList();
     this.getEmployeeList();
     this.getPayrollSetting();
-    this.getCommissionSettingList();
+    this.getCommissionList();
     this.getWorkingScheduleSetting();
+    this.getClaimTypeList();
     this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(params => {
       const employeeId = params.get('id');
       if (employeeId) {
@@ -322,9 +327,9 @@ export class EditComponent implements OnInit {
     });
   }
 
-  getCommissionSettingList() {
+  getCommissionList() {
     this.commissionSettingApiService.getAllCommissionSettings(null).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: response => { this.commissionIncentiveSettings = response?.data ?? []; this.lookupRequestComplete(); },
+      next: response => { this.commissionList = response?.data ?? []; this.lookupRequestComplete(); },
       error: error => { this.showApiError(error, 'Could not load commission settings.'); this.lookupRequestComplete(); }
     });
   }
@@ -359,6 +364,20 @@ export class EditComponent implements OnInit {
       error: error => {
         this.showApiError(error, 'Could not load leave policies.');
         onLoaded();
+      }
+    });
+  }
+
+  getClaimTypeList() {
+    this.claimTypeApiService.getAllClaimTypes(null).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: response => {
+        this.claimTypeList = (response?.data ?? []).filter((type: ClaimType) => type.active);
+        this.lookupRequestComplete();
+        console.log("this.claimTypeList", this.claimTypeList)
+      },
+      error: error => {
+        this.showApiError(error, 'Could not load claim types.');
+        this.lookupRequestComplete();
       }
     });
   }
@@ -417,7 +436,7 @@ export class EditComponent implements OnInit {
     const departmentId = this.form.controls.employment.controls.departmentId.value;
     const positionId = this.form.controls.employment.controls.positionId.value;
 
-    return this.commissionIncentiveSettings.filter(setting => {
+    return this.commissionList.filter(setting => {
       switch (setting.eligibleEmployees) {
         case 'ALL_EMPLOYEES':
           return true;

@@ -37,7 +37,6 @@ import {
   type OvertimeCalculationBasis
 } from '../../../../models/workforce/employee.model';
 import type { EmploymentStatus, EmploymentType } from '../../../../models/workforce/employment-status.model';
-import { commissionIncentiveSettings } from '../../../../data/commission/commission-incentive-settings.data';
 import { WORKING_SCHEDULE } from '../../../../data/working-schedule/working-schedule.data';
 import type { WorkingDayName, WorkingDaySchedule, WorkingSchedule } from '../../../../models/working-schedule/working-schedule.model';
 import type {
@@ -53,6 +52,9 @@ import { DepartmentsApiService } from '../../../../services/api/departments.serv
 import { WorkLocationApiService } from '../../../../services/api/work-location.service';
 import { LeavePolicyApiService } from '../../../../services/api/leave-policy.service';
 import { PayrollSettingApiService } from '../../../../services/api/payroll-setting.service';
+import { ClaimTypeApiService } from '../../../../services/api/claim-type.service';
+import type { ClaimType } from '../../../../models/claims/claim-type.model';
+import { CommissionSettingApiService } from '../../../../services/api/commission-setting.service';
 import type { PayrollSetting } from '../../../../models/payroll/payroll-settings.model';
 
 type LeaveServiceTierForm = FormGroup<{
@@ -102,7 +104,7 @@ function createWorkingScheduleForm(schedule: WorkingSchedule): EmployeeWorkingSc
 @Component({
   selector: 'app-create',
   imports: [...MaterialImports, CommonModule, FormsModule, ReactiveFormsModule,  DropzoneComponent],
-  providers: [...MaterialProviders, EmployeesApiService, PositionsApiService, DepartmentsApiService, WorkLocationApiService, LeavePolicyApiService, PayrollSettingApiService],
+  providers: [...MaterialProviders, EmployeesApiService, PositionsApiService, DepartmentsApiService, WorkLocationApiService, LeavePolicyApiService, PayrollSettingApiService, ClaimTypeApiService, CommissionSettingApiService],
   templateUrl: './create.component.html',
   styleUrl: './create.component.scss'
 })
@@ -115,6 +117,8 @@ export class CreateComponent {
     private workLocationApiService: WorkLocationApiService,
     private leavePolicyApiService: LeavePolicyApiService,
     private payrollSettingApiService: PayrollSettingApiService,
+    private claimTypeApiService: ClaimTypeApiService,
+    private commissionSettingApiService: CommissionSettingApiService,
     private toastService: ToastService
   ) {
     this.updatePositionValidator();
@@ -183,7 +187,7 @@ export class CreateComponent {
   employmentStatuses = employmentStatuses;
   employmentTypes = employmentTypes;
   leavePolicies: LeavePolicy[] = leavePolicies.filter(policy => policy.active);
-  commissionIncentiveSettings: CommissionIncentiveSetting[] = commissionIncentiveSettings;
+  commissionIncentiveSettings: CommissionIncentiveSetting[] = [];
   statutoryEntitlementList: typeof statutoryEntitlementOptions[number][] = [];
   includeBasicSalary = false;
   includeOvertime = false;
@@ -193,6 +197,7 @@ export class CreateComponent {
   overtimeBasisOptions = overtimeBasisOptions;
 
   leavePolicyList: LeavePolicy[] = [];
+  claimTypeList: ClaimType[] = [];
 
   form = new FormGroup({
     personal: new FormGroup({
@@ -274,6 +279,8 @@ export class CreateComponent {
     this.getPositionList();
     this.getWorkLocationList();
     this.getLeavePolicyList();
+    this.getClaimTypeList();
+    this.getCommissionList();
     this.getPayrollSetting();
   }
 
@@ -393,6 +400,36 @@ export class CreateComponent {
           icon: 'danger'
         });
       },
+    });
+  }
+
+  getClaimTypeList() {
+    this.claimTypeApiService.getAllClaimTypes(null).subscribe({
+      next: response => {
+        this.claimTypeList = (response?.data ?? []).filter((type: ClaimType) => type.active);
+      },
+      error: error => {
+        this.toastService.show({
+          title: error?.error?.code || 'Error',
+          message: error?.error?.message || 'Could not load claim types.',
+          icon: 'danger'
+        });
+      }
+    });
+  }
+
+  getCommissionList() {
+    this.commissionSettingApiService.getAllCommissionSettings(null).subscribe({
+      next: response => {
+        this.commissionIncentiveSettings = response?.data ?? [];
+      },
+      error: error => {
+        this.toastService.show({
+          title: error?.error?.code || 'Error',
+          message: error?.error?.message || 'Could not load commission settings.',
+          icon: 'danger'
+        });
+      }
     });
   }
 
