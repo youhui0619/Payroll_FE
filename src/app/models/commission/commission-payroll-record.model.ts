@@ -7,6 +7,7 @@ import type {
 export type CommissionPayrollRecordStatus = 'PENDING_APPROVAL' | 'READY_FOR_PAYROLL' | 'PAID';
 
 export interface CommissionPayrollRecord {
+  statusClass?: string;
   id: string;
   employeeId: string;
   employeeName: string;

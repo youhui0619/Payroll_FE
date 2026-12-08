@@ -1,4 +1,4 @@
-import { OnInit, Component } from '@angular/core';
+import { OnInit, Component, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { SkeletonLoaderComponent } from '../../../../shared/components/skeleton-loader/skeleton-loader.component';
 import { RouterLink } from '@angular/router';
@@ -6,40 +6,124 @@ import { commissionPayrollRecords } from '../../../../data/commission/commission
 import type { CommissionPayrollRecord } from '../../../../models/commission/commission-payroll-record.model';
 import { MaterialImports, MaterialProviders } from '../../../../shared/material-imports';
 import { CommissionDetailDialogComponent } from '../../../../shared/dialog/commission-detail-dialog/commission-detail-dialog.component';
+import { CommissionApiService } from '../../../../services/api/commission.service';
+import { MatPaginator } from '@angular/material/paginator';
+import { MatSort } from '@angular/material/sort';
+import { MatTableDataSource } from '@angular/material/table';
+import { ToastService } from '../../../../shared/components/toast/toast.service';
+import { LeaveApplication } from '../../../../models/leave/leave.model';
 
 @Component({
   selector: 'app-overview',
   standalone: true,
   imports: [...MaterialImports, CommonModule, RouterLink, CommissionDetailDialogComponent, SkeletonLoaderComponent],
-  providers: [...MaterialProviders],
+  providers: [...MaterialProviders, CommissionApiService],
   templateUrl: './overview.component.html',
   styleUrl: './overview.component.scss'
 })
 export class OverviewComponent implements OnInit {
-  loading = true;
+  
+  @ViewChild(MatPaginator) paginator!: MatPaginator;
+  @ViewChild(MatSort) sort!: MatSort;
 
-  ngOnInit(): void {
-    window.setTimeout(() => this.loading = false, 3000);
+  constructor(
+    private apiService: CommissionApiService,
+    private toastService: ToastService
+  ) {}
+  
+  loading = true;
+  commissionList = new MatTableDataSource<CommissionPayrollRecord>([]);
+  selectedCommission: CommissionPayrollRecord | null = null;
+  filter: any = {};
+  meta: any = {};
+
+  ngOnInit() {
+    this.resetFilter();
   }
 
-  readonly commissionRecords = commissionPayrollRecords;
-  selectedRecord: CommissionPayrollRecord | null = null;
+  ngAfterViewInit() {
+    this.paginator.page.subscribe(() => {
+      this.meta.pageSize = this.paginator.pageSize;
+      this.meta.page = this.paginator.pageIndex + 1; 
+      console.log(this.meta, this.meta)
+      this.getCommissionRecords();
+    });
+  }
 
-  openDetails(record: CommissionPayrollRecord): void {
-    this.selectedRecord = record;
+  resetFilter(){
+    this.filter = {
+      search: "",
+      status: null,
+      employeeId: null,
+      planCode: null,
+      from: null,
+      to: null
+    };
+    this.getCommissionRecords();
+  }
+
+  getCommissionRecords(){
+    this.loading = true;
+    this.apiService.getAllCommissionRecords(this.filter).subscribe({
+      next: (response) => {
+        console.log("response", response)
+        this.commissionList.data = (response.data ?? []).map((commission: CommissionPayrollRecord) => ({
+          ...commission,
+           statusClass: commission.statusClass || this.getStatusClass(commission.status),
+        }));
+        this.meta.total = response.meta.total
+        this.loading = false;
+        console.log("commissionList", this.commissionList)
+      },
+      error: (error) => {
+        this.toastService.show({
+          title: error.error.code,
+          message: error.error.message,
+          icon: 'danger'
+        });
+        this.loading = false;
+      },
+    });
+  }
+
+  onSortChange(event: { active: string; direction: string }) {
+    this.meta.sortBy = event.active;
+    this.meta.sortDir = event.direction.toUpperCase() || 'ASC';
+    console.log("this.meta sort", this.meta)
+    this.getLeaveApplications();
+  }
+  getLeaveApplications() {
+    throw new Error('Method not implemented.');
+  }
+  
+  
+  applyFilter(field: 'search' | 'type' | 'state', value: string) {
+    this.filter[field] = value;
+    this.getLeaveApplications();
   }
 
   closeDetails(): void {
-    this.selectedRecord = null;
+    this.selectedCommission = null;
   }
 
-  get pendingApprovalCount(): number {
-    return this.commissionRecords.filter(record => record.status === 'PENDING_APPROVAL').length;
+  private getStatusClass(status: string): string {
+    const classes: Record<string, string> = {
+      PENDING: 'bg-light-info text-info',
+      APPROVED: 'bg-light-primary text-primary',
+      REJECTED: 'bg-light-danger text-danger',
+      CANCELLED: 'bg-light-disabled text-dark',
+    };
+
+    return classes[status?.toUpperCase()] ?? 'bg-light-disabled text-dark';
   }
 
-  get totalCommissionAmount(): number {
-    return this.commissionRecords.reduce((total, record) => total + record.amount, 0);
-  }
+
+
+
+
+
+
+
 
   calculationSummary(record: CommissionPayrollRecord): string {
     if (record.calculationBasis !== null && record.rate !== null) {
@@ -75,5 +159,29 @@ export class OverviewComponent implements OnInit {
       PAID: 'chip bg-light-success text-success'
     };
     return classes[status];
+  }
+
+
+  openCommisionDetailDialog(id: string | undefined) {
+    if (!id) return;
+
+    this.apiService.getCommissionRecord(id).subscribe({
+      next: (response) => {
+        console.log("response", response)
+        this.selectedCommission = {
+          ...response.data,
+          statusClass: response.data.statusClass || this.getStatusClass(response.data.status),
+        };
+        console.log("this.selectedCommission", this.selectedCommission)
+      },
+      error: (error) => {
+        this.toastService.show({
+          title: error.error.code,
+          message: error.error.message,
+          icon: 'danger'
+        });
+        this.loading = false;
+      },
+    });
   }
 }

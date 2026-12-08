@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, HostListener, Input, Output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { getEmployee } from '../../../data/workforce/employees.data';
+import { employees } from '../../../data/workforce/employees.data';
 import type { CommissionPayrollRecord } from '../../../models/commission/commission-payroll-record.model';
 import { MaterialImports, MaterialProviders } from '../../material-imports';
 
@@ -20,7 +20,16 @@ export class CommissionDetailDialogComponent {
   decisionComment = '';
 
   get employee() {
-    return getEmployee(this.record.employeeId);
+    return employees.find(employee =>
+      employee.employeeNo === this.record.employeeId || employee.id === this.record.employeeId
+    ) ?? {
+      name: this.record.employeeName || this.record.employeeId,
+      employeeNo: this.record.employeeId,
+      department: '-',
+      position: '-',
+      contactNo: '-',
+      nricPassportNo: '-'
+    };
   }
 
   get statusLabel(): string {
