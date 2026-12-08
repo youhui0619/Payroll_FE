@@ -6,7 +6,6 @@ import { RouterLink } from '@angular/router';
 import { CalendarDay, LeaveApplication, LeaveRecord } from '../../../../models/leave/leave.model';
 import type { Employee } from '../../../../models/workforce/employee.model';
 import { employees as employeeDirectory } from '../../../../data/workforce/employees.data';
-import { workLocations } from '../../../../data/workforce/work-locations.data';
 import { overtimeRequests } from '../../../../data/overtime/overtime-requests.data';
 import { attendanceRecords } from '../../../../data/attendance/attendance.data';
 import { dailyAttendanceRecords } from '../../../../data/attendance/daily-attendance.data';
@@ -32,7 +31,7 @@ export class OverviewComponent implements AfterViewInit, OnInit {
   selectedOvertime: Overtime | null = null;
   selectedDailyRecordsEmployee: Employee | null = null;
   @ViewChild('calendarScroller') private calendarScroller?: ElementRef<HTMLDivElement>;
-  
+
   constructor(
     private changeDetector: ChangeDetectorRef,
     private apiService: AttendanceApiService,
@@ -41,7 +40,7 @@ export class OverviewComponent implements AfterViewInit, OnInit {
     this.generateCalendar();
   }
 
-  ngAfterViewInit(): void {
+  ngAfterViewInit() {
     requestAnimationFrame(() => this.scrollToTodayColumn());
   }
   currentDate = new Date();
@@ -54,7 +53,7 @@ export class OverviewComponent implements AfterViewInit, OnInit {
   attendanceCalendar: any;
   filter: any = {};
   meta: any = {};
-  
+
 
   ngOnInit() {
     this.resetFilter();
@@ -72,11 +71,12 @@ export class OverviewComponent implements AfterViewInit, OnInit {
 
 
   getAttendanceCalendar(){
+    this.loading = true;
     this.apiService.getAllAttendanceCalendar(this.filter).subscribe({
       next: (response) => {
         console.log("response", response)
-        this.attendanceCalendarEmployeeList = response.data.employees.length > 0 ? response.data.employees : [];
-        this.attendanceCalendar = response.data.length > 0 ? response.data : {};
+        this.attendanceCalendarEmployeeList = response.data?.employees ?? [];
+        this.attendanceCalendar = response.data ?? {};
         this.loading = false;
         console.log("attendanceCalendarEmployeeList", this.attendanceCalendarEmployeeList)
         console.log("attendanceCalendar", this.attendanceCalendar)
@@ -92,26 +92,59 @@ export class OverviewComponent implements AfterViewInit, OnInit {
     });
   }
 
-  // getAttendanceOverview(){
-  //   this.apiService.getAllAttendance(this.afilter).subscribe({
-  //     next: (response) => {
-  //       console.log("response", response)
-  //       this.attendanceList.data = response.data.length > 0 ? response.data : [];
-  //       this.meta.total = response.meta.total
-  //       this.loading = false;
-  //       console.log("attendanceList", this.attendanceList)
-  //     },
-  //     error: (error) => {
-  //       this.toastService.show({
-  //         title: error.error.code,
-  //         message: error.error.message,
-  //         icon: 'danger'
-  //       });
-  //       this.loading = false;
-  //     },
-  //   });
-  // }
+  changeMonth(offset: number) {
+    this.currentDate = new Date(
+      this.currentDate.getFullYear(),
+      this.currentDate.getMonth() + offset,
+      1
+    );
 
+    this.generateCalendar();
+    this.refreshAttendanceCalendar();
+    this.changeDetector.detectChanges();
+    requestAnimationFrame(() => this.scrollToFirstDayColumn());
+  }
+
+  setMonth(month: number) {
+    this.currentDate = new Date(
+      this.currentDate.getFullYear(),
+      month - 1,
+      1
+    );
+    this.generateCalendar();
+    this.refreshAttendanceCalendar();
+    this.changeDetector.detectChanges();
+    requestAnimationFrame(() => this.scrollToFirstDayColumn());
+  }
+
+  setYear(year: number) {
+    this.currentDate = new Date(
+      year,
+      this.currentDate.getMonth(),
+      1
+    );
+    this.generateCalendar();
+    this.refreshAttendanceCalendar();
+    this.changeDetector.detectChanges();
+    requestAnimationFrame(() => this.scrollToFirstDayColumn());
+  }
+
+  goToToday() {
+    this.currentDate = new Date();
+    this.generateCalendar();
+    this.refreshAttendanceCalendar();
+    this.changeDetector.detectChanges();
+    requestAnimationFrame(() => this.scrollToTodayColumn());
+  }
+
+  private refreshAttendanceCalendar() {
+    this.filter = {
+      ...this.filter,
+      year: this.currentDate.getFullYear(),
+      month: this.currentDate.getMonth() + 1,
+    };
+    this.getAttendanceCalendar();
+  }
 
 
 
@@ -121,8 +154,8 @@ export class OverviewComponent implements AfterViewInit, OnInit {
   employees: Employee[] = employeeDirectory;
   selectedDepartments: string[] = [];
 
-  readonly leaveRecords: LeaveRecord[] = attendanceRecords;
-  readonly overtimeRecords = overtimeRequests;
+  leaveRecords: LeaveRecord[] = attendanceRecords;
+  overtimeRecords = overtimeRequests;
 
   get todayDateKey(): string {
     const today = new Date();
@@ -137,9 +170,18 @@ export class OverviewComponent implements AfterViewInit, OnInit {
     return dateKey > this.todayDateKey;
   }
 
-  get departments(): string[] {
-    return [...new Set(this.employees.map(employee => employee.department).filter(Boolean))]
-      .sort((first, second) => first.localeCompare(second));
+  // get departments(): string[] {
+  //   return [...new Set((this.attendanceCalendarEmployeeList ?? [])
+  //     .map((employee: any) => employee.department?.name ?? employee.department)
+  //     .filter(Boolean))]
+  //     .sort((first, second) => first.localeCompare(second));
+  // }
+
+  get filteredAttendanceCalendarEmployees() {
+    if (this.selectedDepartments.length === 0) return this.attendanceCalendarEmployeeList ?? [];
+    return (this.attendanceCalendarEmployeeList ?? []).filter((employee: any) =>
+      this.selectedDepartments.includes(employee.department?.name ?? employee.department)
+    );
   }
 
   get filteredEmployees(): Employee[] {
@@ -155,7 +197,6 @@ export class OverviewComponent implements AfterViewInit, OnInit {
       .filter(day => day.dateKey <= this.todayDateKey)
       .map(day => {
       const leave = this.getLeave(employee.employeeNo, day.dateKey);
-      const holiday = this.getPublicHoliday(employee, day.dateKey);
       const overtime = this.getOvertimeRequest(employee.employeeNo, day.dateKey);
       const attendance = dailyAttendanceRecords.find(record =>
         record.employeeId === employee.employeeNo && record.date === day.dateKey
@@ -178,11 +219,11 @@ export class OverviewComponent implements AfterViewInit, OnInit {
     });
   }
 
-  openMonthlyRecords(employee: Employee): void {
+  openMonthlyRecords(employee: Employee) {
     this.selectedDailyRecordsEmployee = employee;
   }
 
-  closeMonthlyRecords(): void {
+  closeMonthlyRecords() {
     this.selectedDailyRecordsEmployee = null;
   }
 
@@ -210,7 +251,7 @@ export class OverviewComponent implements AfterViewInit, OnInit {
     return this.filteredEmployees.filter(employee => {
       const hasApprovedLeave = this.hasApprovedLeave(employee.employeeNo, this.todayDateKey);
       // const isPublicHoliday = !!this.getPublicHoliday(employee, this.todayDateKey);
-      return !hasApprovedLeave 
+      return !hasApprovedLeave
       // && !isPublicHoliday;
     }).length;
   }
@@ -238,7 +279,7 @@ export class OverviewComponent implements AfterViewInit, OnInit {
     );
   }
 
-  readonly months = [
+  months = [
     { value: 1, label: 'January' },
     { value: 2, label: 'February' },
     { value: 3, label: 'March' },
@@ -252,11 +293,11 @@ export class OverviewComponent implements AfterViewInit, OnInit {
     { value: 11, label: 'November' },
     { value: 12, label: 'December' }
   ];
-  readonly years = Array.from({ length: 5 }, (_, index) => new Date().getFullYear() - index);
+  years = Array.from({ length: 5 }, (_, index) => new Date().getFullYear() - index);
 
 
 
-  generateCalendar(): void {
+  generateCalendar() {
     const year = this.currentDate.getFullYear();
     const month = this.currentDate.getMonth();
 
@@ -304,10 +345,8 @@ export class OverviewComponent implements AfterViewInit, OnInit {
     );
   }
 
-  getPublicHoliday(employee: Employee, dateKey: string) {
-    const workLocation = workLocations.find(location => location.id === employee.workLocationId);
-    return;
-    // return getPublicHolidaysForDate(dateKey, `${employee.address} ${workLocation?.city ?? ''} ${workLocation?.state ?? ''}`)[0];
+  getEmployeeCalendarDay(employee: any, dateKey: string) {
+    return employee.days?.find((entry: any) => entry.date === dateKey);
   }
 
   getOvertimeRequest(employeeId: string, dateKey: string) {
@@ -319,14 +358,43 @@ export class OverviewComponent implements AfterViewInit, OnInit {
   }
 
   attendanceBadgeClass(employee: Employee, day: CalendarDay): string {
+    const calendarDay = this.getEmployeeCalendarDay(employee, day.dateKey);
+    if (calendarDay) {
+      const hasAnyRecord = !!(
+        calendarDay.attendance || calendarDay.leave || calendarDay.overtime || calendarDay.holiday
+      );
+      if (!hasAnyRecord) return this.isFutureDate(day.dateKey) ? 'no-record future' : 'no-record';
+
+      if (calendarDay.leave) {
+        const leaveName = String(calendarDay.leave.policyName ?? '').toLowerCase();
+        if (leaveName.includes('medical') || leaveName.includes('sick')) return 'medical';
+        if (leaveName.includes('unpaid')) return 'unpaid';
+        if (leaveName.includes('emergency')) return 'emergency';
+        return 'annual';
+      }
+      if (calendarDay.overtime) return 'overtime';
+      if (calendarDay.attendance) return 'attendance-only';
+      if (calendarDay.holiday) return 'public-holiday';
+      return 'no-record';
+    }
+
     const leave = this.getLeave(employee.employeeNo, day.dateKey);
+    const overtime = this.getOvertimeRequest(employee.employeeNo, day.dateKey);
     if (leave) return leave.typeClass;
-    if (this.getOvertimeRequest(employee.employeeNo, day.dateKey)) return 'overtime';
-    // if (this.getPublicHoliday(employee, day.dateKey)) return 'public-holiday';
-    return this.isFutureDate(day.dateKey) ? 'future' : '';
+    if (overtime) return 'overtime';
+    return this.isFutureDate(day.dateKey) ? 'no-record future' : 'no-record';
   }
 
   attendanceBadgeLabel(employee: Employee, day: CalendarDay): string {
+    const calendarDay = this.getEmployeeCalendarDay(employee, day.dateKey);
+    if (calendarDay) {
+      if (calendarDay.leave) return calendarDay.leave.policyCode ?? 'LV';
+      if (calendarDay.overtime) return 'OT';
+      if (calendarDay.attendance) return '';
+      if (calendarDay.holiday) return 'PH';
+      return '';
+    }
+
     const leave = this.getLeave(employee.employeeNo, day.dateKey);
     if (leave) return leave.code;
     if (this.getOvertimeRequest(employee.employeeNo, day.dateKey)) return 'OT';
@@ -335,6 +403,28 @@ export class OverviewComponent implements AfterViewInit, OnInit {
   }
 
   attendanceBadgeTitle(employee: Employee, day: CalendarDay) {
+    const calendarDay = this.getEmployeeCalendarDay(employee, day.dateKey);
+    if (calendarDay) {
+      if (calendarDay.leave) {
+        return `${calendarDay.leave.policyName} · ${calendarDay.leave.status}`;
+      }
+      if (calendarDay.overtime) {
+        return `Overtime · ${calendarDay.overtime.status} · ${calendarDay.overtime.netMinutes} minutes`;
+      }
+      if (calendarDay.attendance) {
+        const clockIn = calendarDay.attendance.clockIn
+          ? new Date(calendarDay.attendance.clockIn).toLocaleTimeString('en-MY', { hour: '2-digit', minute: '2-digit', hour12: false })
+          : '—';
+        const clockOut = calendarDay.attendance.clockOut
+          ? new Date(calendarDay.attendance.clockOut).toLocaleTimeString('en-MY', { hour: '2-digit', minute: '2-digit', hour12: false })
+          : '—';
+        const remark = calendarDay.attendance.remark ? ` · ${calendarDay.attendance.remark}` : '';
+        return `Present · ${clockIn}–${clockOut}${remark}`;
+      }
+      if (calendarDay.holiday) return calendarDay.holiday.name;
+      return 'No attendance record';
+    }
+
     const leave = this.getLeave(employee.employeeNo, day.dateKey);
     if (leave) return leave.leaveType;
     const overtime = this.getOvertimeRequest(employee.employeeNo, day.dateKey);
@@ -344,12 +434,20 @@ export class OverviewComponent implements AfterViewInit, OnInit {
   }
 
   hasAttendanceRecord(employee: Employee, day: CalendarDay): boolean {
+    const calendarDay = this.getEmployeeCalendarDay(employee, day.dateKey);
+    if (calendarDay) {
+      return !!(calendarDay.attendance || calendarDay.leave || calendarDay.overtime || calendarDay.holiday);
+    }
+
     return !!this.getLeave(employee.employeeNo, day.dateKey)
       || !!this.getOvertimeRequest(employee.employeeNo, day.dateKey)
       // || !!this.getPublicHoliday(employee, day.dateKey);
   }
 
-  onAttendanceBadgeClick(employee: Employee, day: CalendarDay): void {
+  onAttendanceBadgeClick(employee: Employee, day: CalendarDay) {
+    const calendarDay = this.getEmployeeCalendarDay(employee, day.dateKey);
+    if (calendarDay && (calendarDay.attendance || calendarDay.leave || calendarDay.overtime || calendarDay.holiday)) return;
+
     const leave = this.getLeave(employee.employeeNo, day.dateKey);
     if (leave) {
       this.openLeaveDetails(employee, day, leave);
@@ -373,7 +471,7 @@ export class OverviewComponent implements AfterViewInit, OnInit {
       .join('');
   }
 
-  openLeaveDetails(employee: Employee, day: CalendarDay, leave: LeaveRecord): void {
+  openLeaveDetails(employee: Employee, day: CalendarDay, leave: LeaveRecord) {
     const durationDays = Math.round(
       (new Date(`${leave.endDate}T00:00:00`).getTime() - new Date(`${leave.startDate}T00:00:00`).getTime()) / 86_400_000
     ) + 1;
@@ -405,56 +503,16 @@ export class OverviewComponent implements AfterViewInit, OnInit {
     };
   }
 
-  changeMonth(offset: number): void {
-    this.currentDate = new Date(
-      this.currentDate.getFullYear(),
-      this.currentDate.getMonth() + offset,
-      1
-    );
 
-    this.generateCalendar();
-    this.changeDetector.detectChanges();
-    requestAnimationFrame(() => this.scrollToFirstDayColumn());
-  }
-
-  setMonth(month: number): void {
-    this.currentDate = new Date(
-      this.currentDate.getFullYear(),
-      month - 1,
-      1
-    );
-    this.generateCalendar();
-    this.changeDetector.detectChanges();
-    requestAnimationFrame(() => this.scrollToFirstDayColumn());
-  }
-
-  setYear(year: number): void {
-    this.currentDate = new Date(
-      year,
-      this.currentDate.getMonth(),
-      1
-    );
-    this.generateCalendar();
-    this.changeDetector.detectChanges();
-    requestAnimationFrame(() => this.scrollToFirstDayColumn());
-  }
-
-  goToToday(): void {
-    this.currentDate = new Date();
-    this.generateCalendar();
-    this.changeDetector.detectChanges();
-    requestAnimationFrame(() => this.scrollToTodayColumn());
-  }
-
-  private scrollToTodayColumn(): void {
+  private scrollToTodayColumn() {
     this.scrollToColumn('[data-today-column]');
   }
 
-  private scrollToFirstDayColumn(): void {
+  private scrollToFirstDayColumn() {
     this.scrollToColumn('[data-first-day-column]');
   }
 
-  private scrollToColumn(selector: string): void {
+  private scrollToColumn(selector: string) {
     const wrapper = this.calendarScroller?.nativeElement;
     const column = wrapper?.querySelector<HTMLElement>(selector);
     if (!wrapper || !column) return;

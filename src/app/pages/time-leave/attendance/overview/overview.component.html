@@ -92,7 +92,7 @@
       </span>
     </mat-form-field>
 
-    <mat-form-field
+    <!-- <mat-form-field
       appearance="outline"
       class="form-input"
       subscriptSizing="dynamic">
@@ -105,7 +105,7 @@
           <mat-option [value]="department">{{ department }}</mat-option>
         }
       </mat-select>
-    </mat-form-field>
+    </mat-form-field> -->
 
     <mat-form-field
       appearance="outline"
@@ -172,7 +172,7 @@
               </thead>
               <tbody>
 
-                @for (employee of attendanceCalendarEmployeeList; track employee) {
+                @for (employee of filteredAttendanceCalendarEmployees; track employee.employeeId) {
                   <tr>
                     <td class="text-muted text-nowrap sticky-col sticky-col-employee cursor-pointer border-right" [routerLink]="['/workforce/employees/view', employee.employeeNo]">
                       <div class="d-flex align-items-center justify-content-start">
@@ -188,8 +188,8 @@
                         </button>
                       </div>
                     </td>
-                    @for (day of days; track day) {
-                      <td class="leave-cell" [class.weekend]="day.isWeekend" [class.today]="day.isToday" [class.public-holiday]="getPublicHoliday(employee, day.dateKey)">
+                    @for (day of days; track day.dateKey) {
+                      <td class="leave-cell" [class.weekend]="day.isWeekend" [class.today]="day.isToday">
                         <button
                           type="button"
                           class="attendance-badge calendar-cell-menu-trigger"
@@ -205,7 +205,7 @@
                     }
                   </tr>
                 }
-                @if (filteredEmployees.length === 0) {
+                @if (filteredAttendanceCalendarEmployees.length === 0) {
                   <tr>
                     <td class="empty-state" [attr.colspan]="days.length + 2">No employees to display.</td>
                   </tr>

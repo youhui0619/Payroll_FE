@@ -171,6 +171,14 @@
   background: #fff;
 }
 
+.attendance-badge.attendance-only {
+  background: var(--light-primary) !important;
+}
+
+.attendance-badge.no-record {
+  background: #fff !important;
+}
+
 .attendance-badge.public-holiday {
   background: var(--light-info);
   color: var(--info);
@@ -179,8 +187,12 @@
 }
 
 .leave-cell.weekend .attendance-badge {
-  background: var(--light-disabled);
+  background: var(--light-disabled) !important;
   color: var(--text);
+}
+
+.leave-cell.today .attendance-badge {
+  background: var(--light-warning) !important;
 }
 
 .annual {
