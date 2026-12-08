@@ -180,6 +180,7 @@ export interface EmployeeOverview {
   employeeId: string;
   employeeNo: string;
   name: string;
+  commissionSettingCodes?: string[];
   employmentType: EmploymentType;
   employmentStatus: EmploymentStatus;
   department: {

@@ -30,7 +30,7 @@ export class CreateComponent {
     private route: ActivatedRoute,
     // private apiService: ClaimApiService,
     private employeeApiService: EmployeesApiService,
-    // private claimTypeApiService: ClaimTypeApiService,
+    private claimTypeApiService: ClaimTypeApiService,
     private toastService: ToastService
   ) {}
 
@@ -41,6 +41,7 @@ export class CreateComponent {
   submitting: boolean = false;
   year = new Date().getFullYear();
   claimTypeList: ClaimType[] = [];
+  private allClaimTypes: ClaimType[] = [];
   paymentMethods: { value: ClaimPaymentMethod; label: string }[] = [
     { value: 'PAYROLL', label: 'Payroll' },
     { value: 'BANK_TRANSFER', label: 'Bank Transfer' },
@@ -102,8 +103,8 @@ export class CreateComponent {
     this.claimTypeApiService.getAllClaimTypes(null).subscribe({
       next: (response) => {
         // Ignore a late response if the employee has changed since this request started.
-      this.claimTypeList = response.data.filter((type: any) => type.active)
-      console.log("claimTypeList", this.claimTypeList)
+      this.allClaimTypes = response.data ?? [];
+      this.filterClaimTypesForSelectedEmployee();
       },
       error: (error) => {
         this.toastService.show({
@@ -138,12 +139,21 @@ export class CreateComponent {
   onEmployeeSelected(employee: EmployeeOverview): void {
     this.form.controls.employeeId.setValue(employee.id);
     this.employeeSearch.setValue(employee);
+    this.filterClaimTypesForSelectedEmployee();
+  }
+
+  private filterClaimTypesForSelectedEmployee(): void {
+    const commissionSettingCodes = this.selectedEmployee?.commissionSettingCodes ?? [];
+    this.claimTypeList = this.allClaimTypes.filter(type =>
+      type.active && commissionSettingCodes.includes(type.code)
+    );
+    console.log("this.claimTypeList", this.claimTypeList, this.allClaimTypes)
   }
 
   onEmployeeSearchInput(): void {
     if (typeof this.employeeSearch.value === 'string') {
       this.form.controls.employeeId.setValue('');
-      this.claimTypeList = [];
+      this.filterClaimTypesForSelectedEmployee();
     }
   }
 

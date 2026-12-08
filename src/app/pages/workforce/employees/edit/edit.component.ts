@@ -413,7 +413,7 @@ export class EditComponent implements OnInit {
   }
 
   get availableCommissionSettings(): CommissionIncentiveSetting[] {
-    const employeeId = (this.form.controls.personal.controls.employeeNo.value ?? '').trim();
+    const employeeId = this.employeeRecordId;
     const departmentId = this.form.controls.employment.controls.departmentId.value;
     const positionId = this.form.controls.employment.controls.positionId.value;
 
