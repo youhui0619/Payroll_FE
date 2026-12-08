@@ -143,9 +143,9 @@ export class CreateComponent {
   }
 
   private filterClaimTypesForSelectedEmployee(): void {
-    const claimTypeCodes = this.selectedEmployee?.claimTypeCodes ?? [];
+    const commissionSettingCodes = this.selectedEmployee?.commissionSettingCodes ?? [];
     this.claimTypeList = this.allClaimTypes.filter(type =>
-      type.active && claimTypeCodes.includes(type.code)
+      type.active && commissionSettingCodes.includes(type.code)
     );
     console.log("this.claimTypeList", this.claimTypeList, this.allClaimTypes)
   }

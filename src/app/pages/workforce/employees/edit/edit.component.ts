@@ -118,7 +118,6 @@ export class EditComponent implements OnInit {
   commissionList: CommissionIncentiveSetting[] = [];
   statutoryEntitlementList: typeof statutoryEntitlementOptions[number][] = [];
   includeOvertime = false;
-  includeClaimsAndAllowance = false;
   private workingScheduleSettings: Partial<Record<EmploymentType, WorkingSchedule>> = {};
   overtimeBasisOptions = overtimeBasisOptions;
   stateOptions = stateOptions;
@@ -227,7 +226,6 @@ export class EditComponent implements OnInit {
         hrdRegisterNo: new FormControl(''),
         statutoryEntitlementCodes: new FormControl<string[]>([], { nonNullable: true }),
         commissionSettingCodes: new FormControl<string[]>([], { nonNullable: true }),
-        claimTypeCodes: new FormControl<string[]>([], { nonNullable: true }),
         includeOvertime: new FormControl(false, { nonNullable: true }),
         overtimeCalculationBasis: new FormControl<OvertimeCalculationBasis>('HOURLY_RATE', { nonNullable: true }),
         overtimeHourlyRate: new FormControl<number | null>(null),
@@ -323,7 +321,6 @@ export class EditComponent implements OnInit {
         const setting: PayrollSetting | null = response?.data ?? null;
         this.statutoryEntitlementList = setting ? statutoryEntitlementOptions.filter(option => setting[option.setting]) : [];
         this.includeOvertime = setting?.includeOvertime ?? false;
-        this.includeClaimsAndAllowance = setting?.includeClaimsAndAllowance ?? false;
         this.lookupRequestComplete();
       },
       error: error => { this.showApiError(error, 'Could not load payroll settings.'); this.lookupRequestComplete(); }
@@ -463,20 +460,6 @@ export class EditComponent implements OnInit {
 
   setCommissionSelected(code: string, selected: boolean) {
     const codes = this.form.controls.payroll.controls.commissionSettingCodes;
-    const selectedCodes = new Set(codes.value);
-
-    if (selected) selectedCodes.add(code);
-    else selectedCodes.delete(code);
-
-    codes.setValue([...selectedCodes]);
-  }
-
-  isClaimTypeSelected(code: string): boolean {
-    return this.form.controls.payroll.controls.claimTypeCodes.value.includes(code);
-  }
-
-  setClaimTypeSelected(code: string, selected: boolean) {
-    const codes = this.form.controls.payroll.controls.claimTypeCodes;
     const selectedCodes = new Set(codes.value);
 
     if (selected) selectedCodes.add(code);
@@ -635,7 +618,6 @@ export class EditComponent implements OnInit {
         hrdRegisterNo: employee.hrdRegisterNo ?? '',
         statutoryEntitlementCodes: employee.statutoryEntitlementCodes ?? this.statutoryEntitlementList.map(option => option.code),
         commissionSettingCodes: employee.commissionSettingCodes ?? [],
-        claimTypeCodes: employee.claimTypeCodes ?? [],
         includeOvertime: this.includeOvertime && (employee.includeOvertime ?? false),
         overtimeCalculationBasis: employee.overtimeCalculationBasis ?? 'HOURLY_RATE',
         overtimeHourlyRate: employee.overtimeHourlyRate ?? null,
@@ -855,13 +837,6 @@ export class EditComponent implements OnInit {
     const availableCodes = new Set(this.availableCommissionSettings.map(setting => setting.code));
     const selectedCodes = this.form.controls.payroll.controls.commissionSettingCodes;
     selectedCodes.setValue(selectedCodes.value.filter(code => availableCodes.has(code)));
-    const activeClaimTypeCodes = new Set(this.claimTypeList.map(type => type.code));
-    const selectedClaimTypeCodes = this.form.controls.payroll.controls.claimTypeCodes;
-    selectedClaimTypeCodes.setValue(
-      this.includeClaimsAndAllowance
-        ? selectedClaimTypeCodes.value.filter(code => activeClaimTypeCodes.has(code))
-        : []
-    );
     const overtimePayroll = this.form.controls.payroll.controls;
     if (!this.includeOvertime || !overtimePayroll.includeOvertime.value) {
       overtimePayroll.includeOvertime.setValue(false);
