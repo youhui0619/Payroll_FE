@@ -8,7 +8,7 @@ import type { Payslip } from '../../../models/payroll/payslip.model';
 import { leaveApplications } from '../../../data/leave/leave-applications.data';
 import { claims } from '../../../data/claims/claims.data';
 import type { LeaveApplication } from '../../../models/leave/leave.model';
-import type { ClaimStatus, ClaimType, ExpenseClaimRecord } from '../../../models/claims/claim.model';
+import type { ClaimStatus, ExpenseClaimRecord } from '../../../models/claims/claim.model';
 import type { CommissionPayrollRecord } from '../../../models/commission/commission-payroll-record.model';
 import { LeaveDetailDialogComponent } from '../leave-detail-dialog/leave-detail-dialog.component';
 import { ClaimDetailDialogComponent } from '../claim-detail-dialog/claim-detail-dialog.component';
@@ -66,7 +66,7 @@ export class PayrollDetailDialogComponent {
     return `${hours}h ${String(remainingMinutes).padStart(2, '0')}m`;
   }
 
-  claimTypeLabel(type: ClaimType): string {
+  claimTypeLabel(type: string): string {
     return ""
     // return getClaimTypeLabel(type);
   }

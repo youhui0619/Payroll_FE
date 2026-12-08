@@ -1,12 +1,4 @@
-export type ClaimType =
-  | 'TRV'
-  | 'MEAL'
-  | 'ACCOM'
-  | 'TRANS'
-  | 'MED'
-  | 'COMM'
-  | 'OTH'
-  | (string & {});
+export type { ClaimType } from "./claim-type.model";
 
 export type ClaimPaymentMethod = 'PAYROLL' | 'BANK_TRANSFER' | 'CASH';
 export type ClaimStatus = 'Pending' | 'Approved' | 'Rejected' | 'Paid';
@@ -24,7 +16,7 @@ export interface ExpenseClaimRecord {
   employeeName: string;
   departmentId: string;
   departmentName: string;
-  claimType: ClaimType;
+  claimType: string;
   description: string;
   amount: number;
   currency: 'MYR';

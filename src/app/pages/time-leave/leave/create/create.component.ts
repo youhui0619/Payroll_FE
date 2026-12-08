@@ -42,13 +42,6 @@ export class CreateComponent {
   submitting: boolean = false;
   year = new Date().getFullYear();
   leavePolicyList: LeavePolicy[] = [];
-
-
-
-
-  readonly departments = departments.filter(department => department.active);
-  createdLeave: LeaveApplication | null = null;
-
   form = new FormGroup({
     requestDate: new FormControl<Date | null>(new Date(), Validators.required),
     employeeId: new FormControl('', { nonNullable: true, validators: [Validators.required] }),

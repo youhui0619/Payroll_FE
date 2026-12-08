@@ -3,7 +3,7 @@ import { Component, EventEmitter, HostListener, Input, Output } from '@angular/c
 import { FormsModule } from '@angular/forms';
 import { MaterialImports, MaterialProviders } from '../../material-imports';
 import { getEmployee } from '../../../data/workforce/employees.data';
-import type { ClaimPaymentMethod, ClaimType, ExpenseClaimRecord } from '../../../models/claims/claim.model';
+import type { ClaimPaymentMethod, ExpenseClaimRecord } from '../../../models/claims/claim.model';
 import type { Employee } from '../../../models/workforce/employee.model';
 
 @Component({
@@ -37,7 +37,7 @@ export class ClaimDetailDialogComponent {
     }
   }
 
-  claimTypeLabel(type: ClaimType): string {
+  claimTypeLabel(type: string): string {
     return ""
     //return getClaimTypeLabel(type);
   }

@@ -6,7 +6,7 @@ import { RouterLink } from '@angular/router';
 import { MaterialImports, MaterialProviders } from '../../../../shared/material-imports';
 import { departments } from '../../../../data/workforce/departments.data';
 import { claims } from '../../../../data/claims/claims.data';
-import type { ClaimPaymentMethod, ClaimStatus, ClaimType, ExpenseClaimRecord } from '../../../../models/claims/claim.model';
+import type { ClaimPaymentMethod, ClaimStatus, ExpenseClaimRecord } from '../../../../models/claims/claim.model';
 import { ClaimDetailDialogComponent } from '../../../../shared/dialog/claim-detail-dialog/claim-detail-dialog.component';
 
 @Component({
@@ -86,7 +86,7 @@ export class OverviewComponent implements OnInit {
     return this.claims.reduce((total, claim) => total + claim.amount, 0);
   }
 
-  claimTypeLabel(type: ClaimType): string {
+  claimTypeLabel(type: string): string {
     return ""
     // return getClaimTypeLabel(type);
   }

@@ -24,24 +24,12 @@
         <div class="col-sm-4 px-2">
           <mat-label class="form-label">Claim Date <span class="text-danger">*</span></mat-label>
           <mat-form-field appearance="outline" class="form-input w-100">
-            <input matInput [matDatepicker]="claimDate" placeholder="Select claim date" formControlName="claimDate">
-            <mat-datepicker-toggle matSuffix [for]="claimDate"></mat-datepicker-toggle>
-            <mat-datepicker #claimDate></mat-datepicker>
-            @if (form.controls.claimDate.hasError('required')) {
+            <input matInput [matDatepicker]="date" placeholder="Select claim date" formControlName="date">
+            <mat-datepicker-toggle matSuffix [for]="date"></mat-datepicker-toggle>
+            <mat-datepicker #date></mat-datepicker>
+            @if (form.controls.date.hasError('required')) {
               <mat-error class="text-danger">Claim date is required.</mat-error>
             }
-          </mat-form-field>
-        </div>
-
-        <div class="col-sm-4 px-2">
-          <mat-label class="form-label">Department <span class="text-danger">*</span></mat-label>
-          <mat-form-field appearance="outline" class="form-input w-100">
-            <mat-select placeholder="Select department" formControlName="departmentId" (selectionChange)="onDepartmentChange()">
-              @for (department of departments; track department) {
-                <mat-option [value]="department.id">{{ department.name }}</mat-option>
-              }
-            </mat-select>
-            <mat-error class="text-danger">Department is required.</mat-error>
           </mat-form-field>
         </div>
 
@@ -50,45 +38,37 @@
           <mat-form-field appearance="outline" class="form-input w-100">
             <input matInput type="text" placeholder="Select department first, then search employee"
               [formControl]="employeeSearch" [matAutocomplete]="employeeAuto"
-              [disabled]="!form.controls.departmentId.value" (input)="onEmployeeSearchInput()">
+              (input)="onEmployeeSearchInput()">
             <mat-autocomplete #employeeAuto="matAutocomplete" [displayWith]="employeeDisplayName"
               (optionSelected)="onEmployeeSelected($event.option.value)">
-              @for (employee of filteredEmployees; track employee) {
-                <mat-option [value]="employee">
-                  {{ employee.employeeNo }} - {{ employee.name }}
-                </mat-option>
+              @for (employee of filteredEmployees; track employee.id) {
+                <mat-option [value]="employee">{{ employee.employeeNo }} - {{ employee.name }}</mat-option>
               }
-              @if (form.controls.departmentId.value && filteredEmployees.length === 0) {
-                <mat-option disabled>
-                  No employees found in this department.
-                </mat-option>
+              @if (filteredEmployees.length === 0) {
+                <mat-option disabled>No employees found in this department.</mat-option>
               }
             </mat-autocomplete>
             @if (form.controls.employeeId.hasError('required') || form.controls.employeeId.hasError('selectionRequired')) {
-              <mat-error class="text-danger">
-                Select an employee from the list.
-              </mat-error>
+              <mat-error class="text-danger">Select an employee from the list.</mat-error>
             }
           </mat-form-field>
           @if (selectedEmployee; as employee) {
-            <div class=" mt-2">
-              <div class="row mx-0">
-                <div class="col-sm-4 px-2 mb-3">
-                  <p class="text-dark fw-500">Employee ID</p>
-                  <p class="text-muted my-0">{{ employee.employeeNo }}</p>
-                </div>
-                <div class="col-sm-8 px-2 mb-3">
-                  <p class="text-dark fw-500">Employee Name</p>
-                  <p class="text-muted my-0">{{ employee.name }}</p>
-                </div>
-                <div class="col-sm-4 px-2 mb-3">
-                  <p class="text-dark fw-500">Department</p>
-                  <p class="text-muted my-0">{{ employee.department }}</p>
-                </div>
-                <div class="col-sm-8 px-2 mb-3">
-                  <p class="text-dark fw-500">Position</p>
-                  <p class="text-muted my-0">{{ employee.position }}</p>
-                </div>
+            <div class="row mx-0 mt-2">
+              <div class="col-sm-4 px-2 mb-3">
+                <p class="text-dark fw-500">Employee No.</p>
+                <p class="text-muted my-0">{{ employee.employeeNo }}</p>
+              </div>
+              <div class="col-sm-8 px-2 mb-3">
+                <p class="text-dark fw-500">Employee Name</p>
+                <p class="text-muted my-0">{{ employee.name }}</p>
+              </div>
+              <div class="col-sm-4 px-2 mb-3">
+                <p class="text-dark fw-500">Department</p>
+                <p class="text-muted my-0">{{ employee.department.name }}</p>
+              </div>
+              <div class="col-sm-8 px-2 mb-3">
+                <p class="text-dark fw-500">Position</p>
+                <p class="text-muted my-0">{{ employee.position.title }}</p>
               </div>
             </div>
           }
@@ -105,9 +85,9 @@
           <mat-label class="form-label">Claim Type <span class="text-danger">*</span></mat-label>
           <mat-form-field appearance="outline" class="form-input w-100">
             <mat-select placeholder="Select claim type" formControlName="claimType">
-              <!-- @for (claimType of claimTypes; track claimType) {
-                <mat-option [value]="claimType.value">{{ claimType.label }}</mat-option>
-              } -->
+              @for (type of claimTypeList; track type) {
+                <mat-option [value]="type.id">{{ type.name }}</mat-option>
+              }
             </mat-select>
             <mat-error class="text-danger">Claim type is required.</mat-error>
           </mat-form-field>

@@ -1,100 +1,149 @@
 
 import { Component } from '@angular/core';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MaterialImports, MaterialProviders } from '../../../../shared/material-imports';
 import { departments } from '../../../../data/workforce/departments.data';
 import { employees } from '../../../../data/workforce/employees.data';
 import { claims } from '../../../../data/claims/claims.data';
-import type { ClaimPaymentMethod, ClaimType, ExpenseClaimRecord } from '../../../../models/claims/claim.model';
-import type { Employee } from '../../../../models/workforce/employee.model';
+import type { ClaimPaymentMethod, ExpenseClaimRecord } from '../../../../models/claims/claim.model';
+import type { Employee, EmployeeOverview } from '../../../../models/workforce/employee.model';
 import { DropzoneComponent } from '../../../../shared/dropzone/dropzone.component';
+import { ClaimApiService } from '../../../../services/api/claim.service';
+import { EmployeesApiService } from '../../../../services/api/employees.service';
+import { ClaimTypeApiService } from '../../../../services/api/claim-type.service';
+import { ToastService } from '../../../../shared/components/toast/toast.service';
+import { filter } from 'rxjs';
+import { ClaimType } from '../../../../models/claims/claim-type.model';
 
 @Component({
   selector: 'app-create',
   standalone: true,
   imports: [...MaterialImports, ReactiveFormsModule, DropzoneComponent],
-  providers: [...MaterialProviders],
+  providers: [...MaterialProviders, EmployeesApiService, ClaimTypeApiService],
   templateUrl: './create.component.html',
   styleUrl: './create.component.scss'
 })
 export class CreateComponent {
   constructor(
     private router: Router,
+    private route: ActivatedRoute,
+    // private apiService: ClaimApiService,
+    private employeeApiService: EmployeesApiService,
+    // private claimTypeApiService: ClaimTypeApiService,
+    private toastService: ToastService
   ) {}
-  
-  departments = departments.filter(department => department.active);
-  employees = employees;
-  // claimTypes: { value: ClaimType; label: string }[] = ClaimTypes
-  //   .map(claimType => ({ value: claimType.code, label: claimType.name }));
+
+
+  employeeList: EmployeeOverview[] = [];
+  employeeSearch = new FormControl<EmployeeOverview | string>('');
+  preselectedEmployeeId = '';
+  submitting: boolean = false;
+  year = new Date().getFullYear();
+  claimTypeList: ClaimType[] = [];
   paymentMethods: { value: ClaimPaymentMethod; label: string }[] = [
     { value: 'PAYROLL', label: 'Payroll' },
     { value: 'BANK_TRANSFER', label: 'Bank Transfer' },
     { value: 'CASH', label: 'Cash' }
   ];
 
-  employeeSearch = new FormControl<Employee | string>('');
-  submitting = false;
-
   form = new FormGroup({
-    claimDate: new FormControl<Date | null>(null, Validators.required),
-    departmentId: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+    date: new FormControl<Date | null>(null, Validators.required),
     employeeId: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-    claimType: new FormControl<ClaimType | null>(null, Validators.required),
+    typeId: new FormControl<ClaimType | null>(null, Validators.required),
     description: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
     amount: new FormControl<number | null>(null, [Validators.required, Validators.min(0.01)]),
     paymentMethod: new FormControl<ClaimPaymentMethod | null>(null, Validators.required),
-    supportingDocuments: new FormControl<Array<File | string>>([], {
-      nonNullable: true,
-      validators: [Validators.minLength(1)]
-    })
+    // supportingDocuments: new FormControl<Array<File | string>>([], {
+    //   nonNullable: true,
+    //   validators: [Validators.minLength(1)]
+    // })
   });
 
+
+  ngOnInit() {
+    this.getEmployeeList();
+    this.getClaimTypeList();
+    this.route.queryParamMap.subscribe(params => {
+      this.preselectedEmployeeId = params.get('employeeId') ?? '';
+      this.applyPreselectedEmployee();
+    });
+  }
 
   goBack() { 
     return this.router.navigate(['/settings/claim-settings/overview'])
   }
 
-  get filteredEmployees(): Employee[] {
-    const departmentId = this.form.controls.departmentId.value;
-    const searchValue = this.employeeSearch.value;
-    const query = typeof searchValue === 'string' ? searchValue.trim().toLowerCase() : '';
-    if (!departmentId) return [];
-
-    return this.employees.filter(employee => {
-      const employeeDepartment = this.departments.find(department => department.name === employee.department);
-      const matchesDepartment = employeeDepartment?.id === departmentId;
-      const matchesQuery = !query || [employee.name, employee.employeeNo]
-        .some(value => value.toLowerCase().includes(query));
-      return matchesDepartment && matchesQuery;
+  getEmployeeList(){
+    this.employeeApiService.getAllEmployees(null).subscribe({
+      next: (response) => {
+        this.employeeList = response.data || [];
+        this.applyPreselectedEmployee();
+      },
+      error: (error) => {
+        this.toastService.show({
+          title: error.error.code,
+          message: error.error.message,
+          icon: 'danger'
+        });
+      },
     });
   }
 
-  get selectedEmployee(): Employee | undefined {
-    const employeeId = this.form.controls.employeeId.value;
-    return this.employees.find(employee => employee.employeeNo === employeeId);
+  private applyPreselectedEmployee() {
+    if (!this.preselectedEmployeeId || !this.employeeList.length) return;
+    if (this.form.controls.employeeId.value === this.preselectedEmployeeId) return;
+    const employee = this.employeeList.find(item => item.id === this.preselectedEmployeeId);
+    if (employee) this.onEmployeeSelected(employee);
   }
 
-  employeeDisplayName = (value: Employee | string | null): string => {
+  getClaimTypeList(){
+    this.claimTypeList = [];
+    this.claimTypeApiService.getAllClaimTypes(null).subscribe({
+      next: (response) => {
+        // Ignore a late response if the employee has changed since this request started.
+      this.claimTypeList = response.data.filter((type: any) => type.active)
+      console.log("claimTypeList", this.claimTypeList)
+      },
+      error: (error) => {
+        this.toastService.show({
+          title: error?.error?.code || 'Error',
+          message: error?.error?.message || 'Unable to load claim types.',
+          icon: 'danger'
+        });
+      },
+    });
+  }
+
+
+  get filteredEmployees() {
+    const searchValue = this.employeeSearch.value;
+    const query = typeof searchValue === 'string' ? searchValue.trim().toLowerCase() : '';
+    return this.employeeList.filter(employee =>
+      !query || [employee.employeeNo, employee.name].some(value => value.toLowerCase().includes(query))
+    );
+  }
+
+  employeeDisplayName = (value: EmployeeOverview | string | null): string => {
     if (value && typeof value === 'object') return `${value.employeeNo} - ${value.name}`;
     if (!value) return '';
-    const employee = this.employees.find(item => item.employeeNo === value);
+    const employee = this.employeeList.find(item => item.id === value);
     return employee ? `${employee.employeeNo} - ${employee.name}` : value;
   };
 
-  onDepartmentChange(): void {
-    this.form.controls.employeeId.setValue('');
-    this.employeeSearch.setValue('');
+  get selectedEmployee(): EmployeeOverview | undefined {
+    return this.employeeList.find(employee => employee.id === this.form.controls.employeeId.value);
   }
 
-  onEmployeeSelected(employee: Employee): void {
-    this.form.controls.employeeId.setValue(employee.employeeNo);
+  onEmployeeSelected(employee: EmployeeOverview): void {
+    this.form.controls.employeeId.setValue(employee.id);
     this.employeeSearch.setValue(employee);
   }
 
   onEmployeeSearchInput(): void {
     if (typeof this.employeeSearch.value === 'string') {
       this.form.controls.employeeId.setValue('');
+      this.claimTypeList = [];
     }
   }
 
@@ -106,46 +155,6 @@ export class CreateComponent {
       return;
     }
 
-    const value = form.value;
-    const employee = this.employees.find(item => item.employeeNo === value.employeeId);
-    const department = this.departments.find(item => item.id === value.departmentId);
-    if (!employee || !department || employee.department !== department.name || !value.claimDate) {
-      this.form.controls.employeeId.setErrors({ selectionRequired: true });
-      return;
-    }
-
-    const nextNumber = claims.reduce((maximum, claim) => {
-      const numberSuffix = Number(claim.id.match(/-(\d+)$/)?.[1]);
-      return Number.isFinite(numberSuffix) ? Math.max(maximum, numberSuffix) : maximum;
-    }, 0) + 1;
-    const claimType = value.claimType as ClaimType;
-    const data: ExpenseClaimRecord = {
-      id: `CLM-${claimType}-${String(nextNumber).padStart(4, '0')}`,
-      claimDate: this.dateKey(value.claimDate),
-      employeeId: employee.employeeNo,
-      employeeName: employee.name,
-      departmentId: department.id,
-      departmentName: department.name,
-      claimType,
-      description: value.description.trim(),
-      amount: value.amount!,
-      currency: 'MYR',
-      paymentMethod: value.paymentMethod!,
-      supportingDocuments: value.supportingDocuments.map((document: any) =>
-        typeof document === 'string' ? document : document.name
-      ),
-      status: 'Pending',
-      submittedAt: new Date().toISOString(),
-      approval: { approver: '-', approvedDate: null, comments: '' }
-    };
-
-    console.log("data", data)
-  }
-
-  private dateKey(date: Date): string {
-    const year = date.getFullYear();
-    const month = String(date.getMonth() + 1).padStart(2, '0');
-    const day = String(date.getDate()).padStart(2, '0');
-    return `${year}-${month}-${day}`;
+   
   }
 }

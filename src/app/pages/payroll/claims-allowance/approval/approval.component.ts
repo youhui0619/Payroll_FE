@@ -4,7 +4,7 @@ import { SkeletonLoaderComponent } from '../../../../shared/components/skeleton-
 import { MaterialImports, MaterialProviders } from '../../../../shared/material-imports';
 import { claims } from '../../../../data/claims/claims.data';
 import { getEmployee } from '../../../../data/workforce/employees.data';
-import type { ClaimStatus, ClaimType, ExpenseClaimRecord } from '../../../../models/claims/claim.model';
+import type { ClaimStatus, ExpenseClaimRecord } from '../../../../models/claims/claim.model';
 import { ClaimDetailDialogComponent } from '../../../../shared/dialog/claim-detail-dialog/claim-detail-dialog.component';
 
 @Component({
@@ -37,7 +37,7 @@ export class ApprovalComponent implements OnInit {
     return getEmployee(employeeId).name;
   }
 
-  claimTypeLabel(type: ClaimType): string {
+  claimTypeLabel(type: string): string {
     return ""
     // return getClaimTypeLabel(type);
   }

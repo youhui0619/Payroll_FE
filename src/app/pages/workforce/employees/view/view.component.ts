@@ -11,7 +11,7 @@ import { attendanceRecords } from '../../../../data/attendance/attendance.data';
 import { leavePolicies } from '../../../../data/leave/leave-policies.data';
 import { commissionIncentiveSettings } from '../../../../data/commission/commission-incentive-settings.data';
 import { LeaveApplication } from '../../../../models/leave/leave.model';
-import type { ClaimStatus, ClaimType, ExpenseClaimRecord } from '../../../../models/claims/claim.model';
+import type { ClaimStatus, ExpenseClaimRecord } from '../../../../models/claims/claim.model';
 import type { LeavePolicy } from '../../../../models/leave/leave-policy.model';
 import type { Employee, EmployeeOverview, OvertimeCalculationBasis } from '../../../../models/workforce/employee.model';
 import type { WorkLocation } from '../../../../models/workforce/work-location.model';
@@ -668,7 +668,7 @@ export class ViewComponent implements OnInit {
   }
 
 
-  claimTypeLabel(type: ClaimType): string {
+  claimTypeLabel(type: string): string {
     return ""
     // return getClaimTypeLabel(type);
   }
