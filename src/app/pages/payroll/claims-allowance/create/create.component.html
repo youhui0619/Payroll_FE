@@ -84,7 +84,7 @@
         <div class="col-sm-4 px-2">
           <mat-label class="form-label">Claim Type <span class="text-danger">*</span></mat-label>
           <mat-form-field appearance="outline" class="form-input w-100">
-            <mat-select placeholder="Select claim type" formControlName="claimType">
+            <mat-select placeholder="Select claim type" formControlName="typeId">
               @for (type of claimTypeList; track type) {
                 <mat-option [value]="type.id">{{ type.name }}</mat-option>
               }
@@ -132,7 +132,7 @@
     </div>
   </div>
 
-  <h4 class="text-primary">Documentation</h4>
+  <!-- <h4 class="text-primary">Documentation</h4>
   <div class="card mb-4">
     <div class="card-body">
       <div class="row mx-0">
@@ -147,7 +147,7 @@
         </div>
       </div>
     </div>
-  </div>
+  </div> -->
 
   <div class="d-flex align-items-center justify-content-end gap-3">
     <button mat-flat-button color="primary-outline" (click)="goBack()"><tabler-icon icon="x" [size]="16"></tabler-icon>Cancel</button>

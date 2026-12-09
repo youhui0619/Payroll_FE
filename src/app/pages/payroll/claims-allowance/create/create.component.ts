@@ -1,7 +1,7 @@
 
-import { Component } from '@angular/core';
+import { Component, ViewChild } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormControl, FormGroup, FormGroupDirective, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MaterialImports, MaterialProviders } from '../../../../shared/material-imports';
 import { departments } from '../../../../data/workforce/departments.data';
 import { employees } from '../../../../data/workforce/employees.data';
@@ -25,10 +25,13 @@ import { ClaimType } from '../../../../models/claims/claim-type.model';
   styleUrl: './create.component.scss'
 })
 export class CreateComponent {
+
+  @ViewChild(FormGroupDirective) formDirective!: FormGroupDirective;
+
   constructor(
     private router: Router,
     private route: ActivatedRoute,
-    // private apiService: ClaimApiService,
+    private apiService: ClaimApiService,
     private employeeApiService: EmployeesApiService,
     private claimTypeApiService: ClaimTypeApiService,
     private toastService: ToastService
@@ -102,9 +105,8 @@ export class CreateComponent {
     this.claimTypeList = [];
     this.claimTypeApiService.getAllClaimTypes(null).subscribe({
       next: (response) => {
-        // Ignore a late response if the employee has changed since this request started.
-      this.allClaimTypes = response.data ?? [];
-      this.filterClaimTypesForSelectedEmployee();
+        this.claimTypeList = response.data.filter((claimType: any)=> claimType.active) ?? [];
+        console.log("this.claimTypeList", this.claimTypeList)
       },
       error: (error) => {
         this.toastService.show({
@@ -139,21 +141,12 @@ export class CreateComponent {
   onEmployeeSelected(employee: Employee): void {
     this.form.controls.employeeId.setValue(employee.id);
     this.employeeSearch.setValue(employee);
-    this.filterClaimTypesForSelectedEmployee();
   }
 
-  private filterClaimTypesForSelectedEmployee(): void {
-    const commissionSettingCodes = this.selectedEmployee?.commissionSettingCodes ?? [];
-    this.claimTypeList = this.allClaimTypes.filter(type =>
-      type.active && commissionSettingCodes.includes(type.code)
-    );
-    console.log("this.claimTypeList", this.claimTypeList, this.allClaimTypes)
-  }
 
   onEmployeeSearchInput(): void {
     if (typeof this.employeeSearch.value === 'string') {
       this.form.controls.employeeId.setValue('');
-      this.filterClaimTypesForSelectedEmployee();
     }
   }
 
@@ -165,6 +158,63 @@ export class CreateComponent {
       return;
     }
 
-   
+    const value = form.value;
+    const data = {
+      ...value,
+      date: this.formatDate(value.date),
+    }
+    
+    this.apiService.createClaim(data).subscribe({
+      next: (response) => {
+        console.log("response", response);
+
+        this.toastService.show({
+          title: "Success",
+          message: "Claim has been created.",
+          icon: 'success'
+        });
+
+        this.formDirective.resetForm();
+        this.submitting = false;
+        setTimeout(() => {
+          this.router.navigate(['/payroll/claims-allowance/overview']);
+        }, 1000);
+      },
+      error: (error) => {
+        console.log("Error:", error);
+        const errorResponse = error?.error;
+
+        if (errorResponse?.errors?.length) {
+          errorResponse.errors.forEach((err: any) => {
+            this.toastService.show({
+              title: errorResponse.code,
+              message: err.message,
+              icon: 'danger'
+            });
+          });
+        } else {
+          this.toastService.show({
+            title: errorResponse?.code || 'Error',
+            message: errorResponse?.message || 'Something went wrong.',
+            icon: 'danger'
+          });
+        }
+        this.submitting = false;
+      }
+    });
+    console.log("data", data)
+  }
+
+
+  formatDate(date: Date | string | null): string | null {
+    if (!date) return null;
+
+    const parsedDate = date instanceof Date ? date : new Date(date);
+    if (isNaN(parsedDate.getTime())) return null;
+    const year = parsedDate.getFullYear();
+    const month = String(parsedDate.getMonth() + 1).padStart(2, '0');
+    const day = String(parsedDate.getDate()).padStart(2, '0');
+
+    return `${year}-${month}-${day}`;
   }
 }
