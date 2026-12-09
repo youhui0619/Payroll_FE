@@ -669,8 +669,8 @@
                         @for (leave of employeeLeaveBalances; track leave) {
                           <tr>
                             <td class="text-muted">{{ leave.name }}</td>
-                            <td class="text-muted">{{ leaveEntitlementLabel(leave) }}</td>
-                            <td class="text-primary fw-550">{{ leaveBalanceLabel(leave) }}</td>
+                            <td class="text-muted">{{ leave.available != null ? leave.available + ' days per year' : '-' }}</td>
+                            <td class="fw-550" [ngClass]="leave.balance < leave.available * 0.25 ? 'text-danger' : leave.balance < leave.available * 0.5 ? 'text-warning' : 'text-primary'">{{ leave.available != null ? leave.balance + ' days per year' : '-' }}</td>
                           </tr>
                         }
                         @if (leavePolicies.length === 0) {
@@ -704,7 +704,7 @@
               <div class="card">
                 <div class="card-header mb-3">
                   <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
-                    <h6 class="fs-14 fw-400 text-muted my-0"><span class="fw-550 text-primary">All ({{ leaveRequests.length }})</span>  |  Annual Leave ({{ leaveCount('Annual Leave') }})  |  Medical Leave ({{ leaveCount('Medical Leave') }})  |  Unpaid Leave ({{ leaveCount('Unpaid Leave') }})</h6>
+                    <h6 class="fs-14 fw-400 text-muted my-0"><span class="fw-550 text-primary">All ({{ leaveApplicationList.data.length }})</span></h6>
                     <div>
                       <button mat-flat-button color="primary-outline" class="btn-sm px-2 me-2"><tabler-icon icon="x" [size]="16"></tabler-icon> Clear</button>
                       <button mat-flat-button color="primary-outline" class="btn-sm px-2 me-2"><tabler-icon icon="upload" [size]="16"></tabler-icon> Import</button>
@@ -887,7 +887,16 @@
           <div class="row mx-0">
             <div class="col-sm-12 px-2">
               <div class="card">
-                <div class="card-header"><h6 class="fs-14 fw-400 text-muted my-0">Requests ({{ overtimeHistory.length }})</h6></div>
+                <div class="card-header mb-3">
+                  <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                    <h6 class="fs-14 fw-400 text-muted my-0"><span class="fw-550 text-primary">All ({{ overtimeList.data.length }})</span></h6>
+                    <div>
+                      <button mat-flat-button color="primary-outline" class="btn-sm px-2 me-2"><tabler-icon icon="x" [size]="16"></tabler-icon> Clear</button>
+                      <button mat-flat-button color="primary-outline" class="btn-sm px-2 me-2"><tabler-icon icon="upload" [size]="16"></tabler-icon> Import</button>
+                      <button mat-flat-button color="primary-outline" class="btn-sm px-2 me-2"><tabler-icon icon="download" [size]="16"></tabler-icon> Export</button>
+                    </div>
+                  </div>
+                </div>
                 <div class="card-body">
                   <div class="material-datatables table-responsive">
                     <table class="table no-wrap w-100 text-left">

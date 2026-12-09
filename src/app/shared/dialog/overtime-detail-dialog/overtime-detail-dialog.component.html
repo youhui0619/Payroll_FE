@@ -4,7 +4,7 @@
       <div class="dialog-heading">
         <div class="title-line">
           <h2 id="overtime-dialog-title">{{ overtimeTypeLabel }} Overtime</h2>
-          <span class="chip" [ngClass]="statusClass">{{ overtime.status }}</span>
+          <span class="chip" [ngClass]="overtime.statusClass">{{ overtime.status | titlecase }}</span>
         </div>
         <p class="dialog-subtitle my-0 fw-300 text-muted">Overtime request · {{ overtime.id }}</p>
       </div>
