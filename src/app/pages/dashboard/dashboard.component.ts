@@ -33,6 +33,9 @@ import { AlertService } from '../../shared/components/alert/alert.service';
 import { ToastService } from '../../shared/components/toast/toast.service';
 import { MaterialProviders } from '../../shared/material-imports';
 import { SkeletonLoaderComponent } from '../../shared/components/skeleton-loader/skeleton-loader.component';
+import { RegionalPreferencesService } from '../../services/regional-preferences.service';
+import { formatRegionalCurrency } from '../../shared/pipes/regional-format.pipes';
+import { RegionalCurrencyPipe, RegionalCurrencySymbolPipe } from '../../shared/pipes/regional-format.pipes';
 
 interface DashboardCalendarCell {
   date: Date;
@@ -50,12 +53,13 @@ interface DashboardLeaveEntry {
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [CommonModule, FormsModule, ReactiveFormsModule, TablerIconComponent, LeaveDetailDialogComponent, SkeletonLoaderComponent, MatFormFieldModule, MatSelectModule, MatInputModule, MatButtonModule, MatCheckboxModule, MatRadioModule, MatDatepickerModule, MatSort, MatPaginator, MatMenuModule, MatSlideToggleModule, MatTabsModule, MatAutocompleteModule, NgxDropzoneModule, MatStepperModule, NgApexchartsModule],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, TablerIconComponent, LeaveDetailDialogComponent, SkeletonLoaderComponent, RegionalCurrencyPipe, RegionalCurrencySymbolPipe, MatFormFieldModule, MatSelectModule, MatInputModule, MatButtonModule, MatCheckboxModule, MatRadioModule, MatDatepickerModule, MatSort, MatPaginator, MatMenuModule, MatSlideToggleModule, MatTabsModule, MatAutocompleteModule, NgxDropzoneModule, MatStepperModule, NgApexchartsModule],
   providers: [...MaterialProviders],
   templateUrl: './dashboard.component.html',
   styleUrls: ['./dashboard.component.scss']
 })
 export class DashboardComponent {
+  private readonly regionalPreferences = inject(RegionalPreferencesService);
   constructor(
     private toastService: ToastService,
     private alertService: AlertService,
@@ -166,11 +170,7 @@ export class DashboardComponent {
   }
 
   formatCurrency(amount: number): string {
-    return new Intl.NumberFormat('en-MY', {
-      style: 'currency',
-      currency: 'MYR',
-      minimumFractionDigits: 2,
-    }).format(amount);
+    return formatRegionalCurrency(amount, this.regionalPreferences);
   }
 
   get calendarMonthLabel(): string {
@@ -366,10 +366,7 @@ export class DashboardComponent {
     fill: { opacity: 1 },
     tooltip: { shared: true, intersect: false,
       y: {
-        formatter: (value) => `RM ${new Intl.NumberFormat('en-MY', {
-          minimumFractionDigits: 2,
-          maximumFractionDigits: 2,
-        }).format(value ?? 0)}`,
+        formatter: (value) => formatRegionalCurrency(value ?? 0, this.regionalPreferences),
       },
     },
     responsive: [

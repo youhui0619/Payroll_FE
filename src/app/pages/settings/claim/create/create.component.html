@@ -56,7 +56,7 @@
         <div class="col-sm-4 px-2 mb-3">
           <mat-label class="form-label">Max Amount</mat-label>
           <mat-form-field appearance="outline" class="form-input w-100">
-              <span matTextPrefix class="text-muted me-2">MYR</span>
+              <span matTextPrefix class="text-muted me-2">{{ 0 | regionalCurrencySymbol }}</span>
               <input type="number" matInput formControlName="maxAmount">
             </mat-form-field>
         </div>

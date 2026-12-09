@@ -19,6 +19,8 @@ import { AttendanceApiService } from '../../../../services/api/attendance.servic
 import { ToastService } from '../../../../shared/components/toast/toast.service';
 import { EmployeesApiService } from '../../../../services/api/employees.service';
 import { filter } from 'rxjs';
+import { RegionalPreferencesService } from '../../../../services/regional-preferences.service';
+import { formatRegionalTime } from '../../../../shared/pipes/regional-format.pipes';
 
 @Component({
   selector: 'app-overview',
@@ -39,6 +41,7 @@ export class OverviewComponent implements AfterViewInit, OnInit {
     private apiService: AttendanceApiService,
     private employeeApiService: EmployeesApiService,
     private toastService: ToastService,
+    private regionalPreferences: RegionalPreferencesService,
   ) {
     this.generateCalendar();
   }
@@ -330,10 +333,10 @@ export class OverviewComponent implements AfterViewInit, OnInit {
       }
       if (calendarDay.attendance) {
         const clockIn = calendarDay.attendance.clockIn
-          ? new Date(calendarDay.attendance.clockIn).toLocaleTimeString('en-MY', { hour: '2-digit', minute: '2-digit', hour12: false })
+          ? formatRegionalTime(calendarDay.attendance.clockIn, this.regionalPreferences) ?? '—'
           : '—';
         const clockOut = calendarDay.attendance.clockOut
-          ? new Date(calendarDay.attendance.clockOut).toLocaleTimeString('en-MY', { hour: '2-digit', minute: '2-digit', hour12: false })
+          ? formatRegionalTime(calendarDay.attendance.clockOut, this.regionalPreferences) ?? '—'
           : '—';
         const remark = calendarDay.attendance.remark ? ` · ${calendarDay.attendance.remark}` : '';
         return `Present · ${clockIn}–${clockOut}${remark}`;

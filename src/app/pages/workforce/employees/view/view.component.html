@@ -194,7 +194,7 @@
           <div class="summary-info">
             <p class="fs-12 text-muted">Total submitted
             </p>
-            <h3 class="mb-0"><span class="text-muted fw-400 fs-12">RM</span> 1,000.00 </h3>
+            <h3 class="mb-0">{{ 1000 | regionalCurrency:'1.2-2' }}</h3>
           </div>
           <div class="text-primary bg-light-primary text-end icon">
             <tabler-icon icon="users"></tabler-icon>
@@ -211,7 +211,7 @@
           <div class="summary-info">
             <p class="fs-12 text-muted">Pending claims
             </p>
-            <h3 class="mb-0"><span class="text-muted fw-400 fs-12">RM</span> 100.00 </h3>
+            <h3 class="mb-0">{{ 100 | regionalCurrency:'1.2-2' }}</h3>
           </div>
           <div class="text-primary bg-light-primary text-end icon">
             <tabler-icon icon="users"></tabler-icon>
@@ -534,7 +534,7 @@
           <h4 class="text-primary">Salary Information</h4>
           <div class="w-100 salary-box mb-4">
             <p class="fs-10 text-muted my-0 fw-300">Basic salary</p>
-            <h3 class="my-1">{{ employee.basicSalary | regionalCurrency:'1.2-2':'MYR' }}</h3>
+            <h3 class="my-1">{{ employee.basicSalary | regionalCurrency:'1.2-2' }}</h3>
             <p class="fs-10 text-muted mb-0">{{ employee.salaryType }} · {{ employee.paymentMethod || '-' }}</p>
           </div>
           @if(employee.paymentMethod === 'BANK' || employee.paymentMethod === 'Transfer by bank'){
@@ -624,7 +624,7 @@
                   @if (employee.overtimeCalculationBasis === 'HOURLY_RATE') {
                     <div class="col-sm-4 px-2 mb-3">
                       <label class="text-dark fw-500">Hourly rate</label>
-                      <p class="text-muted">{{ employee.overtimeHourlyRate !== null ? (employee.overtimeHourlyRate | regionalCurrency:'1.2-2':'MYR') : '-' }}</p>
+                      <p class="text-muted">{{ employee.overtimeHourlyRate !== null ? (employee.overtimeHourlyRate | regionalCurrency:'1.2-2') : '-' }}</p>
                     </div>
                   }
                 </div>
@@ -747,9 +747,9 @@
                       </td>
                       <td class="text-muted">
                         @if (leave.startDate) {
-                          {{ leave.startDate | date: 'shortDate' }}
+                          {{ leave.startDate | regionalDate: 'shortDate' }}
                           @if (leave.endDate && leave.endDate !== leave.startDate) {
-                            <span> ~ {{ leave.endDate | date: 'shortDate' }}</span>
+                            <span> ~ {{ leave.endDate | regionalDate: 'shortDate' }}</span>
                           }
                         } @else {
                           <span> - </span>
@@ -851,7 +851,7 @@
                               </div>
                             </td>
                             <td class="text-muted">{{ claim.claimDate | regionalDate:'d MMM y' }}</td>
-                            <td class="text-muted">{{ claim.currency }} {{ claim.amount | number:'1.2-2' }}</td>
+                            <td class="text-muted">{{ claim.amount | regionalCurrency:'1.2-2':claim.currency }}</td>
                             <td class="text-muted"><span class="chip" [ngClass]="claimStatusClass(claim.status)">{{ claim.status }}</span></td>
                             <td class="text-muted">
                               <button type="button" class="text-muted action-btn" mat-icon-button (click)="openClaimDetails(claim)" [attr.aria-label]="'View claim ' + claim.id">
@@ -928,7 +928,7 @@
                             <p class="text-dark my-0">{{ overtime.employee?.name }}</p>
                             <p class="fs-10 fw-300 text-muted my-0">{{ overtime.employee?.employeeNo }}</p>
                           </td>
-                          <td class="text-muted">{{ overtime.overtimeDate | date:'d MMM y' }}</td>
+                          <td class="text-muted">{{ overtime.overtimeDate | regionalDate:'d MMM y' }}</td>
                           <td class="text-muted">
                             <p class="text-dark fw-500 my-0">{{ overtime.startTime }}–{{ overtime.endTime }}</p>
                             <p class="fs-10 fw-300 text-muted my-0">Break {{ overtime.breakDurationMinutes }}m</p>

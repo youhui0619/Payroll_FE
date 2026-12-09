@@ -57,9 +57,9 @@
             <p class="text-muted fs-10 fs-300 my-0">Date</p>
             <p class="text-dark my-0 fw-500">
               @if (data.startDate) {
-                {{ data.startDate | date: 'dd/MM/yyyy' }}
+                {{ data.startDate | regionalDate: 'dd/MM/yyyy' }}
                 @if (data.endDate && data.endDate !== data.startDate) {
-                  <span> – {{ data.endDate | date: 'dd/MM/yyyy' }}</span>
+                  <span> – {{ data.endDate | regionalDate: 'dd/MM/yyyy' }}</span>
                 }
               } @else {
                 {{ data.dateRange }}
@@ -92,7 +92,7 @@
           </div>
           <div>
             <p class="text-muted fs-10 fs-300 my-0">Approved date</p>
-            <p class="text-dark my-0 fw-500">{{ data.approval.approvedDate ? (data.approval.approvedDate | date: 'shortDate') : (data.decidedAt ? (data.decidedAt | date: 'short') : '-') }}</p>
+            <p class="text-dark my-0 fw-500">{{ data.approval.approvedDate ? (data.approval.approvedDate | regionalDate: 'shortDate') : (data.decidedAt ? (data.decidedAt | regionalDate: 'short') : '-') }}</p>
           </div>
           <div class="detail-full-width">
             <p class="text-muted fs-10 fs-300 my-0">Comments</p>

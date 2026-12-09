@@ -225,34 +225,34 @@
         <section class="section-block">
           <div class="section-heading">
             <h4 class="text-primary mb-0">Payroll breakdown</h4>
-            <span>RM</span>
+            <span>{{ 0 | regionalCurrencySymbol }}</span>
           </div>
           <div class="cards-grid">
             <div class="detail-card">
               <h4 class="fs-14 fw-600 mb-3">Earnings</h4>
               <div class="d-flex justify-content-between align-items-center gap-3">
                 <p class="my-0 text-muted">Basic pay</p>
-                <p class="my-0 text-dark">{{ payslip.earnings.basicPay | number:'1.2-2' }}</p>
+                <p class="my-0 text-dark">{{ payslip.earnings.basicPay | regionalNumber:'1.2-2' }}</p>
               </div>
               <hr class="my-2"/>
               <div class="d-flex justify-content-between align-items-center gap-3">
                 <p class="my-0 text-muted">Less (-): Unpaid leave</p>
-                <p class="my-0 text-dark">{{ payslip.earnings.unpaidLeave | number:'1.2-2' }}</p>
+                <p class="my-0 text-dark">{{ payslip.earnings.unpaidLeave | regionalNumber:'1.2-2' }}</p>
               </div>
               <hr class="my-2"/>
               <div class="d-flex justify-content-between align-items-center gap-3">
                 <p class="my-0 text-muted">Add (+): Overtime</p>
-                <p class="my-0 text-dark">{{ payslip.earnings.overtime | number:'1.2-2' }}</p>
+                <p class="my-0 text-dark">{{ payslip.earnings.overtime | regionalNumber:'1.2-2' }}</p>
               </div>
               <hr class="my-2"/>
               <div class="d-flex justify-content-between align-items-center gap-3">
                 <p class="my-0 text-muted">Allowance</p>
-                <p class="my-0 text-dark">{{ payslip.earnings.allowance | number:'1.2-2' }}</p>
+                <p class="my-0 text-dark">{{ payslip.earnings.allowance | regionalNumber:'1.2-2' }}</p>
               </div>
               <hr class="my-2"/>
               <div class="d-flex justify-content-between align-items-center gap-3">
                 <p class="my-0 text-muted">Bonus</p>
-                <p class="my-0 text-dark">{{ payslip.earnings.bonus | number:'1.2-2' }}</p>
+                <p class="my-0 text-dark">{{ payslip.earnings.bonus | regionalNumber:'1.2-2' }}</p>
               </div>
               @if (payslip.earnings.commissions > 0) {
                 <hr class="my-2"/>
@@ -260,53 +260,53 @@
               @if (payslip.earnings.commissions > 0) {
                 <div class="d-flex justify-content-between align-items-center gap-3">
                   <p class="my-0 text-muted">Commission &amp; incentives</p>
-                  <p class="my-0 text-dark">{{ payslip.earnings.commissions | number:'1.2-2' }}</p>
+                  <p class="my-0 text-dark">{{ payslip.earnings.commissions | regionalNumber:'1.2-2' }}</p>
                 </div>
               }
               <div class="d-flex justify-content-between align-items-center gap-3 subtotal">
                 <p class="my-0 text-dark"><strong>Gross pay</strong></p>
-                <p class="my-0 text-dark"><strong>{{ payslip.earnings.grossPay | number:'1.2-2' }}</strong></p>
+                <p class="my-0 text-dark"><strong>{{ payslip.earnings.grossPay | regionalNumber:'1.2-2' }}</strong></p>
               </div>
             </div>
             <div class="detail-card">
               <h4 class="fs-14 fw-600 mb-3">Employee deductions</h4>
               <div class="d-flex justify-content-between align-items-center gap-3">
                 <p class="my-0 text-muted">EPF (11%)</p>
-                <p class="my-0 text-dark">{{ payslip.deductions.epf | number:'1.2-2' }}</p>
+                <p class="my-0 text-dark">{{ payslip.deductions.epf | regionalNumber:'1.2-2' }}</p>
               </div>
               <hr class="my-2"/>
               <div class="d-flex justify-content-between align-items-center gap-3">
                 <p class="my-0 text-muted">SOCSO</p>
-                <p class="my-0 text-dark">{{ payslip.deductions.socso | number:'1.2-2' }}</p>
+                <p class="my-0 text-dark">{{ payslip.deductions.socso | regionalNumber:'1.2-2' }}</p>
               </div>
               <hr class="my-2"/>
               <div class="d-flex justify-content-between align-items-center gap-3">
                 <p class="my-0 text-muted">Lindungan 24 jam</p>
-                <p class="my-0 text-dark">{{ payslip.deductions.lindungan24Jam | number:'1.2-2' }}</p>
+                <p class="my-0 text-dark">{{ payslip.deductions.lindungan24Jam | regionalNumber:'1.2-2' }}</p>
               </div>
               <hr class="my-2"/>
               <div class="d-flex justify-content-between align-items-center gap-3">
                 <p class="my-0 text-muted">EIS</p>
-                <p class="my-0 text-dark">{{ payslip.deductions.eis | number:'1.2-2' }}</p>
+                <p class="my-0 text-dark">{{ payslip.deductions.eis | regionalNumber:'1.2-2' }}</p>
               </div>
               <hr class="my-2"/>
               <div class="d-flex justify-content-between align-items-center gap-3">
                 <p class="my-0 text-muted">PCB</p>
-                <p class="my-0 text-dark">{{ payslip.deductions.pcb | number:'1.2-2' }}</p>
+                <p class="my-0 text-dark">{{ payslip.deductions.pcb | regionalNumber:'1.2-2' }}</p>
               </div>
               <hr class="my-2"/>
               <div class="d-flex justify-content-between align-items-center gap-3">
                 <p class="my-0 text-muted">Advance</p>
-                <p class="my-0 text-dark">{{ payslip.deductions.advance | number:'1.2-2' }}</p>
+                <p class="my-0 text-dark">{{ payslip.deductions.advance | regionalNumber:'1.2-2' }}</p>
               </div>
               <hr class="my-2"/>
               <div class="d-flex justify-content-between align-items-center gap-3">
                 <p class="my-0 text-muted">Other deductions</p>
-                <p class="my-0 text-dark">{{ payslip.deductions.other | number:'1.2-2' }}</p>
+                <p class="my-0 text-dark">{{ payslip.deductions.other | regionalNumber:'1.2-2' }}</p>
               </div>
               <div class="d-flex justify-content-between align-items-center gap-3 subtotal">
                 <p class="my-0 text-dark"><strong>Total deductions</strong></p>
-                <p class="my-0 text-dark"><strong>{{ payslip.deductions.total | number:'1.2-2' }}</strong></p>
+                <p class="my-0 text-dark"><strong>{{ payslip.deductions.total | regionalNumber:'1.2-2' }}</strong></p>
               </div>
             </div>
           </div>
@@ -315,30 +315,30 @@
         <section class="section-block">
           <div class="section-heading">
             <h4 class="text-primary mb-0">Employer contributions</h4>
-            <span>RM</span>
+            <span>{{ 0 | regionalCurrencySymbol }}</span>
           </div>
           <div class="detail-card">
             <div class="row mx-0">
               <div class="col-6">
                 <div class="d-flex justify-content-between align-items-center gap-3">
                   <p class="text-muted my-0">EPF (13%/12%)</p>
-                  <p class="my-0 text-dark">{{ payslip.employerContributions.epf | number:'1.2-2' }}</p>
+                  <p class="my-0 text-dark">{{ payslip.employerContributions.epf | regionalNumber:'1.2-2' }}</p>
                 </div>
                 <hr class="my-2"/>
                 <div class="d-flex justify-content-between align-items-center gap-3">
                   <p class="text-muted my-0">SOCSO</p>
-                  <p class="my-0 text-dark">{{ payslip.employerContributions.socso | number:'1.2-2' }}</p>
+                  <p class="my-0 text-dark">{{ payslip.employerContributions.socso | regionalNumber:'1.2-2' }}</p>
                 </div>
                 <hr class="my-2"/>
                 <div class="d-flex justify-content-between align-items-center gap-3">
                   <p class="text-muted my-0">EIS</p>
-                  <p class="my-0 text-dark">{{ payslip.employerContributions.eis | number:'1.2-2' }}</p>
+                  <p class="my-0 text-dark">{{ payslip.employerContributions.eis | regionalNumber:'1.2-2' }}</p>
                 </div>
               </div>
               <div class="col-6 mt-auto">
                 <div class="text-end">
-                  <p class="text-muted fs-10 fw-300 my-0">Subject to EPF: RM {{ payslip.contributionBases.epf | number:'1.2-2' }}</p>
-                  <p class="text-muted fs-10 fw-300 my-0">Subject to PERKESO: RM {{ payslip.contributionBases.perkeso | number:'1.2-2' }}</p>
+                  <p class="text-muted fs-10 fw-300 my-0">Subject to EPF: {{ payslip.contributionBases.epf | regionalNumber:'1.2-2' }}</p>
+                  <p class="text-muted fs-10 fw-300 my-0">Subject to PERKESO: {{ payslip.contributionBases.perkeso | regionalNumber:'1.2-2' }}</p>
                 </div>
               </div>
             </div>
@@ -348,8 +348,8 @@
         <section class="py-4">
           <div class="d-flex justify-content-between align-items-center">
             <div>
-              <p class="my-0 text-muted fs-12 fw-300">Net pay (RM)</p>
-              <h2>{{ payslip.netPay | number:'1.2-2' }} <span class="text-primary ms-2 fs-12 fw-400">{{ payslip.paymentMethod }}</span></h2>
+              <p class="my-0 text-muted fs-12 fw-300">Net pay ({{ 0 | regionalCurrencySymbol }})</p>
+              <h2>{{ payslip.netPay | regionalNumber:'1.2-2' }} <span class="text-primary ms-2 fs-12 fw-400">{{ payslip.paymentMethod }}</span></h2>
             </div>
             <button type="button" mat-flat-button color="primary" class="download-button">
               <tabler-icon icon="download" [size]="16"></tabler-icon>

@@ -13,6 +13,25 @@ function offsetFor(timeZone: string): string {
   return timeZone.replace('UTC', '').replace('−', '-').replace('±', '+');
 }
 
+export function formatRegionalCurrency(
+  value: number | string,
+  preferences: RegionalPreferencesService,
+  minimumFractionDigits = 2,
+  maximumFractionDigits = 2,
+): string {
+  return new Intl.NumberFormat(localeFor(preferences.numberFormat), {
+    style: 'currency',
+    currency: preferences.currency,
+    minimumFractionDigits,
+    maximumFractionDigits,
+  }).format(Number(value));
+}
+
+export function formatRegionalTime(value: Date | string | number, preferences: RegionalPreferencesService): string | null {
+  const pattern = preferences.timeFormat === '12h' ? 'h:mm a' : 'HH:mm';
+  return new DatePipe('en-US').transform(value, pattern, offsetFor(preferences.timeZone));
+}
+
 @Pipe({ name: 'regionalNumber', standalone: true, pure: false })
 export class RegionalNumberPipe implements PipeTransform {
   private readonly preferences = inject(RegionalPreferencesService);
@@ -26,14 +45,16 @@ export class RegionalNumberPipe implements PipeTransform {
 @Pipe({ name: 'regionalCurrency', standalone: true, pure: false })
 export class RegionalCurrencyPipe implements PipeTransform {
   private readonly preferences = inject(RegionalPreferencesService);
-  private readonly numberPipe = new DecimalPipe('en-US');
 
   transform(value: number | string | null | undefined, digitsInfo = '1.2-2', currency = this.preferences.currency): string | null {
-    const amount = this.numberPipe.transform(value, digitsInfo, localeFor(this.preferences.numberFormat));
-    if (amount === null) return null;
-
-    const symbol = getCurrencySymbol(currency, 'narrow', localeFor(this.preferences.numberFormat));
-    return `${symbol}\u00a0${amount}`;
+    if (value === null || value === undefined || value === '') return null;
+    const [, fractionSpec] = digitsInfo.split('.');
+    const [minimumFractionDigits, maximumFractionDigits] = (fractionSpec ?? '2-2').split('-').map(Number);
+    return new Intl.NumberFormat(localeFor(this.preferences.numberFormat), {
+      style: 'currency', currency,
+      minimumFractionDigits: Number.isFinite(minimumFractionDigits) ? minimumFractionDigits : 2,
+      maximumFractionDigits: Number.isFinite(maximumFractionDigits) ? maximumFractionDigits : 2,
+    }).format(Number(value));
   }
 }
 
@@ -52,7 +73,13 @@ export class RegionalDatePipe implements PipeTransform {
   private readonly pipe = new DatePipe('en-US');
 
   transform(value: Date | string | number | null | undefined, format?: string): string | null {
-    const pattern = format ?? `${this.preferences.dateFormat} ${this.preferences.timeFormat === '12h' ? 'h:mm a' : 'HH:mm'}`;
+    const timePattern = this.preferences.timeFormat === '12h' ? 'h:mm a' : 'HH:mm';
+    // Keep weekday-only labels (for example EEE), but use the configured date
+    // pattern for every date display and the configured clock for datetime displays.
+    const isWeekdayOnly = !!format && /^E+$/.test(format);
+    const includesWeekday = !!format && /E/.test(format) && !isWeekdayOnly;
+    const includesTime = !!format && (format === 'short' || /[hH]/.test(format));
+    const pattern = isWeekdayOnly ? format! : `${this.preferences.dateFormat}${includesWeekday ? ' (EEEE)' : ''}${includesTime ? ` ${timePattern}` : ''}`;
     return this.pipe.transform(value, pattern, offsetFor(this.preferences.timeZone), localeFor(this.preferences.numberFormat));
   }
 }
@@ -63,7 +90,7 @@ export class RegionalTimePipe implements PipeTransform {
   private readonly pipe = new DatePipe('en-US');
 
   transform(value: Date | string | number | null | undefined, format?: string): string | null {
-    const pattern = format ?? (this.preferences.timeFormat === '12h' ? 'h:mm a' : 'HH:mm');
+    const pattern = this.preferences.timeFormat === '12h' ? 'h:mm a' : 'HH:mm';
     return this.pipe.transform(value, pattern, offsetFor(this.preferences.timeZone), localeFor(this.preferences.numberFormat));
   }
 }

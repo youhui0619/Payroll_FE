@@ -87,7 +87,7 @@
             <mat-label class="form-label">Amount <span class="text-danger">*</span></mat-label>
             <mat-form-field appearance="outline" class="form-input w-100">
               <input type="number" min="0" matInput placeholder="Enter amount" formControlName="amount">
-              <span matTextPrefix class="text-muted me-2">MYR</span>
+              <span matTextPrefix class="text-muted me-2">{{ 0 | regionalCurrencySymbol }}</span>
               @if (form.controls.amount.hasError('required')) {
                 <mat-error class="text-danger">Amount is required.</mat-error>
               }

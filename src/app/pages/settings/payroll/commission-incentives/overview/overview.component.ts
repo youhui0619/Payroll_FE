@@ -19,6 +19,8 @@ import { MatTableDataSource } from '@angular/material/table';
 
 import { CommissionSettingApiService } from '../../../../../services/api/commission-setting.service';
 import { ToastService } from '../../../../../shared/components/toast/toast.service';
+import { formatRegionalCurrency } from '../../../../../shared/pipes/regional-format.pipes';
+import { RegionalPreferencesService } from '../../../../../services/regional-preferences.service';
 
 @Component({
   selector: 'app-overview',
@@ -36,6 +38,7 @@ export class OverviewComponent implements OnInit {
   constructor(
     private apiService: CommissionSettingApiService,
     private toastService: ToastService,
+    private regionalPreferences: RegionalPreferencesService,
   ) {}
 
   loading = true;
@@ -124,7 +127,7 @@ export class OverviewComponent implements OnInit {
     if (setting.calculationMethod === 'PERCENTAGE_OF_REVENUE') return `${setting.rate ?? 0}% of revenue`;
     if (setting.calculationMethod === 'PERCENTAGE_OF_PROFIT') return `${setting.rate ?? 0}% of profit`;
     if (['PERCENTAGE_OF_SALES', 'TIERED_RATE'].includes(setting.calculationMethod)) return `${setting.rate ?? 0}% of sales`;
-    return `MYR ${setting.amount ?? 0}`;
+    return formatRegionalCurrency(setting.amount ?? 0, this.regionalPreferences);
   }
 
   frequencyLabel(frequency: CommissionCalculationFrequency): string {

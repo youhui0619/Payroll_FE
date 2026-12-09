@@ -133,7 +133,7 @@
                     <p class="text-dark">{{ claimType.name }}</p>
                     <p class="text-muted fw-300 fs-10 my-0">{{ claimType.code }}</p>
                   </td>
-                  <td class="text-muted">MYR {{ claimType.maxAmount | number: '1.2-2' }}</td>
+                  <td class="text-muted">{{ claimType.maxAmount | regionalCurrency: '1.2-2' }}</td>
                   <td>
                    <span class="chip" [ngClass]="claimType.receiptRequired ? 'bg-light-info text-info' : 'bg-light-secondary text-secondary'">
                       {{ claimType.receiptRequired ? 'Yes' : 'No' }}

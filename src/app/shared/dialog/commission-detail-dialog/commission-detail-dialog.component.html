@@ -91,8 +91,8 @@
         <section class="py-4">
           <div class="d-flex justify-content-between align-items-center">
             <div>
-              <p class="my-0 text-muted fs-12 fw-300">Commission Amount (RM)</p>
-              <h2>{{ record.amount | number:'1.2-2' }}</h2>
+              <p class="my-0 text-muted fs-12 fw-300">Commission Amount ({{ 0 | regionalCurrencySymbol }})</p>
+              <h2>{{ record.amount | regionalNumber:'1.2-2' }}</h2>
             </div>
             <button type="button" mat-flat-button color="primary" class="download-button">
               <tabler-icon icon="download" [size]="16"></tabler-icon>

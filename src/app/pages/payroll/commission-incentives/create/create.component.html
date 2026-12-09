@@ -91,7 +91,7 @@
                   <div class="col-sm-6 px-2">
                     <mat-label class="form-label">{{ calculationMethodLabel(plan.calculationMethod) }} basis <span class="text-danger">*</span></mat-label>
                     <mat-form-field appearance="outline" class="form-input w-100">
-                      <span matTextPrefix class="text-muted me-2">MYR</span>
+                      <span matTextPrefix class="text-muted me-2">{{ 0 | regionalCurrencySymbol }}</span>
                       <input type="number" min="0.01" matInput placeholder="Enter calculation basis" formControlName="calculationBasis">
                       @if (form.controls.calculationBasis.hasError('required')) {
                         <mat-error class="text-danger">Enter the calculation basis.</mat-error>
@@ -115,7 +115,7 @@
                   <div class="col-sm-6 px-2">
                     <mat-label class="form-label">{{ plan.calculationMethod === 'FIXED_PER_TRANSACTION' ? 'Amount per transaction' : 'Commission amount' }}</mat-label>
                     <mat-form-field appearance="outline" class="form-input w-100">
-                      <span matTextPrefix class="text-muted me-2">MYR</span>
+                      <span matTextPrefix class="text-muted me-2">{{ 0 | regionalCurrencySymbol }}</span>
                       <input type="number" matInput [value]="plan.amount ?? 0">
                     </mat-form-field>
                   </div>
@@ -132,7 +132,7 @@
         @if (estimatedCommissionAmount !== null) {
           <div class="w-100 salary-box mb-4">
             <p class="fs-10 text-muted my-0 fw-300">Estimated commission amount</p>
-            <h3 class="my-1">{{ estimatedCommissionAmount | regionalCurrency:'1.2-2':'MYR' }}</h3>
+            <h3 class="my-1">{{ estimatedCommissionAmount | regionalCurrency:'1.2-2' }}</h3>
             @if (usesPercentageCalculation) {
               <p class="fs-10 text-muted mb-0">Calculation basis × {{ selectedPlan.rate }}% rate.</p>
             }
@@ -207,7 +207,7 @@
                   <div class="col-sm-6 px-2">
                     <mat-label class="form-label">{{ calculationMethodLabel(plan.calculationMethod) }} basis <span class="text-danger">*</span></mat-label>
                     <mat-form-field appearance="outline" class="form-input w-100">
-                      <span matTextPrefix class="text-muted me-2">MYR</span>
+                      <span matTextPrefix class="text-muted me-2">{{ 0 | regionalCurrencySymbol }}</span>
                       <input type="number" min="0.01" matInput placeholder="Enter calculation basis" formControlName="calculationBasis">
                       @if (form.controls.calculationBasis.hasError('required')) {
                         <mat-error class="text-danger">Enter the calculation basis.</mat-error>
@@ -231,7 +231,7 @@
                   <div class="col-sm-6 px-2">
                     <mat-label class="form-label">{{ plan.calculationMethod === 'FIXED_PER_TRANSACTION' ? 'Amount per transaction' : 'Commission amount' }}</mat-label>
                     <mat-form-field appearance="outline" class="form-input w-100">
-                      <span matTextPrefix class="text-muted me-2">MYR</span>
+                      <span matTextPrefix class="text-muted me-2">{{ 0 | regionalCurrencySymbol }}</span>
                       <input type="number" matInput [value]="plan.amount ?? 0">
                     </mat-form-field>
                   </div>
@@ -252,7 +252,7 @@
         @if (estimatedCommissionAmount !== null) {
           <div class="w-100 salary-box mb-4">
             <p class="fs-10 text-muted my-0 fw-300">Estimated commission amount</p>
-            <h3 class="my-1">{{ estimatedCommissionAmount | regionalCurrency:'1.2-2':'MYR' }}</h3>
+            <h3 class="my-1">{{ estimatedCommissionAmount | regionalCurrency:'1.2-2' }}</h3>
             @if (usesPercentageCalculation) {
               <p class="fs-10 text-muted mb-0">Calculation basis × {{ selectedPlan.rate }}% rate.</p>
             }

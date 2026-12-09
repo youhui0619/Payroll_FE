@@ -152,25 +152,25 @@
                 <th class="text-dark text-nowrap text-center sticky-col sticky-col-employee">Employee</th>
               }
               @if (isColumnVisible('basicPay')) {
-                <th class="text-dark text-nowrap text-center">Basic Pay<br/>(RM)</th>
+                <th class="text-dark text-nowrap text-center">Basic Pay<br/>({{ 0 | regionalCurrencySymbol }})</th>
               }
               @if (isColumnVisible('overtime')) {
-                <th class="text-dark text-nowrap text-center">Overtime<br/>(RM)</th>
+                <th class="text-dark text-nowrap text-center">Overtime<br/>({{ 0 | regionalCurrencySymbol }})</th>
               }
               @if (isColumnVisible('deduction')) {
-                <th class="text-dark text-nowrap text-center">Deduction<br/>(RM)</th>
+                <th class="text-dark text-nowrap text-center">Deduction<br/>({{ 0 | regionalCurrencySymbol }})</th>
               }
               @if (isColumnVisible('allowance')) {
-                <th class="text-dark text-nowrap text-center">Allowance<br/>(RM)</th>
+                <th class="text-dark text-nowrap text-center">Allowance<br/>({{ 0 | regionalCurrencySymbol }})</th>
               }
               @if (isColumnVisible('bonus')) {
-                <th class="text-dark text-nowrap text-center">Bonus<br/>(RM)</th>
+                <th class="text-dark text-nowrap text-center">Bonus<br/>({{ 0 | regionalCurrencySymbol }})</th>
               }
               @if (isColumnVisible('commission')) {
-                <th class="text-dark text-nowrap text-center">Commission<br/>(RM)</th>
+                <th class="text-dark text-nowrap text-center">Commission<br/>({{ 0 | regionalCurrencySymbol }})</th>
               }
               @if (isColumnVisible('grossPay')) {
-                <th class="text-dark text-nowrap text-center">Gross pay<br/>(RM)</th>
+                <th class="text-dark text-nowrap text-center">Gross pay<br/>({{ 0 | regionalCurrencySymbol }})</th>
               }
               @if (visibleGroupCount('epf')) {
                 <th class="text-dark text-nowrap text-center epf-heading" [attr.colspan]="visibleGroupCount('epf')">
@@ -230,7 +230,7 @@
                 <th class="text-dark text-nowrap text-center">Advance</th>
               }
               @if (isColumnVisible('netPay')) {
-                <th class="text-dark text-nowrap text-center">Net pay<br/>(RM)</th>
+                <th class="text-dark text-nowrap text-center">Net pay<br/>({{ 0 | regionalCurrencySymbol }})</th>
               }
               @if (isColumnVisible('status')) {
                 <th class="text-dark text-nowrap text-center">Status</th>
@@ -253,64 +253,64 @@
                   </td>
                 }
                 @if (isColumnVisible('basicPay')) {
-                  <td class="text-muted text-nowrap text-center">{{ row.basicPay | number:'1.2-2' }}</td>
+                  <td class="text-muted text-nowrap text-center">{{ row.basicPay | regionalNumber:'1.2-2' }}</td>
                 }
                 @if (isColumnVisible('overtime')) {
-                  <td class="text-muted text-nowrap text-center">{{ row.overtime | number:'1.2-2' }}</td>
+                  <td class="text-muted text-nowrap text-center">{{ row.overtime | regionalNumber:'1.2-2' }}</td>
                 }
                 @if (isColumnVisible('deduction')) {
-                  <td class="text-muted text-nowrap text-center">{{ row.deduction | number:'1.2-2' }}</td>
+                  <td class="text-muted text-nowrap text-center">{{ row.deduction | regionalNumber:'1.2-2' }}</td>
                 }
                 @if (isColumnVisible('allowance')) {
-                  <td class="text-muted text-nowrap text-center">{{ row.allowance | number:'1.2-2' }}</td>
+                  <td class="text-muted text-nowrap text-center">{{ row.allowance | regionalNumber:'1.2-2' }}</td>
                 }
                 @if (isColumnVisible('bonus')) {
-                  <td class="text-muted text-nowrap text-center">{{ row.bonus | number:'1.2-2' }}</td>
+                  <td class="text-muted text-nowrap text-center">{{ row.bonus | regionalNumber:'1.2-2' }}</td>
                 }
                 @if (isColumnVisible('commission')) {
-                  <td class="text-muted text-nowrap text-center">{{ commissionAmount(row.employeeId) | number:'1.2-2' }}</td>
+                  <td class="text-muted text-nowrap text-center">{{ commissionAmount(row.employeeId) | regionalNumber:'1.2-2' }}</td>
                 }
                 @if (isColumnVisible('grossPay')) {
-                  <td class="text-muted text-nowrap text-center">{{ row.grossPay | number:'1.2-2' }}</td>
+                  <td class="text-muted text-nowrap text-center">{{ row.grossPay | regionalNumber:'1.2-2' }}</td>
                 }
                 @if (isColumnVisible('epfEmployer')) {
-                  <td class="text-muted text-nowrap text-center">{{ row.epf.employer | number:'1.2-2' }}</td>
+                  <td class="text-muted text-nowrap text-center">{{ row.epf.employer | regionalNumber:'1.2-2' }}</td>
                 }
                 @if (isColumnVisible('epfEmployee')) {
-                  <td class="text-muted text-nowrap text-center">{{ row.epf.employee | number:'1.2-2' }}</td>
+                  <td class="text-muted text-nowrap text-center">{{ row.epf.employee | regionalNumber:'1.2-2' }}</td>
                 }
                 @if (isColumnVisible('epfTotal')) {
-                  <td class="text-muted text-nowrap text-center">{{ row.epf.total | number:'1.2-2' }}</td>
+                  <td class="text-muted text-nowrap text-center">{{ row.epf.total | regionalNumber:'1.2-2' }}</td>
                 }
                 @if (isColumnVisible('socsoEmployer')) {
-                  <td class="text-muted text-nowrap text-center">{{ row.socso.employer | number:'1.2-2' }}</td>
+                  <td class="text-muted text-nowrap text-center">{{ row.socso.employer | regionalNumber:'1.2-2' }}</td>
                 }
                 @if (isColumnVisible('socsoEmployee')) {
-                  <td class="text-muted text-nowrap text-center">{{ row.socso.employee | number:'1.2-2' }}</td>
+                  <td class="text-muted text-nowrap text-center">{{ row.socso.employee | regionalNumber:'1.2-2' }}</td>
                 }
                 @if (isColumnVisible('socsoLindungan')) {
-                  <td class="text-muted text-nowrap text-center">{{ row.socso.lindungan24Jam | number:'1.2-2' }}</td>
+                  <td class="text-muted text-nowrap text-center">{{ row.socso.lindungan24Jam | regionalNumber:'1.2-2' }}</td>
                 }
                 @if (isColumnVisible('socsoTotal')) {
-                  <td class="text-muted text-nowrap text-center">{{ row.socso.total | number:'1.2-2' }}</td>
+                  <td class="text-muted text-nowrap text-center">{{ row.socso.total | regionalNumber:'1.2-2' }}</td>
                 }
                 @if (isColumnVisible('eisEmployer')) {
-                  <td class="text-muted text-nowrap text-center">{{ row.eis.employer | number:'1.2-2' }}</td>
+                  <td class="text-muted text-nowrap text-center">{{ row.eis.employer | regionalNumber:'1.2-2' }}</td>
                 }
                 @if (isColumnVisible('eisEmployee')) {
-                  <td class="text-muted text-nowrap text-center">{{ row.eis.employee | number:'1.2-2' }}</td>
+                  <td class="text-muted text-nowrap text-center">{{ row.eis.employee | regionalNumber:'1.2-2' }}</td>
                 }
                 @if (isColumnVisible('eisTotal')) {
-                  <td class="text-muted text-nowrap text-center">{{ row.eis.total | number:'1.2-2' }}</td>
+                  <td class="text-muted text-nowrap text-center">{{ row.eis.total | regionalNumber:'1.2-2' }}</td>
                 }
                 @if (isColumnVisible('pcb')) {
-                  <td class="text-muted text-nowrap text-center">{{ row.pcb | number:'1.2-2' }}</td>
+                  <td class="text-muted text-nowrap text-center">{{ row.pcb | regionalNumber:'1.2-2' }}</td>
                 }
                 @if (isColumnVisible('advance')) {
-                  <td class="text-muted text-nowrap text-center">{{ row.advance | number:'1.2-2' }}</td>
+                  <td class="text-muted text-nowrap text-center">{{ row.advance | regionalNumber:'1.2-2' }}</td>
                 }
                 @if (isColumnVisible('netPay')) {
-                  <td class="text-muted text-nowrap text-center">{{ row.netPay | number:'1.2-2' }}</td>
+                  <td class="text-muted text-nowrap text-center">{{ row.netPay | regionalNumber:'1.2-2' }}</td>
                 }
                 @if (isColumnVisible('status')) {
                   <td><span class="chip bg-light-primary text-primary">Paid</span></td>
@@ -329,64 +329,64 @@
                 <td class="text-dark text-nowrap fw-bold sticky-col sticky-col-employee">Total</td>
               }
               @if (isColumnVisible('basicPay')) {
-                <td class="text-dark text-nowrap fw-bold text-center">{{ totals.basicPay | number:'1.2-2' }}</td>
+                <td class="text-dark text-nowrap fw-bold text-center">{{ totals.basicPay | regionalNumber:'1.2-2' }}</td>
               }
               @if (isColumnVisible('overtime')) {
-                <td class="text-dark text-nowrap fw-bold text-center">{{ totals.overtime | number:'1.2-2' }}</td>
+                <td class="text-dark text-nowrap fw-bold text-center">{{ totals.overtime | regionalNumber:'1.2-2' }}</td>
               }
               @if (isColumnVisible('deduction')) {
-                <td class="text-dark text-nowrap fw-bold text-center">{{ totals.deduction | number:'1.2-2' }}</td>
+                <td class="text-dark text-nowrap fw-bold text-center">{{ totals.deduction | regionalNumber:'1.2-2' }}</td>
               }
               @if (isColumnVisible('allowance')) {
-                <td class="text-dark text-nowrap fw-bold text-center">{{ totals.allowance | number:'1.2-2' }}</td>
+                <td class="text-dark text-nowrap fw-bold text-center">{{ totals.allowance | regionalNumber:'1.2-2' }}</td>
               }
               @if (isColumnVisible('bonus')) {
-                <td class="text-dark text-nowrap fw-bold text-center">{{ totals.bonus | number:'1.2-2' }}</td>
+                <td class="text-dark text-nowrap fw-bold text-center">{{ totals.bonus | regionalNumber:'1.2-2' }}</td>
               }
               @if (isColumnVisible('commission')) {
-                <td class="text-dark text-nowrap fw-bold text-center">{{ totals.commission | number:'1.2-2' }}</td>
+                <td class="text-dark text-nowrap fw-bold text-center">{{ totals.commission | regionalNumber:'1.2-2' }}</td>
               }
               @if (isColumnVisible('grossPay')) {
-                <td class="text-dark text-nowrap fw-bold text-center">{{ totals.grossPay | number:'1.2-2' }}</td>
+                <td class="text-dark text-nowrap fw-bold text-center">{{ totals.grossPay | regionalNumber:'1.2-2' }}</td>
               }
               @if (isColumnVisible('epfEmployer')) {
-                <td class="text-dark text-nowrap fw-bold text-center">{{ totals.epf.employer | number:'1.2-2' }}</td>
+                <td class="text-dark text-nowrap fw-bold text-center">{{ totals.epf.employer | regionalNumber:'1.2-2' }}</td>
               }
               @if (isColumnVisible('epfEmployee')) {
-                <td class="text-dark text-nowrap fw-bold text-center">{{ totals.epf.employee | number:'1.2-2' }}</td>
+                <td class="text-dark text-nowrap fw-bold text-center">{{ totals.epf.employee | regionalNumber:'1.2-2' }}</td>
               }
               @if (isColumnVisible('epfTotal')) {
-                <td class="text-dark text-nowrap fw-bold text-center">{{ totals.epf.total | number:'1.2-2' }}</td>
+                <td class="text-dark text-nowrap fw-bold text-center">{{ totals.epf.total | regionalNumber:'1.2-2' }}</td>
               }
               @if (isColumnVisible('socsoEmployer')) {
-                <td class="text-dark text-nowrap fw-bold text-center">{{ totals.socso.employer | number:'1.2-2' }}</td>
+                <td class="text-dark text-nowrap fw-bold text-center">{{ totals.socso.employer | regionalNumber:'1.2-2' }}</td>
               }
               @if (isColumnVisible('socsoEmployee')) {
-                <td class="text-dark text-nowrap fw-bold text-center">{{ totals.socso.employee | number:'1.2-2' }}</td>
+                <td class="text-dark text-nowrap fw-bold text-center">{{ totals.socso.employee | regionalNumber:'1.2-2' }}</td>
               }
               @if (isColumnVisible('socsoLindungan')) {
-                <td class="text-dark text-nowrap fw-bold text-center">{{ totals.socso.lindungan24Jam | number:'1.2-2' }}</td>
+                <td class="text-dark text-nowrap fw-bold text-center">{{ totals.socso.lindungan24Jam | regionalNumber:'1.2-2' }}</td>
               }
               @if (isColumnVisible('socsoTotal')) {
-                <td class="text-dark text-nowrap fw-bold text-center">{{ totals.socso.total | number:'1.2-2' }}</td>
+                <td class="text-dark text-nowrap fw-bold text-center">{{ totals.socso.total | regionalNumber:'1.2-2' }}</td>
               }
               @if (isColumnVisible('eisEmployer')) {
-                <td class="text-dark text-nowrap fw-bold text-center">{{ totals.eis.employer | number:'1.2-2' }}</td>
+                <td class="text-dark text-nowrap fw-bold text-center">{{ totals.eis.employer | regionalNumber:'1.2-2' }}</td>
               }
               @if (isColumnVisible('eisEmployee')) {
-                <td class="text-dark text-nowrap fw-bold text-center">{{ totals.eis.employee | number:'1.2-2' }}</td>
+                <td class="text-dark text-nowrap fw-bold text-center">{{ totals.eis.employee | regionalNumber:'1.2-2' }}</td>
               }
               @if (isColumnVisible('eisTotal')) {
-                <td class="text-dark text-nowrap fw-bold text-center">{{ totals.eis.total | number:'1.2-2' }}</td>
+                <td class="text-dark text-nowrap fw-bold text-center">{{ totals.eis.total | regionalNumber:'1.2-2' }}</td>
               }
               @if (isColumnVisible('pcb')) {
-                <td class="text-dark text-nowrap fw-bold text-center">{{ totals.pcb | number:'1.2-2' }}</td>
+                <td class="text-dark text-nowrap fw-bold text-center">{{ totals.pcb | regionalNumber:'1.2-2' }}</td>
               }
               @if (isColumnVisible('advance')) {
-                <td class="text-dark text-nowrap fw-bold text-center">{{ totals.advance | number:'1.2-2' }}</td>
+                <td class="text-dark text-nowrap fw-bold text-center">{{ totals.advance | regionalNumber:'1.2-2' }}</td>
               }
               @if (isColumnVisible('netPay')) {
-                <td class="text-dark text-nowrap fw-bold text-center">{{ totals.netPay | number:'1.2-2' }}</td>
+                <td class="text-dark text-nowrap fw-bold text-center">{{ totals.netPay | regionalNumber:'1.2-2' }}</td>
               }
               @if (isColumnVisible('status')) {
                 <td></td>

@@ -6,6 +6,7 @@ import { MaterialImports, MaterialProviders } from '../../../../shared/material-
 import { RegionalCurrencyPipe } from '../../../../shared/pipes/regional-format.pipes';
 import { RegionalSettingApiService } from '../../../../services/api/regional-setting.service';
 import { ToastService } from '../../../../shared/components/toast/toast.service';
+import { RegionalPreferencesService } from '../../../../services/regional-preferences.service';
 
 @Component({
   selector: 'app-regional-preferences',
@@ -19,6 +20,7 @@ export class RegionalPreferencesComponent {
   constructor(
     private toastService: ToastService,
     private apiService: RegionalSettingApiService,
+    private preferences: RegionalPreferencesService,
   ) {}
 
   @Input() showSubmitButton = true;
@@ -48,7 +50,7 @@ export class RegionalPreferencesComponent {
     this.apiService.getRegionalSetting().subscribe({
       next: (response) => {
         this.regionalPreferences = response.data;
-        console.log("regionalPreferences:", this.regionalPreferences);
+        this.preferences.updateFromApi(this.regionalPreferences);
         if(this.regionalPreferences){
           this.form.patchValue(this.regionalPreferences)
         }
@@ -75,6 +77,7 @@ export class RegionalPreferencesComponent {
     const data = form.value;
     this.apiService.updateRegionalSetting(data).subscribe({
       next: (response) => {
+        this.preferences.updateFromApi(response?.data ?? data);
         this.form.markAsPristine();
         this.toastService.show({
           title: "Success",

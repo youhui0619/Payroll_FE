@@ -139,8 +139,8 @@
                     <p>{{ holiday.name }}</p>
                     <p class="fs-10 fw-300 my-0">{{ holiday.id }}</p>
                   </td>
-                  <td class="text-muted">{{ holiday.startDate === holiday.endDate ? (holiday.startDate | date: 'dd/MM/yyyy') : `${(holiday.startDate | date: 'dd/MM/yyyy')} ~ ${(holiday.endDate | date: 'dd/MM/yyyy')}` }}</td>
-                  <td class="text-muted">{{ holiday.startDate === holiday.endDate ? (holiday.startDate | date: 'EEE') : `${(holiday.startDate | date: 'EEE')} ~ ${(holiday.endDate | date: 'EEE')}` }}</td>
+                  <td class="text-muted">{{ holiday.startDate === holiday.endDate ? (holiday.startDate | regionalDate: 'dd/MM/yyyy') : `${(holiday.startDate | regionalDate: 'dd/MM/yyyy')} ~ ${(holiday.endDate | regionalDate: 'dd/MM/yyyy')}` }}</td>
+                  <td class="text-muted">{{ holiday.startDate === holiday.endDate ? (holiday.startDate | regionalDate: 'EEE') : `${(holiday.startDate | regionalDate: 'EEE')} ~ ${(holiday.endDate | regionalDate: 'EEE')}` }}</td>
                   <td class="text-muted">
                     <span class="chip" [ngClass]="holiday.scope === 'NATIONAL' ? 'text-info bg-light-info' : 'text-secondary bg-light-secondary'">{{ holiday.scope | titlecase }}</span>
                   </td>

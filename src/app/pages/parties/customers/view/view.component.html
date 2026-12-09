@@ -37,8 +37,8 @@
             <div class="card-body">
                 <div class="d-flex align-items-center justify-content-between">
                     <div class="summary-info">
-                        <p class="fs-12 text-muted">Total Sales Value (RM)</p>
-                        <h3 class="mb-0">48,500</h3>
+                        <p class="fs-12 text-muted">Total Sales Value ({{ 0 | regionalCurrencySymbol }})</p>
+                        <h3 class="mb-0">{{ 48500 | regionalNumber:'1.2-2' }}</h3>
                     </div>
                     <div class="text-primary bg-light-primary text-end summary-icon">
                         <tabler-icon icon="transfer"></tabler-icon>
@@ -163,8 +163,8 @@
                                                     <p>MYR</p>
                                                 </div>
                                                 <div class="col-sm-12 mb-3">
-                                                    <label class="fw-550 text-muted">Credit Limit (RM)</label>
-                                                    <p>1,000,000.00</p>
+                                                    <label class="fw-550 text-muted">Credit Limit ({{ 0 | regionalCurrencySymbol }})</label>
+                                                    <p>{{ 1000000 | regionalCurrency:'1.2-2' }}</p>
                                                 </div>
                                                 <div class="col-sm-12 mb-3">
                                                     <label class="fw-550 text-muted">Tax ID</label>

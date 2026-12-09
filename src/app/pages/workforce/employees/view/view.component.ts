@@ -23,6 +23,8 @@ import { ToastService } from '../../../../shared/components/toast/toast.service'
 import { AlertService } from '../../../../shared/components/alert/alert.service';
 import { LeaveApplicationApiService } from '../../../../services/api/leave-applications.service';
 import { OvertimeApiService } from '../../../../services/api/overtime.service';
+import { RegionalPreferencesService } from '../../../../services/regional-preferences.service';
+import { formatRegionalTime } from '../../../../shared/pipes/regional-format.pipes';
 
 import { MatPaginator } from '@angular/material/paginator';
 import { MatSort } from '@angular/material/sort';
@@ -66,7 +68,8 @@ export class ViewComponent implements OnInit {
     private toastService: ToastService,
     private alertService: AlertService,
     private cdr: ChangeDetectorRef,
-    private ngZone: NgZone
+    private ngZone: NgZone,
+    private regionalPreferences: RegionalPreferencesService
   ) {}
 
 
@@ -246,7 +249,7 @@ export class ViewComponent implements OnInit {
   }
 
   private formatCalendarTime(value: string): string {
-    return new Date(value).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    return formatRegionalTime(value, this.regionalPreferences) ?? '';
   }
 
   onCalendarDatesSet(dateInfo: { view: { currentStart: Date } }) {

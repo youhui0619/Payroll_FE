@@ -231,7 +231,7 @@
                       <span class="chip bg-light-primary text-primary">{{ (balance?.balance ?? 0) | number:'1.1-1' }}</span>
                     </td>
                   }
-                  <td class="text-muted text-center as-at-cell">{{ asAtDate | date:'dd/MM/yyyy' }}</td>
+                  <td class="text-muted text-center as-at-cell">{{ asAtDate | regionalDate:'dd/MM/yyyy' }}</td>
                 </tr>
               } @empty {
                 <tr>

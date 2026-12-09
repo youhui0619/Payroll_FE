@@ -30,7 +30,7 @@
         <div class="d-flex align-items-center justify-content-between">
           <div>
             <p class="fs-12 text-muted">Pending Amount</p>
-            <h3 class="mb-0"><span class="text-muted fw-400 fs-12">MYR</span> {{ pendingAmount | number:'1.2-2' }}</h3>
+            <h3 class="mb-0"><span class="text-muted fw-400 fs-12">{{ 0 | regionalCurrencySymbol }}</span> {{ pendingAmount | regionalCurrency:'1.2-2' }}</h3>
           </div>
           <div class="text-primary bg-light-primary text-end icon"><tabler-icon icon="cash"></tabler-icon></div>
         </div>
@@ -82,7 +82,7 @@
                         <p class="fs-10 fw-300 text-muted my-0">{{ claim.employeeId }} · {{ claim.departmentName }}</p>
                       </td>
                       <td class="text-muted">{{ claim.claimDate | regionalDate:'short' }}</td>
-                      <td class="text-muted">{{ claim.currency }} {{ claim.amount | number:'1.2-2' }}</td>
+                      <td class="text-muted">{{ claim.amount | regionalCurrency:'1.2-2':claim.currency }}</td>
                       <td class="text-muted">{{ paymentMethodLabel(claim.paymentMethod) }}</td>
                       <td><span class="chip" [ngClass]="statusClass(claim.status)">{{ claim.status }}</span></td>
                       <td>

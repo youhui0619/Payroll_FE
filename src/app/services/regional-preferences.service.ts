@@ -23,6 +23,16 @@ export class RegionalPreferencesService {
     localStorage.setItem(this.storageKey, JSON.stringify(this.values));
   }
 
+  /** Apply preferences returned by the regional settings API for all format pipes. */
+  updateFromApi(values: Partial<RegionalPreferenceValues> | null | undefined): void {
+    if (!values) return;
+
+    const definedValues = Object.fromEntries(
+      Object.entries(values).filter((entry): entry is [string, string] => typeof entry[1] === 'string'),
+    );
+    this.save({ ...this.values, ...definedValues });
+  }
+
   private load(): RegionalPreferenceValues {
     try {
       const saved = JSON.parse(localStorage.getItem(this.storageKey) ?? '{}') as RegionalPreferenceValues;

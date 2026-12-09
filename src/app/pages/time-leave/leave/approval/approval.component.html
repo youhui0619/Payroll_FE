@@ -185,9 +185,9 @@
                       </td>
                       <td class="text-muted">
                         @if (leave.startDate) {
-                          {{ leave.startDate | date: 'shortDate' }}
+                          {{ leave.startDate | regionalDate: 'shortDate' }}
                           @if (leave.endDate && leave.endDate !== leave.startDate) {
-                            <span> ~ {{ leave.endDate | date: 'shortDate' }}</span>
+                            <span> ~ {{ leave.endDate | regionalDate: 'shortDate' }}</span>
                           }
                         } @else {
                           <span> - </span>

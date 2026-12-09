@@ -134,7 +134,7 @@
                           <p class="text-dark my-0">{{ overtime.employee?.name }}</p>
                           <p class="fs-10 fw-300 text-muted my-0">{{ overtime.employee?.employeeNo }}</p>
                         </td>
-                        <td class="text-muted">{{ overtime.overtimeDate | date:'d MMM y' }}</td>
+                        <td class="text-muted">{{ overtime.overtimeDate | regionalDate:'d MMM y' }}</td>
                         <td class="text-muted">
                           <p class="text-dark fw-500 my-0">{{ overtime.startTime }}–{{ overtime.endTime }}</p>
                           <p class="fs-10 fw-300 text-muted my-0">Break {{ overtime.breakDurationMinutes }}m</p>

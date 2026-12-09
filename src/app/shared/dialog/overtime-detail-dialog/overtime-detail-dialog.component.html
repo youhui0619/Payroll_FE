@@ -63,7 +63,7 @@
           </div>
           <div>
             <p class="text-muted fs-10 fs-300 my-0">Approved date</p>
-            <p class="text-dark my-0 fw-500">{{ overtime.approval.approvedDate ? (overtime.approval.approvedDate | date: 'shortDate') : (overtime.decidedAt ? (overtime.decidedAt | date: 'short') : '-') }}</p>
+            <p class="text-dark my-0 fw-500">{{ overtime.approval.approvedDate ? (overtime.approval.approvedDate | regionalDate: 'shortDate') : (overtime.decidedAt ? (overtime.decidedAt | regionalDate: 'short') : '-') }}</p>
           </div>
           <div class="detail-full-width">
             <p class="text-muted fs-10 fs-300 my-0">Comments</p>

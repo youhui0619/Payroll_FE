@@ -55,7 +55,7 @@
           </div>
           <div>
             <p class="text-muted fs-10 fs-300 my-0">Amount</p>
-            <p class="text-dark my-0 fw-500">{{ claim.currency }} {{ claim.amount | number:'1.2-2' }}</p>
+            <p class="text-dark my-0 fw-500">{{ claim.amount | regionalCurrency:'1.2-2':claim.currency }}</p>
           </div>
           <div>
             <p class="text-muted fs-10 fs-300 my-0">Payment method</p>
@@ -141,8 +141,8 @@
         <section class="py-4">
           <div class="d-flex justify-content-between align-items-center">
             <div>
-              <p class="my-0 text-muted fs-12 fw-300">Net pay (RM)</p>
-              <h2>{{ claim.amount | number:'1.2-2' }} <span class="text-primary ms-2 fs-12 fw-400">{{ paymentMethodLabel(claim.paymentMethod) }}</span></h2>
+              <p class="my-0 text-muted fs-12 fw-300">Net pay ({{ 0 | regionalCurrencySymbol }})</p>
+              <h2>{{ claim.amount | regionalCurrency:'1.2-2':claim.currency }} <span class="text-primary ms-2 fs-12 fw-400">{{ paymentMethodLabel(claim.paymentMethod) }}</span></h2>
             </div>
             <button type="button" mat-flat-button color="primary" class="download-button">
               <tabler-icon icon="download" [size]="16"></tabler-icon>

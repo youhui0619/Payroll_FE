@@ -164,7 +164,7 @@
                   <td class="text-muted">{{ position.jobLevel | titlecase }}</td>
                   <td class="text-muted">{{ position.reportsTo || '-' }}</td>
                   <td class="text-muted text-center">{{ position.employeeCount ?? 0 }}</td>
-                  <td class="text-muted">{{ position.effectiveFrom | date:'dd/MM/yyyy' }}</td>
+                  <td class="text-muted">{{ position.effectiveFrom | regionalDate:'dd/MM/yyyy' }}</td>
                   <td>
                     <span
                       class="chip"

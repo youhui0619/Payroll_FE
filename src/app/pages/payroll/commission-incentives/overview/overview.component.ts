@@ -12,6 +12,9 @@ import { MatSort } from '@angular/material/sort';
 import { MatTableDataSource } from '@angular/material/table';
 import { ToastService } from '../../../../shared/components/toast/toast.service';
 import { LeaveApplication } from '../../../../models/leave/leave.model';
+import { inject } from '@angular/core';
+import { RegionalPreferencesService } from '../../../../services/regional-preferences.service';
+import { formatRegionalCurrency } from '../../../../shared/pipes/regional-format.pipes';
 
 @Component({
   selector: 'app-overview',
@@ -22,6 +25,7 @@ import { LeaveApplication } from '../../../../models/leave/leave.model';
   styleUrl: './overview.component.scss'
 })
 export class OverviewComponent implements OnInit {
+  private readonly regionalPreferences = inject(RegionalPreferencesService);
   
   @ViewChild(MatPaginator) paginator!: MatPaginator;
   @ViewChild(MatSort) sort!: MatSort;
@@ -127,11 +131,11 @@ export class OverviewComponent implements OnInit {
 
   calculationSummary(record: CommissionPayrollRecord): string {
     if (record.calculationBasis !== null && record.rate !== null) {
-      return `MYR ${record.calculationBasis.toLocaleString()} × ${record.rate}%`;
+      return `${formatRegionalCurrency(record.calculationBasis, this.regionalPreferences)} × ${record.rate}%`;
     }
     return record.calculationMethod === 'FIXED_PER_TRANSACTION'
-      ? `MYR ${record.amount.toLocaleString()} per transaction`
-      : `MYR ${record.amount.toLocaleString()}`;
+      ? `${formatRegionalCurrency(record.amount, this.regionalPreferences)} per transaction`
+      : formatRegionalCurrency(record.amount, this.regionalPreferences);
   }
 
   payoutTimingLabel(timing: CommissionPayrollRecord['payoutTiming']): string {

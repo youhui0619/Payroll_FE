@@ -1,9 +1,11 @@
 import { CommonModule } from '@angular/common';
-import { Component, EventEmitter, HostListener, Input, Output } from '@angular/core';
+import { Component, EventEmitter, HostListener, Input, Output, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { employees } from '../../../data/workforce/employees.data';
 import type { CommissionPayrollRecord } from '../../../models/commission/commission-payroll-record.model';
 import { MaterialImports, MaterialProviders } from '../../material-imports';
+import { RegionalPreferencesService } from '../../../services/regional-preferences.service';
+import { formatRegionalCurrency } from '../../pipes/regional-format.pipes';
 
 @Component({
   selector: 'app-commission-detail-dialog',
@@ -13,6 +15,7 @@ import { MaterialImports, MaterialProviders } from '../../material-imports';
   templateUrl: './commission-detail-dialog.component.html',
 })
 export class CommissionDetailDialogComponent {
+  private readonly regionalPreferences = inject(RegionalPreferencesService);
   @Input({ required: true }) record!: CommissionPayrollRecord;
   @Input() showDecisionActions = false;
   @Output() closed = new EventEmitter<void>();
@@ -85,7 +88,7 @@ export class CommissionDetailDialogComponent {
 
   get calculationBasisLabel(): string {
     if (this.record.calculationBasis === null) return '-';
-    const basis = `MYR ${this.record.calculationBasis.toLocaleString('en-MY', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    const basis = formatRegionalCurrency(this.record.calculationBasis, this.regionalPreferences);
     return this.record.rate === null ? basis : `${basis} × ${this.record.rate}%`;
   }
 
