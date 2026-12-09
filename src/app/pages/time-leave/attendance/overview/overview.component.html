@@ -174,7 +174,7 @@
 
                 @for (employee of attendanceCalendarEmployeeList; track employee.employeeId) {
                   <tr>
-                    <td class="text-muted text-nowrap sticky-col sticky-col-employee cursor-pointer border-right" [routerLink]="['/workforce/employees/view', employee.employeeNo]">
+                    <td class="text-muted text-nowrap sticky-col sticky-col-employee cursor-pointer border-right">
                       <div class="d-flex align-items-center justify-content-start">
                         <div class="initial-avatar me-3">{{ initials(employee.employee) }}</div>
                         <div class="flex-grow-1 employee-details">

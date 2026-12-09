@@ -207,23 +207,22 @@
                     </span>
                   </th>
                 }
-                <th class="text-dark as-at-cell">As At</th>
-                <th class="text-dark action-cell">Action</th>
+                <th class="text-dark text-center as-at-cell">As At</th>
               </tr>
             </thead>
             <tbody>
 
               @for (leave of leaveOverview.data; track leave.id) {
                 <tr>
-                  <td class="text-muted sticky-col sticky-col-employee border-right" [routerLink]="['/workforce/employees/view', leave.employeeNo]">
-                    <div class="d-flex align-items-center justify-content-start">
-                      <div class="initial-avatar me-3">{{ initials(leave.name) }}</div>
-                      <div>
-                        <p class="text-dark my-0">{{ leave.name }}</p>
-                        <p class="fs-10 fw-300 text-muted my-0">{{ leave.employeeNo }}</p>
+                    <td class="text-muted text-nowrap sticky-col sticky-col-employee cursor-pointer border-right">
+                      <div class="d-flex align-items-center justify-content-start">
+                        <div class="initial-avatar me-3">{{ initials(leave.name) }}</div>
+                        <div class="flex-grow-1 employee-details">
+                          <p class="employee-name text-dark my-0" [title]="leave.name">{{ leave.name }}</p>
+                          <p class="employee-number fs-10 fw-300 text-muted my-0" [title]="leave.employeeNo">{{ leave.employeeNo }}</p>
+                        </div>
                       </div>
-                    </div>
-                  </td>
+                    </td>
                   @for (policy of selectedLeavePolicies; track policy.id) {
                     @let balance = leaveBalanceFor(leave, policy);
                     <td class="text-muted text-center leave-value-cell">{{ (balance?.entitled ?? 0) | number:'1.1-1' }}</td>
@@ -232,12 +231,7 @@
                       <span class="chip bg-light-primary text-primary">{{ (balance?.balance ?? 0) | number:'1.1-1' }}</span>
                     </td>
                   }
-                  <td class="text-muted as-at-cell">{{ asAtDate | date:'dd/MM/yyyy' }}</td>
-                  <td class="action-cell">
-                    <button class="text-muted action-btn" mat-icon-button [routerLink]="['/workforce/employees/view', leave.employeeNo]">
-                      <tabler-icon icon="eye"></tabler-icon>
-                    </button>
-                  </td>
+                  <td class="text-muted text-center as-at-cell">{{ asAtDate | date:'dd/MM/yyyy' }}</td>
                 </tr>
               } @empty {
                 <tr>
