@@ -146,7 +146,7 @@
                         </div>
                         <div>
                           <p class="text-dark fw-500 my-0">{{ claimTypeLabel(claim.claimType) }}</p>
-                          <p class="text-muted fs-10 fw-300 my-0">{{ claim.claimDate | regionalDate:'d MMM y' }} · <span class="badge fs-10 fw-400" [ngClass]="claimStatusClass(claim.status)">{{ claim.status }}</span></p>
+                          <p class="text-muted fs-10 fw-300 my-0">{{ claim.claimDate | regionalDate:'d MMM y' }} · <span class="badge fs-10 fw-400" [ngClass]="claimStatusClass(claim.status)">{{ claim.status | titlecase }}</span></p>
                         </div>
                       </div>
                       <button type="button" class="reference-link" (click)="openClaimReference(claim)">{{ claim.id }}</button>

@@ -14,7 +14,7 @@ export const claims: ExpenseClaimRecord[] = [
     currency: 'MYR',
     paymentMethod: 'PAYROLL',
     supportingDocuments: ['taxi-receipt.pdf'],
-    status: 'Pending',
+    status: 'PENDING',
     submittedAt: '2026-10-03T09:15:00.000Z',
     approval: { approver: '-', approvedDate: null, comments: '' }
   },
@@ -31,7 +31,7 @@ export const claims: ExpenseClaimRecord[] = [
     currency: 'MYR',
     paymentMethod: 'PAYROLL',
     supportingDocuments: ['mobile-bill.pdf'],
-    status: 'Paid',
+    status: 'PAID',
     submittedAt: '2026-10-09T02:10:00.000Z',
     approval: { approver: 'Sarah Lim', approvedDate: '2026-10-10', comments: 'Approved and reimbursed through payroll.' }
   },
@@ -48,7 +48,7 @@ export const claims: ExpenseClaimRecord[] = [
     currency: 'MYR',
     paymentMethod: 'BANK_TRANSFER',
     supportingDocuments: ['september-travel-receipt.pdf'],
-    status: 'Paid',
+    status: 'PAID',
     submittedAt: '2026-09-13T04:30:00.000Z',
     approval: { approver: 'Sarah Lim', approvedDate: '2026-09-14', comments: 'Receipt verified and reimbursed.' }
   },

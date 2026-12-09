@@ -3,8 +3,8 @@
     <header class="dialog-header">
       <div class="dialog-heading">
         <div class="title-line">
-          <h2 id="claim-dialog-title">{{ claimTypeLabel(claim.claimType) }} Claim</h2>
-          <span class="chip" [ngClass]="statusClass">{{ claim.status }}</span>
+          <h2 id="claim-dialog-title">{{ claim.type?.name }}</h2>
+          <span class="chip" [ngClass]="statusClass">{{ claim.status | titlecase }}</span>
         </div>
         <p class="dialog-subtitle my-0 fw-300 text-muted">Expense claim · {{ claim.id }}</p>
       </div>
@@ -17,22 +17,22 @@
         <div class="info-grid">
           <div>
             <p class="text-muted fs-10 fs-300 my-0">Name</p>
-            <p class="text-dark my-0 fw-500">{{ claim.employeeName }}</p>
+            <p class="text-dark my-0 fw-500">{{ claim.employee?.name }}</p>
           </div>
           <div>
             <p class="text-muted fs-10 fs-300 my-0">Employee ID</p>
-            <p class="text-dark my-0 fw-500">{{ claim.employeeId }}</p>
+            <p class="text-dark my-0 fw-500">{{ claim.employee?.employeeNo }}</p>
           </div>
-          <div>
+          <!-- <div>
             <p class="text-muted fs-10 fs-300 my-0">Department</p>
-            <p class="text-dark my-0 fw-500">{{ claim.departmentName }}</p>
+            <p class="text-dark my-0 fw-500">{{ claim.employee?.department?.name }}</p>
           </div>
           @if (employee) {
             <div>
               <p class="text-muted fs-10 fs-300 my-0">Position</p>
               <p class="text-dark my-0 fw-500">{{ employee.position }}</p>
             </div>
-          }
+          } -->
           @if (employee) {
             <div>
               <p class="text-muted fs-10 fs-300 my-0">Contact No.</p>
@@ -47,11 +47,11 @@
         <div class="detail-grid">
           <div>
             <p class="text-muted fs-10 fs-300 my-0">Claim type</p>
-            <p class="text-dark my-0 fw-500">{{ claimTypeLabel(claim.claimType) }}</p>
+            <p class="text-dark my-0 fw-500">{{ claim.type?.name }}</p>
           </div>
           <div>
             <p class="text-muted fs-10 fs-300 my-0">Claim date</p>
-            <p class="text-dark my-0 fw-500">{{ claim.claimDate | regionalDate:'dd/MM/yyyy' }}</p>
+            <p class="text-dark my-0 fw-500">{{ claim.date | regionalDate }}</p>
           </div>
           <div>
             <p class="text-muted fs-10 fs-300 my-0">Amount</p>
@@ -63,7 +63,7 @@
           </div>
           <div>
             <p class="text-muted fs-10 fs-300 my-0">Status</p>
-            <p class="text-dark my-0 fw-500">{{ claim.status }}</p>
+            <p class="text-dark my-0 fw-500">{{ claim.status | titlecase }}</p>
           </div>
           <div class="detail-full-width">
             <p class="text-muted fs-10 fs-300 my-0">Description</p>
@@ -72,7 +72,7 @@
         </div>
       </section>
 
-      <section class="section-block">
+      <!-- <section class="section-block">
         <div class="section-heading"><h4 class="text-primary mb-0">Supporting documents</h4></div>
         <div class="detail-grid">
           @if (claim.supportingDocuments.length > 0) {
@@ -87,7 +87,7 @@
             <div class="detail-full-width"><p class="text-dark my-0 fw-500">No documents attached.</p></div>
           }
         </div>
-      </section>
+      </section> -->
 
       <section class="section-block">
         <div class="section-heading"><h4 class="text-primary mb-0">Submission</h4></div>
@@ -126,11 +126,11 @@
             </mat-form-field>
           </div>
           <div class="decision-actions">
-            <button type="button" class="decision-button reject-button" (click)="decide('Rejected')">
+            <button type="button" class="decision-button reject-button" (click)="decide('REJECTED')">
               <tabler-icon icon="x" [size]="16"></tabler-icon>
               Reject
             </button>
-            <button type="button" class="decision-button approve-button" (click)="decide('Approved')" [disabled]="!decisionComment.trim()">
+            <button type="button" class="decision-button approve-button" (click)="decide('APPROVED')" [disabled]="!decisionComment.trim()">
               <tabler-icon icon="check" [size]="16"></tabler-icon>
               Approve
             </button>

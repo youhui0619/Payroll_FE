@@ -3,7 +3,7 @@ import { Component, EventEmitter, HostListener, Input, Output } from '@angular/c
 import { FormsModule } from '@angular/forms';
 import { MaterialImports, MaterialProviders } from '../../material-imports';
 import { getEmployee } from '../../../data/workforce/employees.data';
-import type { ClaimPaymentMethod, ExpenseClaimRecord } from '../../../models/claims/claim.model';
+import type { ClaimPaymentMethod, ClaimStatus, ExpenseClaimRecord } from '../../../models/claims/claim.model';
 import type { Employee } from '../../../models/workforce/employee.model';
 
 @Component({
@@ -17,7 +17,7 @@ export class ClaimDetailDialogComponent {
   @Input({ required: true }) claim!: ExpenseClaimRecord;
   @Input() showDecisionActions = false;
   @Output() closed = new EventEmitter<void>();
-  @Output() decisionMade = new EventEmitter<{ status: 'Approved' | 'Rejected'; comment: string }>();
+  @Output() decisionMade = new EventEmitter<{ status: Extract<ClaimStatus, 'APPROVED' | 'REJECTED'>; comment: string }>();
   decisionComment = '';
 
   get employee(): Employee | null {
@@ -30,10 +30,10 @@ export class ClaimDetailDialogComponent {
 
   get statusClass(): string {
     switch (this.claim.status) {
-      case 'Pending': return 'bg-light-warning text-warning';
-      case 'Approved': return 'bg-light-primary text-primary';
-      case 'Rejected': return 'bg-light-danger text-danger';
-      case 'Paid': return 'bg-light-success text-success';
+      case 'PENDING': return 'bg-light-warning text-warning';
+      case 'APPROVED': return 'bg-light-primary text-primary';
+      case 'REJECTED': return 'bg-light-danger text-danger';
+      case 'PAID': return 'bg-light-success text-success';
     }
   }
 
@@ -55,7 +55,7 @@ export class ClaimDetailDialogComponent {
     this.closed.emit();
   }
 
-  decide(status: 'Approved' | 'Rejected'): void {
+  decide(status: Extract<ClaimStatus, 'APPROVED' | 'REJECTED'>): void {
     this.decisionMade.emit({ status, comment: this.decisionComment.trim() });
   }
 

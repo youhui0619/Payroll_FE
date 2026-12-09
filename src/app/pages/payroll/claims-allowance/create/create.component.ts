@@ -20,7 +20,7 @@ import { ClaimType } from '../../../../models/claims/claim-type.model';
   selector: 'app-create',
   standalone: true,
   imports: [...MaterialImports, ReactiveFormsModule, DropzoneComponent],
-  providers: [...MaterialProviders, EmployeesApiService, ClaimTypeApiService],
+  providers: [...MaterialProviders, EmployeesApiService, ClaimTypeApiService, ClaimApiService],
   templateUrl: './create.component.html',
   styleUrl: './create.component.scss'
 })
@@ -161,9 +161,10 @@ export class CreateComponent {
     const value = form.value;
     const data = {
       ...value,
+      amount: value.amount.toString(),
       date: this.formatDate(value.date),
     }
-    
+
     this.apiService.createClaim(data).subscribe({
       next: (response) => {
         console.log("response", response);

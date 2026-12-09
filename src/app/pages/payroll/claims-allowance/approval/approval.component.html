@@ -84,7 +84,7 @@
                       <td class="text-muted">{{ claim.claimDate | regionalDate:'short' }}</td>
                       <td class="text-muted">{{ claim.amount | regionalCurrency:'1.2-2':claim.currency }}</td>
                       <td class="text-muted">{{ paymentMethodLabel(claim.paymentMethod) }}</td>
-                      <td><span class="chip" [ngClass]="statusClass(claim.status)">{{ claim.status }}</span></td>
+                      <td><span class="chip" [ngClass]="statusClass(claim.status)">{{ claim.status | titlecase }}</span></td>
                       <td>
                         <button type="button" class="text-muted action-btn" mat-icon-button
                           (click)="openClaimDetails(claim)" [attr.aria-label]="'Review claim ' + claim.id">
@@ -112,7 +112,7 @@
 @if (selectedClaim; as claim) {
   <app-claim-detail-dialog
     [claim]="claim"
-    [showDecisionActions]="claim.status === 'Pending'"
+    [showDecisionActions]="claim.status === 'PENDING'"
     (decisionMade)="decideClaim($event)"
     (closed)="closeClaimDetails()">
   </app-claim-detail-dialog>

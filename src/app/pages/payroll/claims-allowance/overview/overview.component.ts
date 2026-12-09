@@ -1,136 +1,165 @@
-import { OnInit, Component } from '@angular/core';
+import { OnInit, Component, AfterViewInit, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { SkeletonLoaderComponent } from '../../../../shared/components/skeleton-loader/skeleton-loader.component';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { MaterialImports, MaterialProviders } from '../../../../shared/material-imports';
-import { departments } from '../../../../data/workforce/departments.data';
-import { claims } from '../../../../data/claims/claims.data';
 import type { ClaimPaymentMethod, ClaimStatus, ExpenseClaimRecord } from '../../../../models/claims/claim.model';
 import { ClaimDetailDialogComponent } from '../../../../shared/dialog/claim-detail-dialog/claim-detail-dialog.component';
+import { Department } from '../../../../models/workforce/department.model';
+import { ToastService } from '../../../../shared/components/toast/toast.service';
+import { DepartmentsApiService } from '../../../../services/api/departments.service';
+import { ClaimApiService } from '../../../../services/api/claim.service';
+import { MatPaginator } from '@angular/material/paginator';
+import { MatSort } from '@angular/material/sort';
+import { MatTableDataSource } from '@angular/material/table';
+
+type ClaimOverview = ExpenseClaimRecord & { date: string; statusClass: string };
 
 @Component({
   selector: 'app-overview',
   standalone: true,
   imports: [...MaterialImports, CommonModule, FormsModule, RouterLink, ClaimDetailDialogComponent, SkeletonLoaderComponent],
-  providers: [...MaterialProviders],
+  providers: [...MaterialProviders, ClaimApiService, DepartmentsApiService],
   templateUrl: './overview.component.html',
   styleUrl: './overview.component.scss'
 })
-export class OverviewComponent implements OnInit {
-  loading = true;
+export class OverviewComponent implements OnInit, AfterViewInit {
 
-  ngOnInit(): void {
-    window.setTimeout(() => this.loading = false, 3000);
-  }
+  @ViewChild(MatPaginator) paginator!: MatPaginator;
+  @ViewChild(MatSort) sort!: MatSort;
 
-  readonly claims = claims;
-  readonly departments = departments.filter(department => department.active);
-  readonly statuses: ClaimStatus[] = ['Pending', 'Approved', 'Rejected', 'Paid'];
-  readonly months = [
-    { value: 1, label: 'January' }, { value: 2, label: 'February' },
-    { value: 3, label: 'March' }, { value: 4, label: 'April' },
-    { value: 5, label: 'May' }, { value: 6, label: 'June' },
-    { value: 7, label: 'July' }, { value: 8, label: 'August' },
-    { value: 9, label: 'September' }, { value: 10, label: 'October' },
-    { value: 11, label: 'November' }, { value: 12, label: 'December' }
-  ];
-  readonly years = Array.from(new Set([
-    new Date().getFullYear(),
-    ...claims.map(claim => Number(claim.claimDate.slice(0, 4)))
-  ])).sort((a, b) => b - a);
-  readonly paymentMethodLabels: Record<ClaimPaymentMethod, string> = {
+  constructor(
+    private apiService: ClaimApiService,
+    private departmentApiService: DepartmentsApiService,
+    private toastService: ToastService
+  ) {}
+
+  loading:boolean = true;
+  claimRecordList = new MatTableDataSource<ExpenseClaimRecord>([]);
+  departmentList: Department[] = [];
+
+  statuses: ClaimStatus[] = ['PENDING', 'APPROVED', 'REJECTED', 'PAID'];
+  paymentMethodLabels: Record<ClaimPaymentMethod, string> = {
     PAYROLL: 'Payroll',
     BANK_TRANSFER: 'Bank Transfer',
     CASH: 'Cash'
   };
 
-  searchText = '';
-  selectedDepartmentIds: string[] = [];
-  selectedStatuses: ClaimStatus[] = [];
-  selectedMonth: number | null = null;
-  selectedYear: number | null = null;
-  selectedClaim: ExpenseClaimRecord | null = null;
+  selectedClaim: ClaimOverview | null = null;
+  filter: { search: string; status: string; departmentId: string } = {
+    search: '',
+    status: '',
+    departmentId: ''
+  };
+  meta: { total?: number; page?: number; pageSize?: number; sortBy?: string; sortDir?: string } = {
+    page: 1,
+    pageSize: 10
+  };
 
-  // get filteredClaims(): ExpenseClaimRecord[] {
-  //   const query = this.searchText.trim().toLowerCase();
-  //   return this.claims.filter(claim => {
-  //     const date = new Date(`${claim.claimDate}T00:00:00`);
-  //     const matchesQuery = !query || [
-  //       claim.id, claim.employeeName, claim.employeeId, claim.departmentName,
-  //       getClaimTypeLabel("claim.claimType"), claim.description
-  //     ].some(value => value.toLowerCase().includes(query));
-  //     const matchesDepartment = this.selectedDepartmentIds.length === 0
-  //       || this.selectedDepartmentIds.includes(claim.departmentId);
-  //     const matchesStatus = this.selectedStatuses.length === 0
-  //       || this.selectedStatuses.includes(claim.status);
-  //     const matchesMonth = this.selectedMonth === null || date.getMonth() + 1 === this.selectedMonth;
-  //     const matchesYear = this.selectedYear === null || date.getFullYear() === this.selectedYear;
-  //     return matchesQuery && matchesDepartment && matchesStatus && matchesMonth && matchesYear;
-  //   });
-  // }
-
-  get pendingCount(): number {
-    return this.claims.filter(claim => claim.status === 'Pending').length;
+  ngOnInit() {
+    this.getDepartmentList();
+    this.getClaimRecordList();
   }
 
-  get approvedCount(): number {
-    return this.claims.filter(claim => claim.status === 'Approved').length;
+  ngAfterViewInit() {
+    this.paginator.page.subscribe(() => {
+      this.meta.pageSize = this.paginator.pageSize;
+      this.meta.page = this.paginator.pageIndex + 1;
+      this.getClaimRecordList();
+    });
+  }
+  
+
+  resetFilter() {
+    this.filter = { 
+      search: '', 
+      status: '',
+      departmentId: '' 
+    };
+    this.meta.page = 1;
+    if (this.paginator) this.paginator.pageIndex = 0;
+    this.getClaimRecordList();
   }
 
-  get paidCount(): number {
-    return this.claims.filter(claim => claim.status === 'Paid').length;
+  getDepartmentList() {
+    this.departmentApiService.getAllDepartments(null).subscribe({
+      next: response => this.departmentList = (response?.data ?? []).filter((department: Department) => department.active),
+      error: error => this.toastService.show({
+        title: error?.error?.code || 'Error',
+        message: error?.error?.message || 'Unable to load departments.',
+        icon: 'danger'
+      })
+    });
   }
-
-  get totalClaimAmount(): number {
-    return this.claims.reduce((total, claim) => total + claim.amount, 0);
+  getClaimRecordList() {
+    this.apiService.getAllClaims(this.filter).subscribe({
+      next: response => {
+        console.log("this.overtimeList", response?.data)
+        const requests: ExpenseClaimRecord[] = response?.data ?? [];
+        this.claimRecordList.data = requests.map(request => ({
+          ...request,
+          date: request.date ?? request.claimDate,
+          statusClass: this.getStatusClass(request.status)
+        }));
+        this.meta.total = response?.meta?.total ?? this.claimRecordList.data.length;
+        this.loading = false;
+      },
+      error: error => {
+        this.toastService.show({
+          title: error?.error?.code || 'Error',
+          message: error?.error?.message || 'Unable to load overtime requests.',
+          icon: 'danger'
+        });
+        this.loading = false;
+      }
+    });
   }
-
-  claimTypeLabel(type: string): string {
-    return ""
-    // return getClaimTypeLabel(type);
+  
+  applyFilter(field: 'search' | 'status' | 'departmentId', value: string) {
+    this.filter[field] = value;
+    this.meta.page = 1;
+    if (this.paginator) this.paginator.pageIndex = 0;
+    this.getClaimRecordList();
   }
 
   paymentMethodLabel(method: ClaimPaymentMethod): string {
     return this.paymentMethodLabels[method];
   }
 
-  openClaimDetails(claim: ExpenseClaimRecord): void {
-    this.selectedClaim = claim;
-  }
 
   closeClaimDetails(): void {
     this.selectedClaim = null;
   }
 
-  decideClaim(decision: { status: 'Approved' | 'Rejected'; comment: string }): void {
-    const claim = this.selectedClaim;
-    if (!claim) return;
-
-    const today = new Date();
-    claim.status = decision.status;
-    claim.approval = {
-      approver: 'Sarah Lim',
-      approvedDate: [today.getFullYear(), String(today.getMonth() + 1).padStart(2, '0'), String(today.getDate()).padStart(2, '0')].join('-'),
-      comments: decision.comment || 'Rejected during claim review.'
+  getStatusClass(status: string): string {
+    const classes: Record<string, string> = {
+      PENDING: 'bg-light-info text-info',
+      APPROVED: 'bg-light-primary text-primary',
+      REJECTED: 'bg-light-danger text-danger',
+      PAID: 'bg-light-success text-success',
+      CANCELLED: 'bg-light-disabled text-dark'
     };
-    this.closeClaimDetails();
+    return classes[status?.toUpperCase()] ?? 'bg-light-disabled text-dark';
   }
 
-  statusClass(status: ClaimStatus): string {
-    switch (status) {
-      case 'Pending': return 'bg-light-warning text-warning';
-      case 'Approved': return 'bg-light-primary text-primary';
-      case 'Rejected': return 'bg-light-danger text-danger';
-      case 'Paid': return 'bg-light-success text-success';
+    openClaimDetailDialog(id: string | undefined) {
+      if (!id) return;
+      this.apiService.getClaim(id).subscribe({
+        next: response => {
+          const request = response?.data as ExpenseClaimRecord;
+          this.selectedClaim = {
+            ...request,
+            date: request.date ?? request.claimDate,
+            statusClass: this.getStatusClass(request.status)
+          };
+        console.log("selectedClaim", this.selectedClaim)
+        },
+        error: error => this.toastService.show({
+          title: error?.error?.code || 'Error',
+          message: error?.error?.message || 'Unable to load claim record details.',
+          icon: 'danger'
+        })
+      });
     }
-  }
-
-  clearFilters(): void {
-    this.searchText = '';
-    this.selectedDepartmentIds = [];
-    this.selectedStatuses = [];
-    this.selectedMonth = null;
-    this.selectedYear = null;
-  }
 }

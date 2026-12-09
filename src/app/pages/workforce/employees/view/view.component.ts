@@ -414,10 +414,10 @@ export class ViewComponent implements OnInit {
 
   claimStatusClass(status: ClaimStatus): string {
     switch (status) {
-      case 'Pending': return 'bg-light-warning text-warning';
-      case 'Approved': return 'bg-light-primary text-primary';
-      case 'Rejected': return 'bg-light-danger text-danger';
-      case 'Paid': return 'bg-light-success text-success';
+      case 'PENDING': return 'bg-light-warning text-warning';
+      case 'APPROVED': return 'bg-light-primary text-primary';
+      case 'REJECTED': return 'bg-light-danger text-danger';
+      case 'PAID': return 'bg-light-success text-success';
     }
   }
 
@@ -425,7 +425,7 @@ export class ViewComponent implements OnInit {
     this.selectedClaim = claim;
   }
 
-  decideClaim(decision: { status: 'Approved' | 'Rejected'; comment: string }): void {
+  decideClaim(decision: { status: Extract<ClaimStatus, 'APPROVED' | 'REJECTED'>; comment: string }): void {
     const claim = this.selectedClaim;
     if (!claim) return;
 

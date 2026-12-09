@@ -34,8 +34,8 @@ export function formatRegionalTime(value: Date | string | number, preferences: R
 
 @Pipe({ name: 'regionalNumber', standalone: true, pure: false })
 export class RegionalNumberPipe implements PipeTransform {
-  private readonly preferences = inject(RegionalPreferencesService);
-  private readonly pipe = new DecimalPipe('en-US');
+  private preferences = inject(RegionalPreferencesService);
+  private pipe = new DecimalPipe('en-US');
 
   transform(value: number | string | null | undefined, digitsInfo = '1.0-3'): string | null {
     return this.pipe.transform(value, digitsInfo, localeFor(this.preferences.numberFormat));
@@ -44,7 +44,7 @@ export class RegionalNumberPipe implements PipeTransform {
 
 @Pipe({ name: 'regionalCurrency', standalone: true, pure: false })
 export class RegionalCurrencyPipe implements PipeTransform {
-  private readonly preferences = inject(RegionalPreferencesService);
+  private preferences = inject(RegionalPreferencesService);
 
   transform(value: number | string | null | undefined, digitsInfo = '1.2-2', currency = this.preferences.currency): string | null {
     if (value === null || value === undefined || value === '') return null;
@@ -60,7 +60,7 @@ export class RegionalCurrencyPipe implements PipeTransform {
 
 @Pipe({ name: 'regionalCurrencySymbol', standalone: true, pure: false })
 export class RegionalCurrencySymbolPipe implements PipeTransform {
-  private readonly preferences = inject(RegionalPreferencesService);
+  private preferences = inject(RegionalPreferencesService);
 
   transform(_value?: unknown): string {
     return getCurrencySymbol(this.preferences.currency, 'narrow', localeFor(this.preferences.numberFormat));
@@ -69,8 +69,8 @@ export class RegionalCurrencySymbolPipe implements PipeTransform {
 
 @Pipe({ name: 'regionalDate', standalone: true, pure: false })
 export class RegionalDatePipe implements PipeTransform {
-  private readonly preferences = inject(RegionalPreferencesService);
-  private readonly pipe = new DatePipe('en-US');
+  private preferences = inject(RegionalPreferencesService);
+  private pipe = new DatePipe('en-US');
 
   transform(value: Date | string | number | null | undefined, format?: string): string | null {
     const timePattern = this.preferences.timeFormat === '12h' ? 'h:mm a' : 'HH:mm';
@@ -86,8 +86,8 @@ export class RegionalDatePipe implements PipeTransform {
 
 @Pipe({ name: 'regionalTime', standalone: true, pure: false })
 export class RegionalTimePipe implements PipeTransform {
-  private readonly preferences = inject(RegionalPreferencesService);
-  private readonly pipe = new DatePipe('en-US');
+  private preferences = inject(RegionalPreferencesService);
+  private pipe = new DatePipe('en-US');
 
   transform(value: Date | string | number | null | undefined, format?: string): string | null {
     const pattern = this.preferences.timeFormat === '12h' ? 'h:mm a' : 'HH:mm';

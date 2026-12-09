@@ -25,14 +25,14 @@
         <div class="d-flex align-items-center justify-content-between">
           <div class="summary-info">
             <p class="fs-12 text-muted">Total Claims</p>
-            <h3 class="mb-0">{{ claims.length }}</h3>
+            <h3 class="mb-0">{{ claimRecordList.data.length }}</h3>
           </div>
           <div class="text-primary bg-light-primary text-end icon"><tabler-icon icon="receipt"></tabler-icon></div>
         </div>
       </div>
     </div>
   </div>
-  <div class="col-sm-3 px-2">
+  <!-- <div class="col-sm-3 px-2">
     <div class="card">
       <div class="card-body">
         <div class="d-flex align-items-center justify-content-between">
@@ -70,26 +70,26 @@
         </div>
       </div>
     </div>
-  </div>
+  </div> -->
 </div>
 }
 
 <div class="row mt-4">
   <div class="d-flex align-items-center flex-wrap gap-2">
     <mat-form-field appearance="outline" class="form-input" subscriptSizing="dynamic">
-      <input type="text" matInput placeholder="Search claims..." [(ngModel)]="searchText">
+      <input type="text" matInput placeholder="Search overtime..." [ngModel]="filter.search" (ngModelChange)="applyFilter('search', $event)">
       <span matTextPrefix class="text-muted me-2"><tabler-icon icon="search" [size]="16"></tabler-icon></span>
     </mat-form-field>
-
     <mat-form-field appearance="outline" class="form-input" subscriptSizing="dynamic">
-      <mat-select placeholder="Select Department" multiple [(ngModel)]="selectedDepartmentIds">
-        @for (department of departments; track department) {
+      <mat-select placeholder="Select Department" [ngModel]="filter.departmentId" (ngModelChange)="applyFilter('departmentId', $event)">
+        <mat-option value="">All departments</mat-option>
+        @for (department of departmentList; track department.id) {
           <mat-option [value]="department.id">{{ department.name }}</mat-option>
         }
       </mat-select>
     </mat-form-field>
 
-    <mat-form-field appearance="outline" class="form-input" subscriptSizing="dynamic">
+    <!-- <mat-form-field appearance="outline" class="form-input" subscriptSizing="dynamic">
       <mat-select placeholder="Select Month" [(ngModel)]="selectedMonth">
         <mat-option [value]="null">All months</mat-option>
         @for (month of months; track month) {
@@ -105,7 +105,7 @@
           <mat-option [value]="year">{{ year }}</mat-option>
         }
       </mat-select>
-    </mat-form-field>
+    </mat-form-field> -->
   </div>
 </div>
 
@@ -114,13 +114,19 @@
     <div class="card">
       <div class="card-header mb-3">
         <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
-          <h6 class="fs-14 fw-400 text-muted my-0">
-            <span class="fw-550 text-primary">All (10) </span> | Pending (1)  |  Rejected (2)  |  Paid (3)
-          </h6>
-          <div>
-            <button mat-flat-button color="primary-outline" class="btn-sm px-2 me-2"><tabler-icon icon="x" [size]="16"></tabler-icon> Clear</button>
-            <button mat-flat-button color="primary-outline" class="btn-sm px-2 me-2"><tabler-icon icon="upload" [size]="16"></tabler-icon> Import</button>
-            <button mat-flat-button color="primary-outline" class="btn-sm px-2 me-2"> <tabler-icon icon="download" [size]="16"></tabler-icon> Export</button>
+          <h6 class="fs-14 fw-400 text-muted my-0"><span class="fw-550 text-primary">All ({{ meta.total ?? claimRecordList.data.length }})</span></h6>
+          <div class="d-flex flex-column flex-lg-row align-items-stretch align-items-lg-center flex-lg-nowrap gap-2">
+            <div class="d-flex flex-wrap flex-lg-nowrap gap-2 ms-auto">
+              <button mat-flat-button color="primary-outline" class="btn-sm" (click)="resetFilter()">
+                <tabler-icon icon="x" [size]="16"></tabler-icon> Clear
+              </button>
+              <button mat-flat-button color="primary-outline" class="btn-sm">
+                <tabler-icon icon="upload" [size]="16"></tabler-icon> Import
+              </button>
+              <button mat-flat-button color="primary-outline" class="btn-sm">
+                <tabler-icon icon="download" [size]="16"></tabler-icon> Export
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -131,7 +137,7 @@
               @if (loading) {
             <app-skeleton-loader [rows]="6" [columns]="7"></app-skeleton-loader>
           } @else {
-<table class="table no-wrap w-100 text-left">
+              <table class="table no-wrap w-100 text-left">
                 <thead>
                   <tr>
                     <th class="text-dark">Claim Type / Ref</th>
@@ -144,8 +150,7 @@
                   </tr>
                 </thead>
                 <tbody>
-<!-- 
-                  @for (claim of filteredClaims; track claim) {
+                  @for (claim of claimRecordList.data; track claim) {
                     <tr>
                       <td>
                         <div class="d-flex align-items-center">
@@ -153,35 +158,43 @@
                             <tabler-icon icon="calendar"></tabler-icon>
                           </div>
                           <div>
-                            <p class="text-dark fw-500 my-0">{{ claimTypeLabel(claim.claimType) }}</p>
+                            <p class="text-dark fw-500 my-0">{{ claim.type?.name }}</p>
                             <p class="fs-10 fw-300 text-muted my-0">{{ claim.id }}</p>
                           </div>
                         </div>
                       </td>
                       <td>
-                        <p class="text-dark fw-500 my-0">{{ claim.employeeName }}</p>
-                        <p class="fs-10 fw-300 text-muted my-0">{{ claim.employeeId }} · {{ claim.departmentName }}</p>
+                        <p class="text-dark fw-500 my-0">{{ claim.employee?.name }}</p>
+                        <p class="fs-10 fw-300 text-muted my-0">{{ claim.employee?.employeeNo }}</p>
                       </td>
-                      <td class="text-muted">{{ claim.claimDate | regionalDate:'d MMM y' }}</td>
+                      <td class="text-muted">{{ claim.date | regionalDate }}</td>
                       <td class="text-muted">{{ claim.amount | regionalCurrency:'1.2-2':claim.currency }}</td>
                       <td class="text-muted">{{ paymentMethodLabel(claim.paymentMethod) }}</td>
-                      <td><span class="chip" [ngClass]="statusClass(claim.status)">{{ claim.status }}</span></td>
+                      <td class="text-muted"><span class="chip" [ngClass]="claim.statusClass">{{ claim.status | titlecase }}</span></td>
                       <td>
                         <button type="button" class="text-muted action-btn" mat-icon-button
-                          (click)="openClaimDetails(claim)" [attr.aria-label]="'View claim ' + claim.id">
+                          (click)="openClaimDetailDialog(claim.id)" [attr.aria-label]="'View claim ' + claim.id">
                           <tabler-icon icon="eye"></tabler-icon>
                         </button>
                       </td>
                     </tr>
-                  } -->
-                  <!-- @if (filteredClaims.length === 0) {
+                  }
+                  @empty {
                     <tr>
                       <td colspan="7" class="text-muted text-center py-4">No claims match the selected filters.</td>
                     </tr>
-                  } -->
+                  }
             </tbody>
               </table>
           }
+              
+          <!-- Pagination -->
+          <mat-paginator
+            [length]="meta.total" 
+            [pageSize]="meta.pageSize" 
+            [pageSizeOptions]="[5, 10 ,20]"
+            showFirstLastButtons>
+          </mat-paginator>
             </div>
           </div>
         </div>
@@ -193,8 +206,7 @@
 @if (selectedClaim; as claim) {
   <app-claim-detail-dialog
     [claim]="claim"
-    [showDecisionActions]="claim.status === 'Pending'"
-    (decisionMade)="decideClaim($event)"
+    [showDecisionActions]="claim.status === 'PENDING'"
     (closed)="closeClaimDetails()">
   </app-claim-detail-dialog>
 }
