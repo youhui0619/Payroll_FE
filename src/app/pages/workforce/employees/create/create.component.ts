@@ -39,11 +39,6 @@ import {
 import type { EmploymentStatus, EmploymentType } from '../../../../models/workforce/employment-status.model';
 import { WORKING_SCHEDULE } from '../../../../data/working-schedule/working-schedule.data';
 import type { WorkingDayName, WorkingDaySchedule, WorkingSchedule } from '../../../../models/working-schedule/working-schedule.model';
-import type {
-  CommissionCalculationFrequency,
-  CommissionCalculationMethod,
-  CommissionIncentiveSetting
-} from '../../../../models/commission/commission-incentive-setting.model';
 import { EmployeesApiService } from '../../../../services/api/employees.service';
 import { ToastService } from '../../../../shared/components/toast/toast.service';
 import { Router } from '@angular/router';
@@ -52,9 +47,6 @@ import { DepartmentsApiService } from '../../../../services/api/departments.serv
 import { WorkLocationApiService } from '../../../../services/api/work-location.service';
 import { LeavePolicyApiService } from '../../../../services/api/leave-policy.service';
 import { PayrollSettingApiService } from '../../../../services/api/payroll-setting.service';
-import { ClaimTypeApiService } from '../../../../services/api/claim-type.service';
-import type { ClaimType } from '../../../../models/claims/claim-type.model';
-import { CommissionSettingApiService } from '../../../../services/api/commission-setting.service';
 import type { PayrollSetting } from '../../../../models/payroll/payroll-settings.model';
 
 type LeaveServiceTierForm = FormGroup<{
@@ -104,7 +96,7 @@ function createWorkingScheduleForm(schedule: WorkingSchedule): EmployeeWorkingSc
 @Component({
   selector: 'app-create',
   imports: [...MaterialImports, CommonModule, FormsModule, ReactiveFormsModule,  DropzoneComponent],
-  providers: [...MaterialProviders, EmployeesApiService, PositionsApiService, DepartmentsApiService, WorkLocationApiService, LeavePolicyApiService, PayrollSettingApiService, ClaimTypeApiService, CommissionSettingApiService],
+  providers: [...MaterialProviders, EmployeesApiService, PositionsApiService, DepartmentsApiService, WorkLocationApiService, LeavePolicyApiService, PayrollSettingApiService],
   templateUrl: './create.component.html',
   styleUrl: './create.component.scss'
 })
@@ -117,8 +109,6 @@ export class CreateComponent {
     private workLocationApiService: WorkLocationApiService,
     private leavePolicyApiService: LeavePolicyApiService,
     private payrollSettingApiService: PayrollSettingApiService,
-    private claimTypeApiService: ClaimTypeApiService,
-    private commissionSettingApiService: CommissionSettingApiService,
     private toastService: ToastService
   ) {
     this.updatePositionValidator();
@@ -187,17 +177,14 @@ export class CreateComponent {
   employmentStatuses = employmentStatuses;
   employmentTypes = employmentTypes;
   leavePolicies: LeavePolicy[] = leavePolicies.filter(policy => policy.active);
-  commissionIncentiveSettings: CommissionIncentiveSetting[] = [];
   statutoryEntitlementList: typeof statutoryEntitlementOptions[number][] = [];
   includeBasicSalary = false;
   includeOvertime = false;
   includeClaimsAndAllowance = false;
   includeBonus = false;
-  includeCommissionAndIncentives = false;
   overtimeBasisOptions = overtimeBasisOptions;
 
   leavePolicyList: LeavePolicy[] = [];
-  claimTypeList: ClaimType[] = [];
 
   form = new FormGroup({
     personal: new FormGroup({
@@ -245,7 +232,6 @@ export class CreateComponent {
       eisStatus: new FormControl(''),
       hrdRegisterNo: new FormControl(''),
       statutoryEntitlementCodes: new FormControl<string[]>([], { nonNullable: true }),
-      commissionSettingCodes: new FormControl<string[]>([], { nonNullable: true }),
       includeOvertime: new FormControl(false, { nonNullable: true }),
       overtimeCalculationBasis: new FormControl<OvertimeCalculationBasis>('HOURLY_RATE', { nonNullable: true }),
       overtimeHourlyRate: new FormControl<number | null>(null),
@@ -279,8 +265,6 @@ export class CreateComponent {
     this.getPositionList();
     this.getWorkLocationList();
     this.getLeavePolicyList();
-    this.getClaimTypeList();
-    this.getCommissionList();
     this.getPayrollSetting();
   }
 
@@ -295,9 +279,7 @@ export class CreateComponent {
         this.includeOvertime = setting?.includeOvertime ?? false;
         this.includeClaimsAndAllowance = setting?.includeClaimsAndAllowance ?? false;
         this.includeBonus = setting?.includeBonus ?? false;
-        this.includeCommissionAndIncentives = setting?.includeCommissionAndIncentives ?? false;
-
-        const { basicSalary, salaryType, includeOvertime, overtimeHourlyRate, commissionSettingCodes } = this.form.controls.payroll.controls;
+        const { basicSalary, salaryType, includeOvertime, overtimeHourlyRate } = this.form.controls.payroll.controls;
         if (this.includeBasicSalary) {
           basicSalary.setValidators([Validators.required, Validators.min(0)]);
           salaryType.setValidators(Validators.required);
@@ -316,7 +298,6 @@ export class CreateComponent {
           overtimeHourlyRate.clearValidators();
           overtimeHourlyRate.updateValueAndValidity({ emitEvent: false });
         }
-        if (!this.includeCommissionAndIncentives) commissionSettingCodes.setValue([]);
 
         this.form.controls.payroll.controls.statutoryEntitlementCodes.setValue(
           this.statutoryEntitlementList.map(option => option.code)
@@ -403,36 +384,6 @@ export class CreateComponent {
     });
   }
 
-  getClaimTypeList() {
-    this.claimTypeApiService.getAllClaimTypes(null).subscribe({
-      next: response => {
-        this.claimTypeList = (response?.data ?? []).filter((type: ClaimType) => type.active);
-      },
-      error: error => {
-        this.toastService.show({
-          title: error?.error?.code || 'Error',
-          message: error?.error?.message || 'Could not load claim types.',
-          icon: 'danger'
-        });
-      }
-    });
-  }
-
-  getCommissionList() {
-    this.commissionSettingApiService.getAllCommissionSettings(null).subscribe({
-      next: response => {
-        this.commissionIncentiveSettings = response?.data ?? [];
-      },
-      error: error => {
-        this.toastService.show({
-          title: error?.error?.code || 'Error',
-          message: error?.error?.message || 'Could not load commission settings.',
-          icon: 'danger'
-        });
-      }
-    });
-  }
-
   private addLeavePolicyFormControls(policy: LeavePolicy) {
     const leaveControls = this.form.controls.leave.controls;
     const overrides = leaveControls.leaveEntitlementOverrides;
@@ -504,39 +455,6 @@ export class CreateComponent {
     return this.availablePositions.length > 0;
   }
 
-  get availableCommissionSettings(): any[] {
-    const employeeNo = (this.form.controls.personal.controls.employeeNo.value ?? '').trim();
-    const department = this.departmentList.find(item => item.id === this.form.controls.employment.controls.departmentId.value);
-    const position = this.availablePositions.find(item => item.id === this.form.controls.employment.controls.positionId.value);
-
-    return this.commissionIncentiveSettings.filter(setting => {
-      switch (setting.eligibleEmployees) {
-        case 'ALL_EMPLOYEES':
-          return true;
-        case 'SELECTED_DEPARTMENTS':
-          return !!department && setting.eligibleDepartmentIds.includes(department.id);
-        case 'SELECTED_POSITIONS':
-          return !!position && setting.eligiblePositionIds.includes(position.id);
-        case 'SELECTED_EMPLOYEES':
-          return !!employeeNo && setting.eligibleEmployeeIds.includes(employeeNo);
-      }
-    });
-  }
-
-  isCommissionSelected(code: string): boolean {
-    return this.form.controls.payroll.controls.commissionSettingCodes.value.includes(code);
-  }
-
-  setCommissionSelected(code: string, selected: boolean) {
-    const codes = this.form.controls.payroll.controls.commissionSettingCodes;
-    const selectedCodes = new Set(codes.value);
-
-    if (selected) selectedCodes.add(code);
-    else selectedCodes.delete(code);
-
-    codes.setValue([...selectedCodes]);
-  }
-
   setOvertimeIncluded(selected: boolean) {
     const payroll = this.form.controls.payroll.controls;
     payroll.includeOvertime.setValue(selected);
@@ -600,37 +518,6 @@ export class CreateComponent {
       control.setValidators(this.isStatutoryEntitlementSelected(code) ? Validators.required : null);
       control.updateValueAndValidity({ emitEvent: false });
     }
-  }
-
-  commissionCalculationLabel(setting: CommissionIncentiveSetting): string {
-    if (setting.calculationMethod === 'PERCENTAGE_OF_REVENUE') return `${setting.rate ?? 0}% of revenue`;
-    if (setting.calculationMethod === 'PERCENTAGE_OF_PROFIT') return `${setting.rate ?? 0}% of profit`;
-    if (['PERCENTAGE_OF_SALES', 'TIERED_RATE'].includes(setting.calculationMethod)) return `${setting.rate ?? 0}% of sales`;
-    return `MYR ${setting.amount ?? 0}`;
-  }
-
-  commissionCalculationMethodLabel(method: CommissionCalculationMethod): string {
-    const labels: Record<CommissionCalculationMethod, string> = {
-      PERCENTAGE_OF_SALES: 'Percentage of Sales',
-      PERCENTAGE_OF_REVENUE: 'Percentage of Revenue',
-      PERCENTAGE_OF_PROFIT: 'Percentage of Profit',
-      FIXED_PER_TRANSACTION: 'Fixed Amount per Transaction',
-      TIERED_RATE: 'Tiered Rate',
-      TARGET_BASED: 'Target-Based Calculation',
-      FIXED_AMOUNT: 'Fixed Amount'
-    };
-    return labels[method];
-  }
-
-  commissionCalculationFrequencyLabel(frequency: CommissionCalculationFrequency): string {
-    const labels: Record<CommissionCalculationFrequency, string> = {
-      PER_TRANSACTION: 'Per transaction',
-      WEEKLY: 'Weekly',
-      BIWEEKLY: 'Every two weeks',
-      MONTHLY: 'Monthly',
-      QUARTERLY: 'Quarterly'
-    };
-    return labels[frequency];
   }
 
   onDepartmentChange(): string {
@@ -845,9 +732,6 @@ export class CreateComponent {
     const availableStatutoryCodes = new Set<string>(this.statutoryEntitlementList.map(option => option.code));
     const selectedStatutoryCodes = this.form.controls.payroll.controls.statutoryEntitlementCodes;
     selectedStatutoryCodes.setValue(selectedStatutoryCodes.value.filter(code => availableStatutoryCodes.has(code)));
-    const availableCodes = new Set(this.availableCommissionSettings.map(setting => setting.code));
-    const selectedCodes = this.form.controls.payroll.controls.commissionSettingCodes;
-    selectedCodes.setValue(selectedCodes.value.filter(code => availableCodes.has(code)));
     const overtimeControls = this.form.controls.payroll.controls;
     if (!this.includeOvertime || !overtimeControls.includeOvertime.value) {
       overtimeControls.includeOvertime.setValue(false);

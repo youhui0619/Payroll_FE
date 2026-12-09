@@ -26,7 +26,7 @@
       <mat-stepper
         #stepper
         class="custom-stepper"
-        [linear]="true"
+        [linear]="false"
         [attr.data-step]="stepper.selectedIndex">
         <mat-step [stepControl]="form.controls.personal" formGroupName="personal">
 
@@ -718,39 +718,6 @@
                       <p class="text-muted mb-0">No statutory details apply to the selected entitlements.</p>
                     }
                   </div>
-              </div>
-              <h4 class="text-primary mt-4">Commission &amp; incentives</h4>
-              <div class="card mb-4">
-                <div class="card-body">
-                  @for (commission of commissionList; track commission; let last = $last) {
-                    <div
-                      class="d-flex align-items-center justify-content-between gap-3 py-3"
-                      [class.border-bottom]="!last">
-                      <div class="d-flex align-items-center gap-3">
-                        <div class="icon bg-light-primary text-primary flex-shrink-0">
-                          <tabler-icon icon="receipt"></tabler-icon>
-                        </div>
-                        <div>
-                          <div class="d-flex align-items-center gap-2">
-                            <label class="text-dark my-0">{{ commission.name }}</label>
-                            <span class="badge bg-light-primary text-primary">{{ commissionCalculationFrequencyLabel(commission.calculationFrequency) }}</span>
-                          </div>
-                          <p class="text-muted mb-0">{{ commissionCalculationMethodLabel(commission.calculationMethod) }} · {{ commissionCalculationLabel(commission) }}</p>
-                        </div>
-                      </div>
-                      <mat-slide-toggle
-                        color="primary"
-                        [checked]="isCommissionSelected(commission.code)"
-                        (change)="setCommissionSelected(commission.code, $event.checked)">
-                      </mat-slide-toggle>
-                    </div>
-                  }
-                  @if (availableCommissionSettings.length === 0) {
-                    <p class="text-muted mb-0 py-3">
-                      No commission or incentive settings are available for this employee's department, position, or employee eligibility.
-                    </p>
-                  }
-                </div>
               </div>
               @if (includeOvertime) {
                 <h4 class="text-primary mt-4">Overtime</h4>

@@ -9,18 +9,12 @@ import interactionPlugin from '@fullcalendar/angular/interaction';
 import themePlugin from "@fullcalendar/angular/themes/monarch";
 import { attendanceRecords } from '../../../../data/attendance/attendance.data';
 import { leavePolicies } from '../../../../data/leave/leave-policies.data';
-import { commissionIncentiveSettings } from '../../../../data/commission/commission-incentive-settings.data';
 import { LeaveApplication } from '../../../../models/leave/leave.model';
 import type { ClaimStatus, ExpenseClaimRecord } from '../../../../models/claims/claim.model';
 import type { LeavePolicy } from '../../../../models/leave/leave-policy.model';
 import type { Employee, EmployeeOverview, OvertimeCalculationBasis } from '../../../../models/workforce/employee.model';
 import type { WorkLocation } from '../../../../models/workforce/work-location.model';
 import type { Overtime, OvertimeStatus, OvertimeType } from '../../../../models/overtime/overtime.model';
-import type {
-  CommissionCalculationFrequency,
-  CommissionCalculationMethod,
-  CommissionIncentiveSetting
-} from '../../../../models/commission/commission-incentive-setting.model';
 import { LeaveDetailDialogComponent } from '../../../../shared/dialog/leave-detail-dialog/leave-detail-dialog.component';
 import { ClaimDetailDialogComponent } from '../../../../shared/dialog/claim-detail-dialog/claim-detail-dialog.component';
 import { OvertimeDetailDialogComponent } from '../../../../shared/dialog/overtime-detail-dialog/overtime-detail-dialog.component';
@@ -89,7 +83,6 @@ export class ViewComponent implements OnInit {
   overtimeList = new MatTableDataSource<EmployeeOvertime>([]);
 
   leavePolicies: LeavePolicy[] = leavePolicies.filter(policy => policy.active);
-  commissionIncentiveSettings = commissionIncentiveSettings;
   claimRequests: ExpenseClaimRecord[] = [];
   overtimeHistory: Overtime[] = [];
   leaveRequests: LeaveApplication[] = [];
@@ -346,11 +339,6 @@ export class ViewComponent implements OnInit {
 
   selectedOvertimeRequest: Overtime | null = null;
 
-  get selectedCommissionSettings(): CommissionIncentiveSetting[] {
-    const selectedCodes = new Set(this.employee?.commissionSettingCodes ?? []);
-    return this.commissionIncentiveSettings.filter(setting => selectedCodes.has(setting.code));
-  }
-
   hasStatutoryEntitlement(code: string): boolean {
     return (this.employee?.statutoryEntitlementCodes ?? []).includes(code);
   }
@@ -362,37 +350,6 @@ export class ViewComponent implements OnInit {
       MONTHLY_SALARY_CONVERTED: 'Monthly salary converted to hourly'
     };
     return labels[basis];
-  }
-
-  commissionCalculationLabel(setting: CommissionIncentiveSetting): string {
-    if (setting.calculationMethod === 'PERCENTAGE_OF_REVENUE') return `${setting.rate ?? 0}% of revenue`;
-    if (setting.calculationMethod === 'PERCENTAGE_OF_PROFIT') return `${setting.rate ?? 0}% of profit`;
-    if (['PERCENTAGE_OF_SALES', 'TIERED_RATE'].includes(setting.calculationMethod)) return `${setting.rate ?? 0}% of sales`;
-    return `MYR ${setting.amount ?? 0}`;
-  }
-
-  commissionCalculationMethodLabel(method: CommissionCalculationMethod): string {
-    const labels: Record<CommissionCalculationMethod, string> = {
-      PERCENTAGE_OF_SALES: 'Percentage of Sales',
-      PERCENTAGE_OF_REVENUE: 'Percentage of Revenue',
-      PERCENTAGE_OF_PROFIT: 'Percentage of Profit',
-      FIXED_PER_TRANSACTION: 'Fixed Amount per Transaction',
-      TIERED_RATE: 'Tiered Rate',
-      TARGET_BASED: 'Target-Based Calculation',
-      FIXED_AMOUNT: 'Fixed Amount'
-    };
-    return labels[method];
-  }
-
-  commissionCalculationFrequencyLabel(frequency: CommissionCalculationFrequency): string {
-    const labels: Record<CommissionCalculationFrequency, string> = {
-      PER_TRANSACTION: 'Per transaction',
-      WEEKLY: 'Weekly',
-      BIWEEKLY: 'Every two weeks',
-      MONTHLY: 'Monthly',
-      QUARTERLY: 'Quarterly'
-    };
-    return labels[frequency];
   }
 
   // private loadEmployeeData(employeeId: string): void {
@@ -464,7 +421,6 @@ export class ViewComponent implements OnInit {
   //         eisStatus: data.eisStatus ?? '',
   //         hrdRegisterNo: data.hrdRegisterNo ?? '',
   //         statutoryEntitlementCodes: data.statutoryEntitlementCodes ?? [],
-  //         commissionSettingCodes: data.commissionSettingCodes ?? [],
   //         includeOvertime: data.includeOvertime ?? false,
   //         overtimeCalculationBasis: data.overtimeCalculationBasis ?? 'HOURLY_RATE',
   //         overtimeHourlyRate: data.overtimeHourlyRate ?? null,

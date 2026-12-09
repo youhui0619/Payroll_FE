@@ -608,35 +608,6 @@
             </div>
           </div>
 
-          <h4 class="text-primary mt-4">Commission &amp; incentives</h4>
-          <div class="card mb-4">
-            <div class="card-body">
-              @for (setting of selectedCommissionSettings; track setting; let last = $last) {
-                <div
-                  class="d-flex align-items-center justify-content-between gap-3 py-3"
-                  [class.border-bottom]="!last">
-                  <div class="d-flex align-items-center gap-3">
-                    <div class="icon bg-light-primary text-primary flex-shrink-0">
-                      <tabler-icon icon="receipt"></tabler-icon>
-                    </div>
-                    <div>
-                      <div class="d-flex align-items-center gap-2 flex-wrap">
-                        <label class="text-dark my-0">{{ setting.name }}</label>
-                        <span class="badge bg-light-primary text-primary">{{ commissionCalculationFrequencyLabel(setting.calculationFrequency) }}</span>
-                      </div>
-                      <p class="text-muted mb-0">{{ commissionCalculationMethodLabel(setting.calculationMethod) }} · {{ commissionCalculationLabel(setting) }}</p>
-                    </div>
-                  </div>
-                </div>
-              }
-              @if (selectedCommissionSettings.length === 0) {
-                <p class="text-muted mb-0 py-3">
-                  No commission or incentive programs are assigned to this employee.
-                </p>
-              }
-            </div>
-          </div>
-
           <h4 class="text-primary mt-4">Overtime</h4>
           <div class="card mb-4">
             <div class="card-body">
