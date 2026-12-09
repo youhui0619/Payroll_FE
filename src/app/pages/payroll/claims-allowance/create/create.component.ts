@@ -35,8 +35,8 @@ export class CreateComponent {
   ) {}
 
 
-  employeeList: EmployeeOverview[] = [];
-  employeeSearch = new FormControl<EmployeeOverview | string>('');
+  employeeList: Employee[] = [];
+  employeeSearch = new FormControl<Employee | string>('');
   preselectedEmployeeId = '';
   submitting: boolean = false;
   year = new Date().getFullYear();
@@ -125,18 +125,18 @@ export class CreateComponent {
     );
   }
 
-  employeeDisplayName = (value: EmployeeOverview | string | null): string => {
+  employeeDisplayName = (value: Employee | string | null): string => {
     if (value && typeof value === 'object') return `${value.employeeNo} - ${value.name}`;
     if (!value) return '';
     const employee = this.employeeList.find(item => item.id === value);
     return employee ? `${employee.employeeNo} - ${employee.name}` : value;
   };
 
-  get selectedEmployee(): EmployeeOverview | undefined {
+  get selectedEmployee(): Employee | undefined {
     return this.employeeList.find(employee => employee.id === this.form.controls.employeeId.value);
   }
 
-  onEmployeeSelected(employee: EmployeeOverview): void {
+  onEmployeeSelected(employee: Employee): void {
     this.form.controls.employeeId.setValue(employee.id);
     this.employeeSearch.setValue(employee);
     this.filterClaimTypesForSelectedEmployee();

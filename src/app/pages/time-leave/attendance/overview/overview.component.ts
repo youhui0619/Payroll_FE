@@ -70,7 +70,7 @@ export class OverviewComponent implements AfterViewInit, OnInit {
   }
 
 
-  getAttendanceCalendar(){
+  getAttendanceCalendar(scrollToFirstDay = false){
     this.loading = true;
     this.apiService.getAllAttendanceCalendar(this.filter).subscribe({
       next: (response) => {
@@ -78,6 +78,9 @@ export class OverviewComponent implements AfterViewInit, OnInit {
         this.attendanceCalendarEmployeeList = response.data?.employees ?? [];
         this.attendanceCalendar = response.data ?? {};
         this.loading = false;
+        requestAnimationFrame(() => scrollToFirstDay
+          ? this.scrollToFirstDayColumn()
+          : this.scrollToTodayColumn());
         console.log("attendanceCalendarEmployeeList", this.attendanceCalendarEmployeeList)
         console.log("attendanceCalendar", this.attendanceCalendar)
       },
@@ -100,9 +103,8 @@ export class OverviewComponent implements AfterViewInit, OnInit {
     );
 
     this.generateCalendar();
-    this.refreshAttendanceCalendar();
+    this.refreshAttendanceCalendar(true);
     this.changeDetector.detectChanges();
-    requestAnimationFrame(() => this.scrollToFirstDayColumn());
   }
 
   setMonth(month: number) {
@@ -112,9 +114,8 @@ export class OverviewComponent implements AfterViewInit, OnInit {
       1
     );
     this.generateCalendar();
-    this.refreshAttendanceCalendar();
+    this.refreshAttendanceCalendar(true);
     this.changeDetector.detectChanges();
-    requestAnimationFrame(() => this.scrollToFirstDayColumn());
   }
 
   setYear(year: number) {
@@ -124,26 +125,25 @@ export class OverviewComponent implements AfterViewInit, OnInit {
       1
     );
     this.generateCalendar();
-    this.refreshAttendanceCalendar();
+    this.refreshAttendanceCalendar(true);
     this.changeDetector.detectChanges();
-    requestAnimationFrame(() => this.scrollToFirstDayColumn());
   }
 
   goToToday() {
     this.currentDate = new Date();
     this.generateCalendar();
-    this.refreshAttendanceCalendar();
+    this.refreshAttendanceCalendar(false);
     this.changeDetector.detectChanges();
     requestAnimationFrame(() => this.scrollToTodayColumn());
   }
 
-  private refreshAttendanceCalendar() {
+  private refreshAttendanceCalendar(scrollToFirstDay = true) {
     this.filter = {
       ...this.filter,
       year: this.currentDate.getFullYear(),
       month: this.currentDate.getMonth() + 1,
     };
-    this.getAttendanceCalendar();
+    this.getAttendanceCalendar(scrollToFirstDay);
   }
 
 
