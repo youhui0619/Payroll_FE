@@ -12,16 +12,18 @@ import { dailyAttendanceRecords } from '../../../../data/attendance/daily-attend
 import { LeaveDetailDialogComponent } from '../../../../shared/dialog/leave-detail-dialog/leave-detail-dialog.component';
 import { OvertimeDetailDialogComponent } from '../../../../shared/dialog/overtime-detail-dialog/overtime-detail-dialog.component';
 import type { Overtime } from '../../../../models/overtime/overtime.model';
-import { AttendanceMonthDetailDialogComponent, type DailyAttendanceRow } from '../../../../shared/dialog/attendance-month-detail-dialog/attendance-month-detail-dialog.component';
+import { AttendanceMonthDetailDialogComponent } from '../../../../shared/dialog/attendance-month-detail-dialog/attendance-month-detail-dialog.component';
 import { SkeletonLoaderComponent } from '../../../../shared/components/skeleton-loader/skeleton-loader.component';
 import { LeaveApplicationApiService } from '../../../../services/api/leave-applications.service';
 import { AttendanceApiService } from '../../../../services/api/attendance.service';
 import { ToastService } from '../../../../shared/components/toast/toast.service';
+import { EmployeesApiService } from '../../../../services/api/employees.service';
+import { filter } from 'rxjs';
 
 @Component({
   selector: 'app-overview',
   imports: [...MaterialImports, CommonModule, FormsModule, ReactiveFormsModule, RouterLink, LeaveDetailDialogComponent, OvertimeDetailDialogComponent, AttendanceMonthDetailDialogComponent, SkeletonLoaderComponent],
-  providers: [...MaterialProviders, AttendanceApiService],
+  providers: [...MaterialProviders, AttendanceApiService, EmployeesApiService],
   templateUrl: './overview.component.html',
   styleUrl: './overview.component.scss'
 })
@@ -29,12 +31,13 @@ export class OverviewComponent implements AfterViewInit, OnInit {
   loading = true;
   selectedLeave: LeaveApplication | null = null;
   selectedOvertime: Overtime | null = null;
-  selectedDailyRecordsEmployee: Employee | null = null;
+  selectedDailyRecordsEmployee: any | null = null;
   @ViewChild('calendarScroller') private calendarScroller?: ElementRef<HTMLDivElement>;
 
   constructor(
     private changeDetector: ChangeDetectorRef,
     private apiService: AttendanceApiService,
+    private employeeApiService: EmployeesApiService,
     private toastService: ToastService,
   ) {
     this.generateCalendar();
@@ -47,12 +50,28 @@ export class OverviewComponent implements AfterViewInit, OnInit {
 
   days: CalendarDay[] = [];
   monthLabel = '';
-
   attendanceList: any;
   attendanceCalendarEmployeeList: any;
   attendanceCalendar: any;
   filter: any = {};
   meta: any = {};
+
+  months = [
+    { value: 1, label: 'January' },
+    { value: 2, label: 'February' },
+    { value: 3, label: 'March' },
+    { value: 4, label: 'April' },
+    { value: 5, label: 'May' },
+    { value: 6, label: 'June' },
+    { value: 7, label: 'July' },
+    { value: 8, label: 'August' },
+    { value: 9, label: 'September' },
+    { value: 10, label: 'October' },
+    { value: 11, label: 'November' },
+    { value: 12, label: 'December' }
+  ];
+  years = Array.from({ length: 5 }, (_, index) => new Date().getFullYear() - index);
+
 
 
   ngOnInit() {
@@ -170,131 +189,33 @@ export class OverviewComponent implements AfterViewInit, OnInit {
     return dateKey > this.todayDateKey;
   }
 
-  // get departments(): string[] {
-  //   return [...new Set((this.attendanceCalendarEmployeeList ?? [])
-  //     .map((employee: any) => employee.department?.name ?? employee.department)
-  //     .filter(Boolean))]
-  //     .sort((first, second) => first.localeCompare(second));
-  // }
-
-  get filteredAttendanceCalendarEmployees() {
-    if (this.selectedDepartments.length === 0) return this.attendanceCalendarEmployeeList ?? [];
-    return (this.attendanceCalendarEmployeeList ?? []).filter((employee: any) =>
-      this.selectedDepartments.includes(employee.department?.name ?? employee.department)
-    );
-  }
-
-  get filteredEmployees(): Employee[] {
-    if (this.selectedDepartments.length === 0) return this.employees;
-    return this.employees.filter(employee => this.selectedDepartments.includes(employee.department));
-  }
-
-  get selectedEmployeeDailyRows(): DailyAttendanceRow[] {
-    const employee = this.selectedDailyRecordsEmployee;
-    if (!employee) return [];
-
-    return this.days
-      .filter(day => day.dateKey <= this.todayDateKey)
-      .map(day => {
-      const leave = this.getLeave(employee.employeeNo, day.dateKey);
-      const overtime = this.getOvertimeRequest(employee.employeeNo, day.dateKey);
-      const attendance = dailyAttendanceRecords.find(record =>
-        record.employeeId === employee.employeeNo && record.date === day.dateKey
-      );
-      const [year, month, date] = day.dateKey.split('-');
-
-      return {
-        dateKey: day.dateKey,
-        date: `${date}/${month}/${year}`,
-        day: day.dayName,
-        clockIn: attendance?.clockIn ?? '—',
-        clockOut: attendance?.clockOut ?? '—',
-        duration: attendance ? this.durationLabel(attendance.durationMinutes) : '—',
-        hoursOfWork: attendance ? this.durationLabel(attendance.hoursWorkedMinutes) : '—',
-        overtime: attendance?.overtimeMinutes
-          ? this.durationLabel(attendance.overtimeMinutes)
-          : overtime ? this.durationLabel(overtime.netMinutes) : '—',
-        remark: attendance?.remark ?? leave?.leaveType ?? '—'
-      };
+  openMonthlyRecords(id: String) {
+    console.log("id", id)
+    const filter = {
+      year: this.currentDate.getFullYear(),
+      month: this.currentDate.getMonth() + 1,
+    }
+    console.log("filter", filter)
+     this.employeeApiService.getEmployeeCalendar(id, filter).subscribe({
+      next: (response) => {
+        console.log("response", response)
+        this.selectedDailyRecordsEmployee = response.data?.employees?.find((employee: any) => employee.employeeId === id) ?? null;
+        console.log("this.selectedDailyRecordsEmployee",this.selectedDailyRecordsEmployee)
+      },
+      error: (error) => {
+        this.toastService.show({
+          title: error.error.code,
+          message: error.error.message,
+          icon: 'danger'
+        });
+        this.loading = false;
+      },
     });
-  }
-
-  openMonthlyRecords(employee: Employee) {
-    this.selectedDailyRecordsEmployee = employee;
   }
 
   closeMonthlyRecords() {
     this.selectedDailyRecordsEmployee = null;
   }
-
-  private durationLabel(totalMinutes: number): string {
-    const hours = Math.floor(totalMinutes / 60);
-    const minutes = totalMinutes % 60;
-    if (hours && minutes) return `${hours}h ${minutes}m`;
-    if (hours) return `${hours}h`;
-    return `${minutes}m`;
-  }
-
-  get medicalLeaveCount(): number {
-    return this.countEmployeesOnLeave('Medical Leave');
-  }
-
-  get annualLeaveCount(): number {
-    return this.countEmployeesOnLeave('Annual Leave');
-  }
-
-  get unpaidLeaveCount(): number {
-    return this.countEmployeesOnLeave('Unpaid Leave');
-  }
-
-  get presentTodayCount(): number {
-    return this.filteredEmployees.filter(employee => {
-      const hasApprovedLeave = this.hasApprovedLeave(employee.employeeNo, this.todayDateKey);
-      // const isPublicHoliday = !!this.getPublicHoliday(employee, this.todayDateKey);
-      return !hasApprovedLeave
-      // && !isPublicHoliday;
-    }).length;
-  }
-
-  private countEmployeesOnLeave(leaveType: string): number {
-    return new Set(
-      this.leaveRecords
-        .filter(leave =>
-          leave.leaveType === leaveType &&
-          leave.status === 'Approved' &&
-          this.filteredEmployees.some(employee => employee.employeeNo === leave.employeeId) &&
-          leave.startDate <= this.todayDateKey &&
-          leave.endDate >= this.todayDateKey
-        )
-        .map(leave => leave.employeeId)
-    ).size;
-  }
-
-  private hasApprovedLeave(employeeId: string, dateKey: string): boolean {
-    return this.leaveRecords.some(leave =>
-      leave.employeeId === employeeId &&
-      leave.status === 'Approved' &&
-      leave.startDate <= dateKey &&
-      leave.endDate >= dateKey
-    );
-  }
-
-  months = [
-    { value: 1, label: 'January' },
-    { value: 2, label: 'February' },
-    { value: 3, label: 'March' },
-    { value: 4, label: 'April' },
-    { value: 5, label: 'May' },
-    { value: 6, label: 'June' },
-    { value: 7, label: 'July' },
-    { value: 8, label: 'August' },
-    { value: 9, label: 'September' },
-    { value: 10, label: 'October' },
-    { value: 11, label: 'November' },
-    { value: 12, label: 'December' }
-  ];
-  years = Array.from({ length: 5 }, (_, index) => new Date().getFullYear() - index);
-
 
 
   generateCalendar() {

@@ -136,7 +136,7 @@ export class ViewComponent implements OnInit {
     this.apiService.getEmployeeAttendanceCalendar(id, param).subscribe({
       next: (response) => {
         this.employeeCalendar = response.data;
-        const calendarEmployee = response.data?.employees?.[0];
+        const calendarEmployee = response.data?.employees?.find((employee: any) => employee.employeeId === id);
         this.attendance = calendarEmployee?.days ?? [];
         this.attendanceSummary = calendarEmployee?.summary ?? null;
         this.attendanceEvents = this.toAttendanceEvents(this.attendance);

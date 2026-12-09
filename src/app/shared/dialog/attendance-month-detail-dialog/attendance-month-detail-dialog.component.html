@@ -3,7 +3,7 @@
     <header class="attendance-dialog-header">
       <div>
         <h2 id="attendance-dialog-title" class="text-dark my-0">Monthly Attendance Records</h2>
-        <p class="text-muted mb-0">{{ employee.name }} · {{ employee.employeeNo }} · {{ monthLabel }}</p>
+        <p class="text-muted mb-0">{{ data.employee }} · {{ data.employeeNo }} · {{ monthLabel }}</p>
       </div>
       <button mat-icon-button type="button" aria-label="Close monthly records" (click)="close()">
         <tabler-icon icon="x" [size]="20"></tabler-icon>
@@ -21,26 +21,74 @@
               <th class="text-dark">Clock Out</th>
               <th class="text-dark">Duration</th>
               <th class="text-dark">Hours of Work</th>
+              <th class="text-dark">Break Time</th>
               <th class="text-dark">Overtime</th>
               <th class="text-dark">Remark</th>
             </tr>
           </thead>
           <tbody>
-            @for (record of records; track record.dateKey) {
-              <tr>
-                <td class="text-muted">{{ record.date }}</td>
-                <td class="text-muted">{{ record.day }}</td>
-                <td class="text-muted">{{ record.clockIn }}</td>
-                <td class="text-muted">{{ record.clockOut }}</td>
-                <td class="text-muted">{{ record.duration }}</td>
-                <td class="text-muted">{{ record.hoursOfWork }}</td>
-                <td class="text-muted">{{ record.overtime }}</td>
-                <td class="text-muted">{{ record.remark }}</td>
-              </tr>
+            @for (record of data.days; track record) {
+              @if (record.leave) {
+                <tr>
+                  <td class="bg-light-secondary text-secondary">{{ record.date }}</td>
+                  <td class="bg-light-secondary text-secondary">{{ record.date | date: 'EEE' }}</td>
+                  <td colspan="7" class="bg-light-secondary text-secondary">
+                    <div class="d-flex align-items-center justify-content-center gap-2">
+                      <span>{{ record.leave.policyName }} ({{ record.leave.reference }})</span>
+                      <button
+                        type="button"
+                        class="text-secondary action-btn"
+                        mat-icon-button
+                        aria-label="View leave details"
+                        (click)="openLeaveDetailDialog(record.leave.id)">
+                        <tabler-icon icon="eye"></tabler-icon>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              } @else if (isWeekend(record.date)) {
+                <tr>
+                  <td class="bg-light-disabled text-muted">{{ record.date }}</td>
+                  <td class="bg-light-disabled text-muted">{{ record.date | date: 'EEE' }}</td>
+                  <td colspan="7" class="bg-light-disabled text-muted text-center">Weekend</td>
+                </tr>
+              } @else if (record.attendance || !record.holiday) {
+                <tr>
+                  <td class="text-muted">{{ record.date }}</td>
+                  <td class="text-muted">{{ record.date | date: 'EEE' }}</td>
+                  <td class="text-muted">{{ record.attendance ? (record.attendance.clockIn | date: 'h:mm a') : '-' }}</td>
+                  <td class="text-muted">{{ record.attendance ? (record.attendance.clockOut | date: 'h:mm a') : '-' }}</td>
+                  <td class="text-muted">{{ record.attendance ? formatDuration(record.attendance.durationMinutes) : '-' }}</td>
+                  <td class="text-muted">{{ record.attendance ? formatDuration(record.attendance.hoursWorkedMinutes) : '-' }}</td>
+                  <td class="text-muted">{{ record.attendance ? formatBreakTime(record.attendance.durationMinutes, record.attendance.hoursWorkedMinutes) : '-' }}</td>
+                  <td class="text-muted">
+                    <div class="d-flex align-items-center gap-2">
+                      <span>{{ record.attendance?.overtimeMinutes > 0 ? formatDuration(record.attendance.overtimeMinutes) : '-' }}</span>
+                      @if (record.overtime) {
+                        <button
+                          type="button"
+                          class="text-info action-btn"
+                          mat-icon-button
+                          aria-label="View overtime details"
+                          (click)="openOvertimeDetailDialog(record.overtime.id)">
+                          <tabler-icon icon="eye"></tabler-icon>
+                        </button>
+                      }
+                    </div>
+                  </td>
+                  <td class="text-muted">{{ record.attendance ? record.attendance.remark : '-' }}</td>
+                </tr>
+              } @else {
+                <tr>
+                  <td class="bg-light-info text-info">{{ record.date }}</td>
+                  <td class="bg-light-info text-info">{{ record.date | date: 'EEE' }}</td>
+                  <td colspan="7" class="bg-light-info text-info text-center">{{ record.holiday.name }} ({{ record.holiday.scope }})</td>
+                </tr>
+              }
             }
-            @if (records.length === 0) {
+            @empty {
               <tr>
-                <td colspan="8" class="text-muted text-center py-4">No daily records to display.</td>
+                <td colspan="9" class="text-muted text-center py-4">No daily records to display.</td>
               </tr>
             }
           </tbody>
@@ -58,3 +106,19 @@
     </div>
   </section>
 </div>
+
+@if (selectedLeave; as leave) {
+  <app-leave-detail-dialog
+    [data]="leave"
+    [showDecisionActions]="leave.status.toUpperCase() === 'PENDING'"
+    (closed)="closeLeaveDialog()">
+  </app-leave-detail-dialog>
+}
+
+@if (selectedOvertime; as overtime) {
+  <app-overtime-detail-dialog
+    [overtime]="overtime"
+    (closed)="closeOvertimeDialog()">
+  </app-overtime-detail-dialog>
+}
+

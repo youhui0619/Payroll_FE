@@ -76,7 +76,7 @@
 }
 
 .table-wrapper {
-  --sticky-employee-width: 240px;
+  --sticky-employee-width: 280px;
   --calendar-day-width: 68px;
   display: flex;
   align-items: flex-start;
@@ -122,6 +122,24 @@
 
 .leave-table .sticky-col-employee .initial-avatar {
   flex: 0 0 36px;
+}
+
+.employee-details {
+  min-width: 0;
+}
+
+.employee-name {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+.employee-number {
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .employee-info small {
@@ -247,9 +265,9 @@ td.sticky-col {
 
 .sticky-col-employee {
   left: 0;
-  min-width: var(--sticky-employee-width, 240px);
-  width: var(--sticky-employee-width, 240px);
-  max-width: var(--sticky-employee-width, 240px);
+  min-width: var(--sticky-employee-width, 280px);
+  width: var(--sticky-employee-width, 280px);
+  max-width: var(--sticky-employee-width, 280px);
   box-sizing: border-box;
   text-align: left !important;
   background: #f8fafc;
