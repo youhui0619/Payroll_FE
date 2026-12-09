@@ -5,17 +5,6 @@
   gap: 16px;
 }
 
-.calendar-header h3 {
-  margin: 0 0 6px;
-  font-size: 20px;
-  font-weight: 600;
-}
-
-.calendar-header p {
-  margin: 0;
-  color: #6b7280;
-}
-
 .calendar-actions {
   display: flex;
   gap: 8px;
@@ -56,10 +45,6 @@
 
 .dot.medical {
   background: var(--light-danger);
-}
-
-.dot.emergency {
-  background: #fef3c7;
 }
 
 .dot.unpaid {
@@ -142,10 +127,6 @@
   text-overflow: ellipsis;
 }
 
-.employee-info small {
-  color: var(--text);
-}
-
 .day-column {
   width: var(--calendar-day-width, 68px);
   text-align: center;
@@ -163,8 +144,9 @@
   background: var(--light-disabled) !important;
 }
 
-.today {
-  background: var(--light-warning)
+.leave-table th.today,
+.leave-table td.today {
+  background: var(--light-danger);
 }
 
 .attendance-badge {
@@ -210,33 +192,18 @@
 }
 
 .leave-cell.today .attendance-badge {
-  background: var(--light-warning) !important;
-}
-
-.annual {
-  background: var(--light-warning);
-  color: var(--warning);
-}
-
-.medical {
-  background: var(--light-danger);
+  background: var(--light-danger) !important;
   color: var(--danger);
 }
 
-.emergency {
+.attendance-badge.overtime {
   background: var(--light-warning);
   color: var(--warning);
 }
 
-.unpaid {
+.attendance-badge.leave {
   background: var(--light-secondary);
   color: var(--secondary);
-}
-
-
-.attendance-badge.overtime {
-  background: var(--light-info);
-  color: var(--info);
 }
 
 @media (max-width: 768px) {

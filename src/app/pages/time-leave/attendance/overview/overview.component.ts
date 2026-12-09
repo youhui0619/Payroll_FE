@@ -287,11 +287,7 @@ export class OverviewComponent implements AfterViewInit, OnInit {
       if (!hasAnyRecord) return this.isFutureDate(day.dateKey) ? 'no-record future' : 'no-record';
 
       if (calendarDay.leave) {
-        const leaveName = String(calendarDay.leave.policyName ?? '').toLowerCase();
-        if (leaveName.includes('medical') || leaveName.includes('sick')) return 'medical';
-        if (leaveName.includes('unpaid')) return 'unpaid';
-        if (leaveName.includes('emergency')) return 'emergency';
-        return 'annual';
+        return 'leave';
       }
       if (calendarDay.overtime) return 'overtime';
       if (calendarDay.attendance) return 'attendance-only';
@@ -301,7 +297,7 @@ export class OverviewComponent implements AfterViewInit, OnInit {
 
     const leave = this.getLeave(employee.employeeNo, day.dateKey);
     const overtime = this.getOvertimeRequest(employee.employeeNo, day.dateKey);
-    if (leave) return leave.typeClass;
+    if (leave) return 'leave';
     if (overtime) return 'overtime';
     return this.isFutureDate(day.dateKey) ? 'no-record future' : 'no-record';
   }
