@@ -69,8 +69,8 @@
                     </div>
                   </td>
                   <td>
-                    <p class="text-dark fw-500 my-0">{{ request.employeeName }}</p>
-                    <p class="fs-10 fw-300 text-muted my-0">{{ request.employeeId }}</p>
+                    <p class="text-dark fw-500 my-0">{{ request.employee?.name }}</p>
+                    <p class="fs-10 fw-300 text-muted my-0">{{ request.employee?.employeeNo }}</p>
                   </td>
                   <td class="text-muted">
                     {{ request.overtimeDate | regionalDate:'d MMM y' }}
@@ -108,8 +108,8 @@
 @if (selectedRequest; as request) {
   <app-overtime-detail-dialog
     [overtime]="request"
-    [showDecisionActions]="request.status === 'Pending'"
-    (decisionMade)="decideRequest($event)"
+    [showDecisionActions]="request.status?.toUpperCase() === 'PENDING'"
+    (decisionMade)="decideRequest()"
     (closed)="closeRequestDetails()">
   </app-overtime-detail-dialog>
 }

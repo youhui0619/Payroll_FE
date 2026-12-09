@@ -2,27 +2,54 @@ import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { SkeletonLoaderComponent } from '../../../../shared/components/skeleton-loader/skeleton-loader.component';
 import { MaterialImports, MaterialProviders } from '../../../../shared/material-imports';
-import { overtimeRequests } from '../../../../data/overtime/overtime-requests.data';
 import type { Overtime, OvertimeStatus, OvertimeType } from '../../../../models/overtime/overtime.model';
 import { OvertimeDetailDialogComponent } from '../../../../shared/dialog/overtime-detail-dialog/overtime-detail-dialog.component';
+import { OvertimeApiService } from '../../../../services/api/overtime.service';
+import { ToastService } from '../../../../shared/components/toast/toast.service';
 
 @Component({
   selector: 'app-approval',
   standalone: true,
   imports: [...MaterialImports, CommonModule, OvertimeDetailDialogComponent, SkeletonLoaderComponent],
-  providers: [...MaterialProviders],
+  providers: [...MaterialProviders, OvertimeApiService],
   templateUrl: './approval.component.html',
   styleUrl: './approval.component.scss',
 })
 export class ApprovalComponent implements OnInit {
   loading = true;
+  overtimeRequests: Overtime[] = [];
+  selectedRequest: Overtime | null = null;
 
-  ngOnInit(): void {
-    window.setTimeout(() => this.loading = false, 3000);
+  constructor(
+    private apiService: OvertimeApiService,
+    private toastService: ToastService
+  ) {}
+
+  ngOnInit() {
+    this.getPendingRequests();
   }
 
-  readonly overtimeRequests = overtimeRequests;
-  selectedRequest: Overtime | null = null;
+  getPendingRequests() {
+    this.loading = true;
+    this.apiService.getAllPendingOvertime(null).subscribe({
+      next: response => {
+        this.overtimeRequests = (response?.data ?? []).map((request: Overtime) => ({
+          ...request,
+          status: this.normalizeStatus(request.status)
+        }));
+        console.log("this.overtimeRequests", this.overtimeRequests)
+        this.loading = false;
+      },
+      error: error => {
+        this.toastService.show({
+          title: error?.error?.code || 'Error',
+          message: error?.error?.message || 'Unable to load pending overtime requests.',
+          icon: 'danger'
+        });
+        this.loading = false;
+      }
+    });
+  }
 
   get pendingRequests(): Overtime[] {
     return this.overtimeRequests.filter(request => request.status === 'Pending');
@@ -63,23 +90,35 @@ export class ApprovalComponent implements OnInit {
   }
 
   openRequestDetails(request: Overtime) {
-    this.selectedRequest = request;
+    this.apiService.getOvertime(request.id).subscribe({
+      next: response => {
+        const detail = response?.data as Overtime | undefined;
+        if (detail) this.selectedRequest = { ...detail, status: this.normalizeStatus(detail.status) };
+      },
+      error: error => this.toastService.show({
+        title: error?.error?.code || 'Error',
+        message: error?.error?.message || 'Unable to load overtime request details.',
+        icon: 'danger'
+      })
+    });
   }
 
-  closeRequestDetails(): void {
+  closeRequestDetails() {
     this.selectedRequest = null;
   }
 
-  decideRequest(decision: { status: 'Approved' | 'Rejected'; comment: string }): void {
-    const request = this.selectedRequest;
-    if (!request || request.status !== 'Pending') return;
-    const now = new Date();
-    request.status = decision.status;
-    request.approval = {
-      approver: 'Sarah Lim',
-      approvedDate: [now.getFullYear(), String(now.getMonth() + 1).padStart(2, '0'), String(now.getDate()).padStart(2, '0')].join('-'),
-      comments: decision.comment || (decision.status === 'Approved' ? 'Approved.' : 'Rejected during overtime review.')
-    };
+  decideRequest() {
     this.closeRequestDetails();
+    this.getPendingRequests();
+  }
+
+  private normalizeStatus(status: string): OvertimeStatus {
+    const statuses: Record<string, OvertimeStatus> = {
+      PENDING: 'Pending',
+      APPROVED: 'Approved',
+      REJECTED: 'Rejected',
+      PAID: 'Paid'
+    };
+    return statuses[status?.toUpperCase()] ?? status as OvertimeStatus;
   }
 }

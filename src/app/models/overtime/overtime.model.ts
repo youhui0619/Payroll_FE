@@ -1,3 +1,5 @@
+import type { Employee, EmployeeOverview } from "../workforce/employee.model";
+
 export type OvertimeType = 'NORMAL_WORKING_DAY' | 'REST_DAY' | 'PUBLIC_HOLIDAY';
 export type OvertimeStatus = 'Pending' | 'Approved' | 'Rejected' | 'Paid';
 
@@ -11,13 +13,9 @@ export interface Overtime {
   id: string;
   requestDate: string;
   overtimeDate: string;
+  employee?: Employee;
   employeeId: string;
   employeeName: string;
-  employee?: {
-    id?: string;
-    employeeNo?: string;
-    name?: string;
-  };
   departmentId: string;
   departmentName: string;
   overtimeType: OvertimeType;
@@ -32,6 +30,8 @@ export interface Overtime {
   supportingDocuments: string[];
   status: OvertimeStatus;
   statusClass?: string;
+  decisionComment?: string | null;
+  decidedAt?: string | null;
   submittedAt: string;
   approval: OvertimeApproval;
 }

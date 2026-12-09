@@ -4,7 +4,7 @@
       <div class="dialog-heading">
         <div class="title-line">
           <h2 id="overtime-dialog-title">{{ overtimeTypeLabel }} Overtime</h2>
-          <span class="chip" [ngClass]="overtime.statusClass">{{ overtime.status | titlecase }}</span>
+          <span class="chip"  [ngClass]="overtime.statusClass">{{ overtime.status | titlecase }}</span>
         </div>
         <p class="dialog-subtitle my-0 fw-300 text-muted">Overtime request · {{ overtime.id }}</p>
       </div>
@@ -49,24 +49,43 @@
       </section> -->
 
       <section class="section-block">
-        <div class="section-heading"><h4 class="text-primary mb-0">Submission and approval</h4></div>
+        <div class="section-heading">
+          <h4 class="text-primary mb-0">Approval</h4>
+        </div>
         <div class="detail-grid">
-          <div><p class="text-muted fs-10 my-0">Submitted at</p><p class="text-dark my-0 fw-500">{{ overtime.submittedAt | regionalDate:'dd/MM/yyyy' }}</p></div>
-          <div><p class="text-muted fs-10 my-0">Reviewed by</p><p class="text-dark my-0 fw-500">{{ overtime.approval.approver || '-' }}</p></div>
-          <div><p class="text-muted fs-10 my-0">Review date</p><p class="text-dark my-0 fw-500">{{ overtime.approval.approvedDate ? (overtime.approval.approvedDate | regionalDate:'dd/MM/yyyy') : '-' }}</p></div>
-          <div class="detail-full-width"><p class="text-muted fs-10 my-0">Comments</p><p class="text-dark my-0 fw-500">{{ overtime.approval.comments || '-' }}</p></div>
+          <div>
+            <p class="text-muted fs-10 fs-300 my-0">Approved by</p>
+            <p class="text-dark my-0 fw-500">{{ overtime.approval || '-' }}</p>
+          </div>
+          <div>
+            <p class="text-muted fs-10 fs-300 my-0">Status</p>
+            <p class="text-dark my-0 fw-500">{{ overtime.status | titlecase }}</p>
+          </div>
+          <div>
+            <p class="text-muted fs-10 fs-300 my-0">Approved date</p>
+            <p class="text-dark my-0 fw-500">{{ overtime.approval.approvedDate ? (overtime.approval.approvedDate | date: 'shortDate') : (overtime.decidedAt ? (overtime.decidedAt | date: 'short') : '-') }}</p>
+          </div>
+          <div class="detail-full-width">
+            <p class="text-muted fs-10 fs-300 my-0">Comments</p>
+            <p class="text-dark my-0 fw-500">{{ overtime.approval.comments || overtime.decisionComment || '-' }}</p>
+          </div>
         </div>
       </section>
 
       @if (showDecisionActions) {
-        <section class="decision-footer">
+        <section class="py-4 d-flex justify-content-end align-items-center gap-3">
           <div class="review-comment">
-            <mat-label for="overtime-review-comment" class="form-label">Approval comment <span class="text-danger">*</span></mat-label>
+            <mat-label for="leave-review-comment" class="form-label">Approval comment <span class="text-danger">*</span></mat-label>
             <mat-form-field appearance="outline" class="form-input w-100">
-              <textarea matInput id="overtime-review-comment" rows="2" [(ngModel)]="decisionComment" placeholder="Add a comment before approving"></textarea>
+              <textarea
+                matInput
+                id="leave-review-comment"
+                rows="1"
+                [(ngModel)]="decisionComment"
+                placeholder="Add a comment before approving this leave"
+              required></textarea>
             </mat-form-field>
           </div>
-          
           <div class="decision-actions">
             <button type="button" class="decision-button reject-button" (click)="decide('REJECT', overtime.id)">
               <tabler-icon icon="x" [size]="16"></tabler-icon>

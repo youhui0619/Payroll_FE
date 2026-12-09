@@ -58,19 +58,23 @@ export class OvertimeDetailDialogComponent {
   }
 
   
-  decide(status: any, id: any) {
+  decide(status: 'APPROVE' | 'REJECT', id: string) {
     const value = {
       decision: status,
       comment: this.decisionComment
     }
     this.apiService.overtimeDecision(id, value).subscribe({
-      next: (response) => {
+      next: () => {
         this.toastService.show({
         title: 'Success',
-        message: 'Leave has been ' + status.toLowerCase(),
+        message: 'Overtime request has been ' + (status === 'APPROVE' ? 'approved.' : 'rejected.'),
         icon: 'success'
       });
-        console.log("response", response)
+        this.decisionMade.emit({
+          status: status === 'APPROVE' ? 'Approved' : 'Rejected',
+          comment: this.decisionComment
+        });
+        this.close();
       },
       error: (error) => {
         this.toastService.show({
