@@ -168,6 +168,10 @@
   </div>
 </div>
 
-@if (selectedLeave; as leave) {
-  <app-overtime-detail-dialog [overtime]="leave" (closed)="closeOvertimeDialog()"></app-overtime-detail-dialog>
+@if (selectedOvertime; as overtime) {
+  <app-overtime-detail-dialog 
+  [overtime]="overtime" 
+  [showDecisionActions]="overtime.status.toUpperCase() === 'PENDING'"
+  (closed)="closeOvertimeDialog()">
+  </app-overtime-detail-dialog>
 }

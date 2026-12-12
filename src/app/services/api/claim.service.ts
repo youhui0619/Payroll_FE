@@ -43,6 +43,19 @@ export class ClaimApiService {
     });
   }
 
+  getAllPendingClaims(searchTerms: any): Observable<any> {
+    const params: any = Object.fromEntries(
+      Object.entries(searchTerms || {}).filter(
+        ([key, value]) =>
+          value !== '' && value !== null && value !== undefined
+      ));
+
+    return this.http.get(environment.apiURL + '/claims/pending', {
+      headers: this.getHeaders(),
+      params,
+    });
+  }
+
   createClaim(data: any): Observable<any> {
     return this.http.post(environment.apiURL + '/claims', data, {
       headers: this.getHeaders(),

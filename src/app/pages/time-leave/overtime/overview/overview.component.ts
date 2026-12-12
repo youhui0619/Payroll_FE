@@ -37,7 +37,7 @@ export class OverviewComponent implements OnInit, AfterViewInit {
   loading = true;
   overtimeList = new MatTableDataSource<OvertimeOverview>([]);
   departmentList: Department[] = [];
-  selectedLeave: OvertimeOverview | null = null;
+  selectedOvertime: OvertimeOverview | null = null;
   statuses: OvertimeStatus[] = ['Pending', 'Approved', 'Rejected', 'Paid'];
   filter: { search: string; status: string; departmentId: string } = {
     search: '',
@@ -134,11 +134,11 @@ export class OverviewComponent implements OnInit, AfterViewInit {
     this.apiService.getOvertime(id).subscribe({
       next: response => {
         const request = response?.data as Overtime;
-        this.selectedLeave = {
+        this.selectedOvertime = {
           ...request,
           statusClass: this.getStatusClass(request.status)
         };
-      console.log("selectedLeave", this.selectedLeave)
+      console.log("selectedOvertime", this.selectedOvertime)
       },
       error: error => this.toastService.show({
         title: error?.error?.code || 'Error',
@@ -149,7 +149,7 @@ export class OverviewComponent implements OnInit, AfterViewInit {
   }
 
   closeOvertimeDialog() {
-    this.selectedLeave = null;
+    this.selectedOvertime = null;
   }
 
   overtimeTypeLabel(type: OvertimeType): string {

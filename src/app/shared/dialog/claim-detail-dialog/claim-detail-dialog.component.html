@@ -4,7 +4,7 @@
       <div class="dialog-heading">
         <div class="title-line">
           <h2 id="claim-dialog-title">{{ claim.type?.name }}</h2>
-          <span class="chip" [ngClass]="statusClass">{{ claim.status | titlecase }}</span>
+          <span class="badge fw-400" [ngClass]="claim.statusClass">{{ claim.status | titlecase }}</span>
         </div>
         <p class="dialog-subtitle my-0 fw-300 text-muted">Expense claim · {{ claim.id }}</p>
       </div>
@@ -96,7 +96,7 @@
             <p class="text-muted fs-10 fs-300 my-0">Submitted at</p>
             <p class="text-dark my-0 fw-500">{{ claim.submittedAt | regionalDate:'dd/MM/yyyy' }}, {{ claim.submittedAt | regionalTime }}</p>
           </div>
-          <div>
+          <!-- <div>
             <p class="text-muted fs-10 fs-300 my-0">Approved by</p>
             <p class="text-dark my-0 fw-500">{{ claim.approval.approver || '-' }}</p>
           </div>
@@ -107,7 +107,7 @@
           <div class="detail-full-width">
             <p class="text-muted fs-10 fs-300 my-0">Comments</p>
             <p class="text-dark my-0 fw-500">{{ claim.approval.comments || '-' }}</p>
-          </div>
+          </div> -->
         </div>
       </section>
 

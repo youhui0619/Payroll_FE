@@ -18,7 +18,7 @@ import { ToastService } from '../../../../shared/components/toast/toast.service'
 export class ApprovalComponent implements OnInit {
   loading = true;
   overtimeRequests: Overtime[] = [];
-  selectedRequest: Overtime | null = null;
+  selectedOvertime: Overtime | null = null;
 
   constructor(
     private apiService: OvertimeApiService,
@@ -93,7 +93,7 @@ export class ApprovalComponent implements OnInit {
     this.apiService.getOvertime(request.id).subscribe({
       next: response => {
         const detail = response?.data as Overtime | undefined;
-        if (detail) this.selectedRequest = { ...detail, status: this.normalizeStatus(detail.status) };
+        if (detail) this.selectedOvertime = { ...detail, status: this.normalizeStatus(detail.status) };
       },
       error: error => this.toastService.show({
         title: error?.error?.code || 'Error',
@@ -104,7 +104,7 @@ export class ApprovalComponent implements OnInit {
   }
 
   closeRequestDetails() {
-    this.selectedRequest = null;
+    this.selectedOvertime = null;
   }
 
   decideRequest() {

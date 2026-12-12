@@ -44,47 +44,49 @@
   <div class="col-sm-12 px-2">
     <div class="card">
       <div class="card-header mb-3">
-        <h6 class="fs-14 fw-400 text-muted my-0"><span class="fw-550 text-primary">Pending ({{ pendingClaims.length }})</span></h6>
+        <h6 class="fs-14 fw-400 text-muted my-0"><span class="fw-550 text-primary">Pending ({{ meta.total ?? pendingClaims.length }})</span></h6>
       </div>
       <div class="card-body">
         <div class="row mx-0">
           <div class="col-sm-12 px-2">
-            <div class="material-datatables table-responsive">
+            <div class="material-datatables table-responsive" matSort>
               @if (loading) {
             <app-skeleton-loader [rows]="6" [columns]="7"></app-skeleton-loader>
           } @else {
-<table class="table no-wrap w-100 text-left">
+              <table class="table no-wrap w-100 text-left">
                 <thead>
                   <tr>
-                    <th class="text-dark">Claim Type / Ref</th>
-                    <th class="text-dark">Employee</th>
-                    <th class="text-dark">Claim Date</th>
-                    <th class="text-dark">Amount</th>
-                    <th class="text-dark">Payment Method</th>
-                    <th class="text-dark">Status</th>
+                    <th class="text-dark" mat-sort-header="claimType">Claim Type / Ref</th>
+                    <th class="text-dark" mat-sort-header="employeeName">Employee</th>
+                    <th class="text-dark" mat-sort-header="date">Claim Date</th>
+                    <th class="text-dark" mat-sort-header="amount">Amount</th>
+                    <th class="text-dark" mat-sort-header="paymentMethod">Payment Method</th>
+                    <th class="text-dark" mat-sort-header="status">Status</th>
                     <th class="text-dark">Action</th>
                   </tr>
                 </thead>
                 <tbody>
-                  @for (claim of pendingClaims; track claim) {
+                  @for (claim of pendingClaimList.data; track claim) {
                     <tr>
                       <td>
                         <div class="d-flex align-items-center">
-                          <div class="bg-light-primary text-primary text-end icon me-3"><tabler-icon icon="receipt"></tabler-icon></div>
+                          <div class="bg-light-primary text-primary text-end icon me-3">
+                            <tabler-icon icon="calendar"></tabler-icon>
+                          </div>
                           <div>
-                            <p class="text-dark fw-500 my-0">{{ claimTypeLabel(claim.claimType) }}</p>
+                            <p class="text-dark fw-500 my-0">{{ claim.type?.name }}</p>
                             <p class="fs-10 fw-300 text-muted my-0">{{ claim.id }}</p>
                           </div>
                         </div>
                       </td>
                       <td>
-                        <p class="text-dark fw-500 my-0">{{ employeeName(claim.employeeId) }}</p>
-                        <p class="fs-10 fw-300 text-muted my-0">{{ claim.employeeId }} · {{ claim.departmentName }}</p>
+                        <p class="text-dark fw-500 my-0">{{ claim.employee?.name }}</p>
+                        <p class="fs-10 fw-300 text-muted my-0">{{ claim.employee?.employeeNo }}</p>
                       </td>
-                      <td class="text-muted">{{ claim.claimDate | regionalDate:'short' }}</td>
+                      <td class="text-muted">{{ claim.date | regionalDate }}</td>
                       <td class="text-muted">{{ claim.amount | regionalCurrency:'1.2-2':claim.currency }}</td>
                       <td class="text-muted">{{ paymentMethodLabel(claim.paymentMethod) }}</td>
-                      <td><span class="chip" [ngClass]="statusClass(claim.status)">{{ claim.status | titlecase }}</span></td>
+                      <td class="text-muted"><span class="chip" [ngClass]="claim.statusClass">{{ claim.status | titlecase }}</span></td>
                       <td>
                         <button type="button" class="text-muted action-btn" mat-icon-button
                           (click)="openClaimDetails(claim)" [attr.aria-label]="'Review claim ' + claim.id">
@@ -93,14 +95,20 @@
                       </td>
                     </tr>
                   }
-                  @if (pendingClaims.length === 0) {
+                  @empty {
                     <tr>
-                      <td colspan="7" class="text-muted text-center py-4">There are no pending claims to review.</td>
+                      <td colspan="7" class="text-muted text-center py-4">No claims match the selected filters.</td>
                     </tr>
                   }
-                </tbody>
+            </tbody>
               </table>
           }
+              <mat-paginator
+                [length]="meta.total ?? pendingClaims.length"
+                [pageSize]="meta.pageSize ?? 10"
+                [pageSizeOptions]="[5, 10, 20]"
+                showFirstLastButtons>
+              </mat-paginator>
             </div>
           </div>
         </div>

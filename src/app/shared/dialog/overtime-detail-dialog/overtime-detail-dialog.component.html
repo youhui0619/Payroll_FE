@@ -17,7 +17,8 @@
         <div class="info-grid">
           <div><p class="text-muted fs-10 my-0">Name</p><p class="text-dark my-0 fw-500">{{ overtime.employee?.name }}</p></div>
           <div><p class="text-muted fs-10 my-0">Employee ID</p><p class="text-dark my-0 fw-500">{{ overtime.employee?.employeeNo }}</p></div>
-          <!-- <div><p class="text-muted fs-10 my-0">Department</p><p class="text-dark my-0 fw-500">{{ overtime.department?.name }}</p></div> -->
+          <div><p class="text-muted fs-10 my-0">Department</p><p class="text-dark my-0 fw-500">{{ overtime.employee?.department?.name }}</p></div>
+          <div><p class="text-muted fs-10 my-0">Position</p><p class="text-dark my-0 fw-500">{{ overtime.employee?.position?.title }}</p></div>
         </div>
       </section>
 

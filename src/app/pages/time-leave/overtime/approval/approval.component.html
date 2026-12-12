@@ -105,10 +105,10 @@
   </div>
 </div>
 
-@if (selectedRequest; as request) {
+@if (selectedOvertime; as overtime) {
   <app-overtime-detail-dialog
-    [overtime]="request"
-    [showDecisionActions]="request.status?.toUpperCase() === 'PENDING'"
+    [overtime]="overtime"
+    [showDecisionActions]="overtime.status.toUpperCase() === 'PENDING'"
     (decisionMade)="decideRequest()"
     (closed)="closeRequestDetails()">
   </app-overtime-detail-dialog>
