@@ -1,21 +1,23 @@
-<form [formGroup]="form" (ngSubmit)="onSubmit(form)">
-  <h4 class="text-primary">Employee Details</h4>
+<form [formGroup]="form" (ngSubmit)="onSubmit()">
+  <h4 class="text-primary">Employee Information</h4>
   <div class="card mb-4">
     <div class="card-body">
       <div class="row mx-0">
         <div class="col-sm-4 px-2">
-          <mat-label class="form-label">Request Date <span class="text-danger">*</span></mat-label>
+          <mat-label class="form-label">Commission Date <span class="text-danger">*</span></mat-label>
           <mat-form-field appearance="outline" class="form-input w-100">
-            <input matInput [matDatepicker]="createdDate" placeholder="Select request date" formControlName="createdDate">
-            <mat-datepicker-toggle matSuffix [for]="createdDate"></mat-datepicker-toggle>
-            <mat-datepicker #createdDate></mat-datepicker>
-            @if (form.controls.createdDate.hasError('required')) { <mat-error class="text-danger">Request date is required.</mat-error> }
+            <input matInput [matDatepicker]="commissionDatePicker" placeholder="Select commission date" formControlName="commissionDate">
+            <mat-datepicker-toggle matSuffix [for]="commissionDatePicker"></mat-datepicker-toggle>
+            <mat-datepicker #commissionDatePicker></mat-datepicker>
+            @if (form.controls.commissionDate.hasError('required') && form.controls.commissionDate.touched) {
+              <mat-error class="text-danger">Select a commission date.</mat-error>
+            }
           </mat-form-field>
         </div>
         <div class="col-sm-12 px-2">
           <mat-label class="form-label">Employee <span class="text-danger">*</span></mat-label>
           <mat-form-field appearance="outline" class="form-input w-100">
-            <input matInput type="text" placeholder="Select department first, then search employee"
+            <input matInput type="text" placeholder="Search employee"
               [formControl]="employeeSearch" [matAutocomplete]="employeeAuto"
               (input)="onEmployeeSearchInput()">
             <mat-autocomplete #employeeAuto="matAutocomplete" [displayWith]="employeeDisplayName"
@@ -24,271 +26,108 @@
                 <mat-option [value]="employee">{{ employee.employeeNo }} - {{ employee.name }}</mat-option>
               }
               @if (filteredEmployees.length === 0) {
-                <mat-option disabled>No employees found in this department.</mat-option>
+                <mat-option disabled>No employees found.</mat-option>
               }
             </mat-autocomplete>
-            @if (form.controls.employeeId.hasError('required') || form.controls.employeeId.hasError('selectionRequired')) {
+            @if (form.controls.employeeId.hasError('required') && form.controls.employeeId.touched) {
               <mat-error class="text-danger">Select an employee from the list.</mat-error>
             }
           </mat-form-field>
-          @if (selectedEmployee; as employee) {
-            <div class="row mx-0 mt-2">
-              <div class="col-sm-4 px-2 mb-3">
-                <p class="text-dark fw-500">Employee No.</p>
-                <p class="text-muted my-0">{{ employee.employeeNo }}</p>
-              </div>
-              <div class="col-sm-8 px-2 mb-3">
-                <p class="text-dark fw-500">Employee Name</p>
-                <p class="text-muted my-0">{{ employee.name }}</p>
-              </div>
-              <div class="col-sm-4 px-2 mb-3">
-                <p class="text-dark fw-500">Department</p>
-                <p class="text-muted my-0">{{ employee.department.name }}</p>
-              </div>
-              <div class="col-sm-8 px-2 mb-3">
-                <p class="text-dark fw-500">Position</p>
-                <p class="text-muted my-0">{{ employee.position.title }}</p>
-              </div>
-            </div>
-          }
         </div>
-      </div>
-    </div>
-  </div>
-  @if (selectedEmployee){
-    <h4 class="text-primary">Commission Plans<span class="text-danger">*</span></h4>
-    <div class="card mb-4">
-      <div class="card-body">
-        <div class="row mx-0">
-          <div class="col-sm-12 px-2">
-            @if (commissionSettingList.length === 0) {
-              <p class="text-muted mb-0">
-                No commission plans are configured for this employee's department, position, or employee eligibility.
-              </p>
-            }
-             @else {
-              <mat-label class="form-label">Available plans <span class="text-danger">*</span></mat-label>
-              <mat-form-field appearance="outline" class="form-input w-100">
-                <mat-select placeholder="Select a commission plan" formControlName="settingId"
-                  (selectionChange)="onCommissionPlanChange()">
-                  
-                  @for (commission of commissionSettingList; track commission) {
-                    <mat-option [value]="commission.id">
-                      {{ commission.name }} ({{ commission.code }})
-                    </mat-option>
-                  }
-                </mat-select>
-                @if (form.controls.settingId.hasError('required')) {
-                  <mat-error class="text-danger">
-                    Select an eligible commission plan.
-                  </mat-error>
-                }
-              </mat-form-field>
-            }
-            @if (selectedCommissionPlan; as plan) {
-              @if (usesPercentageCalculation) {
-                <div class="row mx-0">
-                  <div class="col-sm-6 px-2">
-                    <mat-label class="form-label">{{ calculationMethodLabel(plan.calculationMethod) }} basis <span class="text-danger">*</span></mat-label>
-                    <mat-form-field appearance="outline" class="form-input w-100">
-                      <span matTextPrefix class="text-muted me-2">{{ 0 | regionalCurrencySymbol }}</span>
-                      <input type="number" min="0.01" matInput placeholder="Enter calculation basis" formControlName="calculationBasis">
-                      @if (form.controls.calculationBasis.hasError('required')) {
-                        <mat-error class="text-danger">Enter the calculation basis.</mat-error>
-                      }
-                      @if (form.controls.calculationBasis.hasError('min')) {
-                        <mat-error class="text-danger">Enter an amount greater than zero.</mat-error>
-                      }
-                    </mat-form-field>
-                  </div>
-                  <div class="col-sm-6 px-2">
-                    <mat-label class="form-label">Commission rate</mat-label>
-                    <mat-form-field appearance="outline" class="form-input w-100">
-                      <input type="number" matInput [value]="plan.rate ?? 0">
-                      <span matTextSuffix class="text-muted ms-2">%</span>
-                    </mat-form-field>
-                  </div>
-                </div>
-              }
-              @if (!usesPercentageCalculation) {
-                <div class="row mx-0">
-                  <div class="col-sm-6 px-2">
-                    <mat-label class="form-label">{{ plan.calculationMethod === 'FIXED_PER_TRANSACTION' ? 'Amount per transaction' : 'Commission amount' }}</mat-label>
-                    <mat-form-field appearance="outline" class="form-input w-100">
-                      <span matTextPrefix class="text-muted me-2">{{ 0 | regionalCurrencySymbol }}</span>
-                      <input type="number" matInput [value]="plan.amount ?? 0">
-                    </mat-form-field>
-                  </div>
-                </div>
-              }
-            }
-          </div>
-        </div>
-      </div>
-    </div>
 
-    @if (selectedCommissionPlan; as selectedPlan) {
-      <div>
-        @if (estimatedCommissionAmount !== null) {
-          <div class="w-100 salary-box mb-4">
-            <p class="fs-10 text-muted my-0 fw-300">Estimated commission amount</p>
-            <h3 class="my-1">{{ estimatedCommissionAmount | regionalCurrency:'1.2-2' }}</h3>
-            @if (usesPercentageCalculation) {
-              <p class="fs-10 text-muted mb-0">Calculation basis × {{ selectedPlan.rate }}% rate.</p>
-            }
-            @if (!usesPercentageCalculation) {
-              <p class="fs-10 text-muted mb-0">Amount is set by the selected commission plan.</p>
-            }
+        @if (selectedEmployee; as employee) {
+          <div class="col-sm-4 px-2 mb-3">
+            <p class="text-dark fw-500">Employee No.</p>
+            <p class="text-muted my-0">{{ employee.employeeNo }}</p>
+          </div>
+          <div class="col-sm-8 px-2 mb-3">
+            <p class="text-dark fw-500">Employee Name</p>
+            <p class="text-muted my-0">{{ employee.name }}</p>
+          </div>
+          <div class="col-sm-4 px-2 mb-3">
+            <p class="text-dark fw-500">Department</p>
+            <p class="text-muted my-0">{{ employee.department.name }}</p>
+          </div>
+          <div class="col-sm-8 px-2 mb-3">
+            <p class="text-dark fw-500">Position</p>
+            <p class="text-muted my-0">{{ employee.position.title }}</p>
           </div>
         }
       </div>
-    }
+    </div>
+  </div>
 
-    <h4 class="text-primary">Other</h4>
+  @if (selectedEmployee) {
+    <h4 class="text-primary">Commission Details</h4>
     <div class="card mb-4">
       <div class="card-body">
         <div class="row mx-0">
-          <div class="col-sm-4 px-2">
-            <mat-label class="form-label">Reference / transaction ID</mat-label>
+          <div class="col-sm-6 px-2">
+            <mat-label class="form-label">Payment Mode <span class="text-danger">*</span></mat-label>
             <mat-form-field appearance="outline" class="form-input w-100">
-              <input
-                type="text"
-                matInput
-                placeholder="Enter Reference / transaction ID"
-                formControlName="referenceId">
+              <mat-select placeholder="Select payment mode" formControlName="paymentMode">
+                @for (mode of paymentModes; track mode.value) {
+                  <mat-option [value]="mode.value">{{ mode.label }}</mat-option>
+                }
+              </mat-select>
+              @if (form.controls.paymentMode.hasError('required') && form.controls.paymentMode.touched) {
+                <mat-error class="text-danger">Select a payment mode.</mat-error>
+              }
             </mat-form-field>
           </div>
+
           <div class="col-sm-12 px-2">
+            <mat-label class="form-label">Description <span class="text-danger">*</span></mat-label>
+            <mat-form-field appearance="outline" class="form-input w-100">
+              <textarea matInput rows="3" placeholder="Describe this commission payment" formControlName="description"></textarea>
+              @if (form.controls.description.hasError('required') && form.controls.description.touched) {
+                <mat-error class="text-danger">Enter a description.</mat-error>
+              }
+            </mat-form-field>
+          </div>
+
+          <div class="col-sm-6 px-2">
+            <mat-label class="form-label">Reference</mat-label>
+            <mat-form-field appearance="outline" class="form-input w-100">
+              <input matInput placeholder="Enter reference" formControlName="reference">
+            </mat-form-field>
+          </div>
+
+          <div class="col-sm-6 px-2">
             <mat-label class="form-label">Notes</mat-label>
             <mat-form-field appearance="outline" class="form-input w-100">
-              <textarea matInput rows="4" placeholder="Enter notes" formControlName="notes"></textarea>
+              <input matInput placeholder="Enter notes" formControlName="notes">
+            </mat-form-field>
+          </div>
+
+          <div class="col-sm-6 px-2">
+            <mat-label class="form-label">Effective From <span class="text-danger">*</span></mat-label>
+            <mat-form-field appearance="outline" class="form-input w-100">
+              <input matInput [matDatepicker]="effectiveFromPicker" placeholder="Select start date" formControlName="effectiveFrom">
+              <mat-datepicker-toggle matSuffix [for]="effectiveFromPicker"></mat-datepicker-toggle>
+              <mat-datepicker #effectiveFromPicker></mat-datepicker>
+              @if (form.controls.effectiveFrom.hasError('required') && form.controls.effectiveFrom.touched) {
+                <mat-error class="text-danger">Select an effective start date.</mat-error>
+              }
+            </mat-form-field>
+          </div>
+
+          <div class="col-sm-6 px-2">
+            <mat-label class="form-label">Effective To</mat-label>
+            <mat-form-field appearance="outline" class="form-input w-100">
+              <input matInput [matDatepicker]="effectiveToPicker" placeholder="Select end date" formControlName="effectiveTo">
+              <mat-datepicker-toggle matSuffix [for]="effectiveToPicker"></mat-datepicker-toggle>
+              <mat-datepicker #effectiveToPicker></mat-datepicker>
             </mat-form-field>
           </div>
         </div>
       </div>
     </div>
   }
-<!-- 
-  @if (selectedEmployee) {
-    <h4 class="text-primary">Commission Plans<span class="text-danger">*</span></h4>
-    <div class="card mb-4">
-      <div class="card-body">
-        <div class="row mx-0">
-          <div class="col-sm-12 px-2">
-            @if (availableCommissionPlans.length === 0) {
-              <p class="text-muted mb-0">
-                No commission plans are configured for this employee's department, position, or employee eligibility.
-              </p>
-            }
-            @if (availableCommissionPlans.length > 0) {
-              <mat-label class="form-label">Available plans <span class="text-danger">*</span></mat-label>
-              <mat-form-field appearance="outline" class="form-input w-100">
-                <mat-select placeholder="Select a commission plan" formControlName="commissionSettingCode"
-                  (selectionChange)="onCommissionPlanChange()">
-                  @for (plan of availableCommissionPlans; track plan) {
-                    <mat-option [value]="plan.code">
-                      {{ plan.name }} ({{ plan.code }})
-                    </mat-option>
-                  }
-                </mat-select>
-                @if (form.controls.commissionSettingCode.hasError('required')) {
-                  <mat-error class="text-danger">
-                    Select an eligible commission plan.
-                  </mat-error>
-                }
-              </mat-form-field>
-            }
-            @if (selectedCommissionPlan; as plan) {
-              <p class="text-muted mb-3">
-                {{ calculationMethodLabel(plan.calculationMethod) }} · {{ calculationFrequencyLabel(plan.calculationFrequency) }}
-              </p>
-              @if (usesPercentageCalculation) {
-                <div class="row mx-0">
-                  <div class="col-sm-6 px-2">
-                    <mat-label class="form-label">{{ calculationMethodLabel(plan.calculationMethod) }} basis <span class="text-danger">*</span></mat-label>
-                    <mat-form-field appearance="outline" class="form-input w-100">
-                      <span matTextPrefix class="text-muted me-2">{{ 0 | regionalCurrencySymbol }}</span>
-                      <input type="number" min="0.01" matInput placeholder="Enter calculation basis" formControlName="calculationBasis">
-                      @if (form.controls.calculationBasis.hasError('required')) {
-                        <mat-error class="text-danger">Enter the calculation basis.</mat-error>
-                      }
-                      @if (form.controls.calculationBasis.hasError('min')) {
-                        <mat-error class="text-danger">Enter an amount greater than zero.</mat-error>
-                      }
-                    </mat-form-field>
-                  </div>
-                  <div class="col-sm-6 px-2">
-                    <mat-label class="form-label">Commission rate</mat-label>
-                    <mat-form-field appearance="outline" class="form-input w-100">
-                      <input type="number" matInput [value]="plan.rate ?? 0">
-                      <span matTextSuffix class="text-muted ms-2">%</span>
-                    </mat-form-field>
-                  </div>
-                </div>
-              }
-              @if (!usesPercentageCalculation) {
-                <div class="row mx-0">
-                  <div class="col-sm-6 px-2">
-                    <mat-label class="form-label">{{ plan.calculationMethod === 'FIXED_PER_TRANSACTION' ? 'Amount per transaction' : 'Commission amount' }}</mat-label>
-                    <mat-form-field appearance="outline" class="form-input w-100">
-                      <span matTextPrefix class="text-muted me-2">{{ 0 | regionalCurrencySymbol }}</span>
-                      <input type="number" matInput [value]="plan.amount ?? 0">
-                    </mat-form-field>
-                  </div>
-                </div>
-              }
-            }
-            @if (submitted && form.valid) {
-              <p class="text-success mb-0">
-                Commission record saved for {{ selectedEmployee.name }}.
-              </p>
-            }
-          </div>
-        </div>
-      </div>
-    </div>
-    @if (selectedCommissionPlan; as selectedPlan) {
-      <div>
-        @if (estimatedCommissionAmount !== null) {
-          <div class="w-100 salary-box mb-4">
-            <p class="fs-10 text-muted my-0 fw-300">Estimated commission amount</p>
-            <h3 class="my-1">{{ estimatedCommissionAmount | regionalCurrency:'1.2-2' }}</h3>
-            @if (usesPercentageCalculation) {
-              <p class="fs-10 text-muted mb-0">Calculation basis × {{ selectedPlan.rate }}% rate.</p>
-            }
-            @if (!usesPercentageCalculation) {
-              <p class="fs-10 text-muted mb-0">Amount is set by the selected commission plan.</p>
-            }
-          </div>
-        }
-      </div>
-    }
-    <h4 class="text-primary">Other</h4>
-    <div class="card mb-4">
-      <div class="card-body">
-        <div class="row mx-0">
-          <div class="col-sm-4 px-2">
-            <mat-label class="form-label">Reference / transaction ID</mat-label>
-            <mat-form-field appearance="outline" class="form-input w-100">
-              <input
-                type="text"
-                matInput
-                placeholder="Enter Reference / transaction ID"
-                formControlName="referenceId">
-            </mat-form-field>
-          </div>
-          <div class="col-sm-12 px-2">
-            <mat-label class="form-label">Notes</mat-label>
-            <mat-form-field appearance="outline" class="form-input w-100">
-              <textarea matInput rows="4" placeholder="Enter notes" formControlName="notes"></textarea>
-            </mat-form-field>
-          </div>
-        </div>
-      </div>
-    </div>
-  } -->
 
   <div class="d-flex align-items-center justify-content-end gap-3">
-    <button type="submit" mat-flat-button color="primary">Save Commission Plans</button>
+    <button type="submit" mat-flat-button color="primary" [disabled]="submitting">
+      {{ submitting ? 'Saving...' : 'Save Commission' }}
+    </button>
   </div>
 </form>
