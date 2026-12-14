@@ -70,19 +70,19 @@ export class CommissionDetailDialogComponent {
   }
 
   
-  decide(status: any, id: any) {
+  decide(status: 'APPROVE' | 'REJECT', id: string) {
     const value = {
       decision: status,
       comment: this.decisionComment
     }
     this.apiService.commissionDecision(id, value).subscribe({
-      next: (response) => {
+      next: () => {
         this.toastService.show({
         title: 'Success',
-        message: 'Leave has been ' + status.toLowerCase(),
+        message: 'Commission has been ' + (status === 'APPROVE' ? 'approved.' : 'rejected.'),
         icon: 'success'
       });
-        console.log("response", response)
+        this.closed.emit();
       },
       error: (error) => {
         this.toastService.show({

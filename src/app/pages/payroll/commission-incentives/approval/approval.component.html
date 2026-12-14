@@ -6,100 +6,117 @@
 </div>
 
 @if (loading) {
-  <div class="row my-4"><div class="col-12 px-2">
-    <app-skeleton-loader [rows]="0" [columns]="0" [summaryCards]="2"></app-skeleton-loader>
-  </div></div>
+  <div class="row my-4">
+    <div class="col-12 px-2">
+      <app-skeleton-loader [rows]="0" [columns]="0" [summaryCards]="2"></app-skeleton-loader>
+    </div>
+  </div>
 } @else {
-<div class="row my-4">
-  <div class="col-sm-3 px-2">
-    <div class="card h-100">
-      <div class="card-body d-flex align-items-center justify-content-between">
-        <div>
-          <p class="fs-12 text-muted mb-1">Pending Records</p>
-          <h3 class="mb-0">{{ pendingRecords.length }}</h3>
+  <div class="row my-4">
+    <div class="col-sm-3 px-2">
+      <div class="card h-100">
+        <div class="card-body d-flex align-items-center justify-content-between">
+          <div>
+            <p class="fs-12 text-muted mb-1">Pending Records</p>
+            <h3 class="mb-0">{{ meta.total ?? pendingCommissions.length }}</h3>
+          </div>
+          <div class="text-warning bg-light-warning text-end icon"><tabler-icon icon="hourglass-empty"></tabler-icon></div>
         </div>
-        <div class="text-warning bg-light-warning text-end icon"><tabler-icon icon="hourglass-empty"></tabler-icon></div>
+      </div>
+    </div>
+    <div class="col-sm-3 px-2">
+      <div class="card h-100">
+        <div class="card-body d-flex align-items-center justify-content-between">
+          <div>
+            <p class="fs-12 text-muted mb-1">Pending Amount</p>
+            <h3 class="mb-0"><span class="text-muted fw-400 fs-12">{{ 0 | regionalCurrencySymbol }}</span> {{ pendingAmount | regionalCurrency:'1.2-2' }}</h3>
+          </div>
+          <div class="text-primary bg-light-primary text-end icon"><tabler-icon icon="cash"></tabler-icon></div>
+        </div>
       </div>
     </div>
   </div>
-  <div class="col-sm-3 px-2">
-    <div class="card h-100">
-      <div class="card-body d-flex align-items-center justify-content-between">
-        <div>
-          <p class="fs-12 text-muted mb-1">Pending Amount</p>
-          <h3 class="mb-0"><span class="text-muted fw-400 fs-12">{{ 0 | regionalCurrencySymbol }}</span> {{ pendingAmount | regionalCurrency:'1.2-2' }}</h3>
-        </div>
-        <div class="text-primary bg-light-primary text-end icon"><tabler-icon icon="cash"></tabler-icon></div>
-      </div>
-    </div>
-  </div>
-</div>
 }
 
 <div class="row">
   <div class="col-sm-12 px-2">
     <div class="card">
       <div class="card-header mb-3">
-        <h6 class="fs-14 fw-400 text-muted my-0">
-          <span class="fw-550 text-primary">Pending ({{ pendingRecords.length }})</span>
-        </h6>
+        <div class="d-flex justify-content-between align-items-center">
+          <h6 class="fs-14 fw-400 text-muted my-0">
+            <span class="fw-550 text-primary">Pending ({{ meta.total ?? pendingCommissions.length }})</span>
+          </h6>
+          <button mat-flat-button color="primary-outline" class="btn-sm" (click)="resetFilter()">
+            <tabler-icon icon="x" [size]="16"></tabler-icon> Clear
+          </button>
+        </div>
       </div>
       <div class="card-body">
-        <div class="table-responsive">
+        <div class="table-responsive" matSort>
           @if (loading) {
             <app-skeleton-loader [rows]="6" [columns]="7"></app-skeleton-loader>
           } @else {
-<table class="table no-wrap w-100 text-left">
-            <thead>
-              <tr>
-                <th class="text-dark">Record ID</th>
-                <th class="text-dark">Employee</th>
-                <th class="text-dark">Commission Plan</th>
-                <th class="text-dark">Amount</th>
-                <th class="text-dark">Date</th>
-                <th class="text-dark">Status</th>
-                <th class="text-dark">Action</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (record of pendingRecords; track record) {
+            <table class="table no-wrap w-100 text-left">
+              <thead>
                 <tr>
-                  <td class="text-muted"><a href="javascript:void(0)" (click)="openDetails(record)">{{ record.id }}</a>
-                </td>
-                <td>
-                  <div class="text-dark fw-500">{{ record.employeeName }}</div>
-                  <p class="text-muted fs-10 fw-300 my-0">{{ record.employeeId }}</p>
-                </td>
-                <td>
-                  <div class="text-dark">{{ record.planName }}</div>
-                  <p class="text-muted fs-10 fw-300 my-0">{{ record.payrollEarningCode }}</p>
-                </td>
-                <td class="text-dark fw-500">{{ record.amount | regionalCurrency:'1.2-2' }}</td>
-                <td class="text-muted">{{ record.createdDate | regionalDate:'dd/MM/yyyy' }}</td>
-                <td><span [ngClass]="statusClass(record.status)">{{ statusLabel(record.status) }}</span></td>
-                <td>
-                  <button type="button" class="text-muted action-btn" mat-icon-button
-                    [attr.aria-label]="'View pending commission ' + record.id" (click)="openDetails(record)">
-                    <tabler-icon icon="eye"></tabler-icon>
-                  </button>
-                </td>
-              </tr>
-            }
-            @if (pendingRecords.length === 0) {
-              <tr>
-                <td colspan="7" class="text-center text-muted py-4">There are no pending commission records to review.</td>
-              </tr>
-            }
-          </tbody>
-        </table>
+                  <th class="text-dark" mat-sort-header="id">Record ID</th>
+                  <th class="text-dark" mat-sort-header="employeeName">Employee</th>
+                  <th class="text-dark" mat-sort-header="paymentMode">Payment Mode</th>
+                  <th class="text-dark" mat-sort-header="amount">Amount</th>
+                  <th class="text-dark" mat-sort-header="effectiveFrom">Effective Period</th>
+                  <th class="text-dark" mat-sort-header="status">Status</th>
+                  <th class="text-dark">Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (commission of pendingCommissions; track commission.id) {
+                  <tr>
+                    <td class="text-muted">{{ commission.id }}</td>
+                    <td>
+                      <div class="text-dark fw-500">{{ commission.employee?.name || commission.employeeName || commission.employeeId }}</div>
+                      <p class="text-muted fs-10 fw-300 my-0">{{ commission.employee?.employeeNo || commission.employeeNo || commission.employeeId }}</p>
+                    </td>
+                    <td>
+                      <p class="text-muted">{{ paymentModeLabel(commission.paymentMode) }}</p>
+                    </td>
+                    <td class="text-dark fw-500">{{ commission.amount | regionalCurrency:'1.2-2' }}</td>
+                    <td class="text-muted">
+                      @if (commission.effectiveFrom) {
+                        {{ commission.effectiveFrom | regionalDate:'dd/MM/yyyy' }}
+                        @if (commission.effectiveTo) { – {{ commission.effectiveTo | regionalDate:'dd/MM/yyyy' }} }
+                      } @else {
+                        {{ (commission.commissionDate || commission.createdDate) | regionalDate:'dd/MM/yyyy' }}
+                      }
+                    </td>
+                    <td><span [ngClass]="statusClass(commission.status)">{{ statusLabel(commission.status) }}</span></td>
+                    <td>
+                      <button type="button" class="text-muted action-btn" mat-icon-button
+                        [attr.aria-label]="'Review commission ' + commission.id" (click)="openDetails(commission)">
+                        <tabler-icon icon="eye"></tabler-icon>
+                      </button>
+                    </td>
+                  </tr>
+                } @empty {
+                  <tr>
+                    <td colspan="7" class="text-center text-muted py-4">There are no pending commission records to review.</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
           }
+          <mat-paginator
+            [length]="meta.total ?? pendingCommissions.length"
+            [pageSize]="meta.pageSize"
+            [pageSizeOptions]="[5, 10, 20]"
+            showFirstLastButtons>
+          </mat-paginator>
+        </div>
       </div>
     </div>
   </div>
 </div>
-</div>
 
-@if (selectedRecord; as commission) {
+@if (selectedCommission; as commission) {
   <app-commission-detail-dialog
     [commission]="commission"
     [showDecisionActions]="commission.status === 'PENDING'"

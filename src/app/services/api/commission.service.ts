@@ -43,6 +43,19 @@ export class CommissionApiService {
     });
   }
 
+  getAllCommissionRecordsPending(searchTerms: any): Observable<any> {
+    const params: any = Object.fromEntries(
+      Object.entries(searchTerms || {}).filter(
+        ([key, value]) =>
+          value !== '' && value !== null && value !== undefined
+      ));
+
+    return this.http.get(environment.apiURL + '/commission/records/pending', {
+      headers: this.getHeaders(),
+      params,
+    });
+  }
+
   createCommissionRecord(data: any): Observable<any> {
     return this.http.post(environment.apiURL + '/commission/records', data, {
       headers: this.getHeaders(),
