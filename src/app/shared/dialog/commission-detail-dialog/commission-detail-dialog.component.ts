@@ -15,7 +15,7 @@ import { ToastService } from '../../components/toast/toast.service';
   templateUrl: './commission-detail-dialog.component.html',
 })
 export class CommissionDetailDialogComponent {
-  @Input({ required: true }) record!: CommissionPayrollRecord;
+  @Input({ required: true }) commission!: CommissionPayrollRecord;
   @Input() showDecisionActions = false;
   @Output() closed = new EventEmitter<void>();
   @Output() decisionMade = new EventEmitter<{ status: 'Approved' | 'Rejected'; comment: string }>();
@@ -27,13 +27,13 @@ export class CommissionDetailDialogComponent {
   ) {}
   get employee() {
     const employee = employees.find(employee =>
-      employee.employeeNo === this.record.employeeId || employee.id === this.record.employeeId
+      employee.employeeNo === this.commission.employeeId || employee.id === this.commission.employeeId
     );
     return {
-      name: this.record.employee?.name || this.record.employeeName || employee?.name || this.record.employeeId,
-      employeeNo: this.record.employee?.employeeNo || this.record.employeeNo || employee?.employeeNo || this.record.employeeId,
-      department: this.record.employee?.department.name || employee?.department || '-',
-      position: this.record.employee?.position.title || employee?.position || '-',
+      name: this.commission.employee?.name || this.commission.employeeName || employee?.name || this.commission.employeeId,
+      employeeNo: this.commission.employee?.employeeNo || this.commission.employeeNo || employee?.employeeNo || this.commission.employeeId,
+      department: this.commission.employee?.department.name || employee?.department || '-',
+      position: this.commission.employee?.position.title || employee?.position || '-',
       contactNo: employee?.contactNo || '-',
       nricPassportNo: employee?.nricPassportNo || '-'
     };
@@ -47,7 +47,7 @@ export class CommissionDetailDialogComponent {
       CANCELLED: 'Cancelled',
       PAID: 'Paid'
     };
-    return labels[this.record.status];
+    return labels[this.commission.status];
   }
 
   get statusClass(): string {
@@ -58,11 +58,11 @@ export class CommissionDetailDialogComponent {
       CANCELLED: 'bg-light-disabled text-dark',
       PAID: 'bg-light-success text-success'
     };
-    return classes[this.record.status];
+    return classes[this.commission.status];
   }
 
   get paymentModeLabel(): string {
-    return this.record.paymentMode === 'RECURRING' ? 'Recurring' : 'One time';
+    return this.commission.paymentMode === 'RECURRING' ? 'Recurring' : 'One time';
   }
 
   close() {
@@ -79,7 +79,7 @@ export class CommissionDetailDialogComponent {
       next: (response) => {
         this.toastService.show({
         title: 'Success',
-        message: 'Commission has been ' + status.toLowerCase(),
+        message: 'Leave has been ' + status.toLowerCase(),
         icon: 'success'
       });
         console.log("response", response)

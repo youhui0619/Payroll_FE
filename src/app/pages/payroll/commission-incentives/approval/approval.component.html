@@ -99,10 +99,10 @@
 </div>
 </div>
 
-@if (selectedRecord; as record) {
+@if (selectedRecord; as commission) {
   <app-commission-detail-dialog
-    [record]="record"
-    [showDecisionActions]="record.status === 'PENDING'"
+    [commission]="commission"
+    [showDecisionActions]="commission.status === 'PENDING'"
     (closed)="closeDetails()">
   </app-commission-detail-dialog>
 }

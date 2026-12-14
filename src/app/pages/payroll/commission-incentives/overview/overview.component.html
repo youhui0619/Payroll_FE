@@ -82,29 +82,29 @@
             </thead>
             <tbody>
 
-              @for (record of commissionList.data; track record) {
+              @for (commission of commissionList.data; track commission) {
                 <tr>
                   <td class="text-muted">
-                    <a href="javascript:void(0)">{{ record.id }}</a></td>
+                    <a href="javascript:void(0)">{{ commission.id }}</a></td>
                     <td>
-                      <div class="text-dark fw-500">{{ record.employee?.name || record.employeeName || record.employeeId }}</div>
-                      <p class="text-muted fs-10 fw-300 my-0">{{ record.employee?.employeeNo || record.employeeNo || record.employeeId }}</p>
+                      <div class="text-dark fw-500">{{ commission.employee?.name || commission.employeeName || commission.employeeId }}</div>
+                      <p class="text-muted fs-10 fw-300 my-0">{{ commission.employee?.employeeNo || commission.employeeNo || commission.employeeId }}</p>
                     </td>
                     <td>
-                      <p class="text-muted">{{ paymentModeLabel(record.paymentMode) }}</p>
+                      <p class="text-muted">{{ paymentModeLabel(commission.paymentMode) }}</p>
                     </td>
-                    <td class="text-muted">{{ record.amount | regionalCurrency:'1.2-2' }}</td>
+                    <td class="text-muted">{{ commission.amount | regionalCurrency:'1.2-2' }}</td>
                     <td class="text-muted">
-                      @if (record.effectiveFrom) {
-                        {{ record.effectiveFrom | regionalDate:'dd/MM/yyyy' }}
-                        @if (record.effectiveTo) { – {{ record.effectiveTo | regionalDate:'dd/MM/yyyy' }} }
+                      @if (commission.effectiveFrom) {
+                        {{ commission.effectiveFrom | regionalDate:'dd/MM/yyyy' }}
+                        @if (commission.effectiveTo) { – {{ commission.effectiveTo | regionalDate:'dd/MM/yyyy' }} }
                       } @else {
-                        {{ (record.commissionDate || record.createdDate) | regionalDate:'dd/MM/yyyy' }}
+                        {{ (commission.commissionDate || commission.createdDate) | regionalDate:'dd/MM/yyyy' }}
                       }
                     </td>
-                    <td><span [ngClass]="getStatusClass(record.status)" class="chip">{{ statusLabel(record.status) }}</span></td>
+                    <td><span [ngClass]="getStatusClass(commission.status)" class="chip">{{ statusLabel(commission.status) }}</span></td>
                     <td>
-                      <button type="button" class="text-muted action-btn" mat-icon-button (click)="openCommissionDetailDialog(record.id)">
+                      <button type="button" class="text-muted action-btn" mat-icon-button (click)="openCommissionDetailDialog(commission.id)">
                         <tabler-icon icon="eye"></tabler-icon>
                       </button>
                     </td>
@@ -130,10 +130,10 @@
     </div>
   </div>
 
-  @if (selectedCommission; as record) {
+  @if (selectedCommission; as commission) {
     <app-commission-detail-dialog
-      [record]="record"
-      [showDecisionActions]="record.status === 'PENDING'"
+      [commission]="commission"
+      [showDecisionActions]="commission.status === 'PENDING'"
       (closed)="closeDetails()">
     </app-commission-detail-dialog>
   }

@@ -3,10 +3,10 @@
     <header class="dialog-header">
       <div class="dialog-heading">
         <div class="title-line">
-          <h2 id="commission-dialog-title">{{ record.description || record.planName || 'Commission record' }}</h2>
+          <h2 id="commission-dialog-title">{{ commission.description || commission.planName || 'Commission record' }}</h2>
           <span class="badge fw-400" [ngClass]="statusClass">{{ statusLabel | titlecase }}</span>
         </div>
-        <p class="dialog-subtitle my-0 fw-300 text-muted">Commission record · {{ record.id }}</p>
+        <p class="dialog-subtitle my-0 fw-300 text-muted">Commission record · {{ commission.id }}</p>
       </div>
       <button type="button" class="close-button" aria-label="Close dialog" (click)="close()">&times;</button>
     </header>
@@ -27,14 +27,14 @@
       <section class="section-block">
         <div class="section-heading"><h4 class="text-primary mb-0">Commission details</h4></div>
         <div class="detail-grid">
-          <div><p class="text-muted fs-10 fs-300 my-0">Record ID</p><p class="text-dark my-0 fw-500">{{ record.id }}</p></div>
+          <div><p class="text-muted fs-10 fs-300 my-0">Commission ID</p><p class="text-dark my-0 fw-500">{{ commission.id }}</p></div>
           <div><p class="text-muted fs-10 fs-300 my-0">Payment mode</p><p class="text-dark my-0 fw-500">{{ paymentModeLabel }}</p></div>
-          <div><p class="text-muted fs-10 fs-300 my-0">Commission amount</p><p class="text-dark my-0 fw-500">{{ record.amount | regionalCurrency:'1.2-2' }}</p></div>
-          <div><p class="text-muted fs-10 fs-300 my-0">Reference</p><p class="text-dark my-0 fw-500">{{ record.referenceId || '-' }}</p></div>
-          <div><p class="text-muted fs-10 fs-300 my-0">Effective from</p><p class="text-dark my-0 fw-500">{{ record.effectiveFrom ? (record.effectiveFrom | regionalDate:'dd/MM/yyyy') : '-' }}</p></div>
-          <div><p class="text-muted fs-10 fs-300 my-0">Effective to</p><p class="text-dark my-0 fw-500">{{ record.effectiveTo ? (record.effectiveTo | regionalDate:'dd/MM/yyyy') : '-' }}</p></div>
-          <div class="detail-full-width"><p class="text-muted fs-10 fs-300 my-0">Description</p><p class="text-dark my-0 fw-500">{{ record.description || record.planName || '-' }}</p></div>
-          <div class="detail-full-width"><p class="text-muted fs-10 fs-300 my-0">Notes</p><p class="text-dark my-0 fw-500">{{ record.notes || '-' }}</p></div>
+          <div><p class="text-muted fs-10 fs-300 my-0">Commission amount</p><p class="text-dark my-0 fw-500">{{ commission.amount | regionalCurrency:'1.2-2' }}</p></div>
+          <div><p class="text-muted fs-10 fs-300 my-0">Reference</p><p class="text-dark my-0 fw-500">{{ commission.referenceId || '-' }}</p></div>
+          <div><p class="text-muted fs-10 fs-300 my-0">Effective from</p><p class="text-dark my-0 fw-500">{{ commission.effectiveFrom ? (commission.effectiveFrom | regionalDate:'dd/MM/yyyy') : '-' }}</p></div>
+          <div><p class="text-muted fs-10 fs-300 my-0">Effective to</p><p class="text-dark my-0 fw-500">{{ commission.effectiveTo ? (commission.effectiveTo | regionalDate:'dd/MM/yyyy') : '-' }}</p></div>
+          <div class="detail-full-width"><p class="text-muted fs-10 fs-300 my-0">Description</p><p class="text-dark my-0 fw-500">{{ commission.description || commission.planName || '-' }}</p></div>
+          <div class="detail-full-width"><p class="text-muted fs-10 fs-300 my-0">Notes</p><p class="text-dark my-0 fw-500">{{ commission.notes || '-' }}</p></div>
         </div>
       </section>
 
@@ -45,19 +45,19 @@
         <div class="detail-grid">
           <div>
             <p class="text-muted fs-10 fs-300 my-0">Approved by</p>
-            <p class="text-dark my-0 fw-500">{{ record.approval?.approver || record.approvedBy || '-' }}</p>
+            <p class="text-dark my-0 fw-500">{{ commission.approval?.approver || commission.approvedBy || '-' }}</p>
           </div>
           <div>
             <p class="text-muted fs-10 fs-300 my-0">Status</p>
-            <p class="text-dark my-0 fw-500">{{ record.status | titlecase }}</p>
+            <p class="text-dark my-0 fw-500">{{ commission.status | titlecase }}</p>
           </div>
           <div>
             <p class="text-muted fs-10 fs-300 my-0">Approved date</p>
-            <p class="text-dark my-0 fw-500">{{ (record.approval?.approvedDate || record.approvedAt) ? ((record.approval?.approvedDate || record.approvedAt) | regionalDate: 'shortDate') : '-' }}</p>
+            <p class="text-dark my-0 fw-500">{{ (commission.approval?.approvedDate || commission.approvedAt) ? ((commission.approval?.approvedDate || commission.approvedAt) | regionalDate: 'shortDate') : '-' }}</p>
           </div>
           <div class="detail-full-width">
             <p class="text-muted fs-10 fs-300 my-0">Comments</p>
-            <p class="text-dark my-0 fw-500">{{ record.approval?.comments || record.approvalComment || '-' }}</p>
+            <p class="text-dark my-0 fw-500">{{ commission.approval?.comments || commission.approvalComment || '-' }}</p>
           </div>
         </div>
       </section>
@@ -77,11 +77,11 @@
             </mat-form-field>
           </div>
           <div class="decision-actions">
-            <button type="button" class="decision-button reject-button" (click)="decide('REJECT', record.id)">
-              <tabler-icon icon="x" [size]="16"></tabler-icon>record
+            <button type="button" class="decision-button reject-button" (click)="decide('REJECT', commission.id)">
+              <tabler-icon icon="x" [size]="16"></tabler-icon>
               Reject
             </button>
-            <button type="button" class="decision-button approve-button" (click)="decide('APPROVE', record.id)" [disabled]="!decisionComment.trim()">
+            <button type="button" class="decision-button approve-button" (click)="decide('APPROVE', commission.id)" [disabled]="!decisionComment.trim()">
               <tabler-icon icon="check" [size]="16"></tabler-icon>
               Approve
             </button>
@@ -93,7 +93,7 @@
           <div class="d-flex justify-content-between align-items-center">
             <div>
               <p class="my-0 text-muted fs-12 fw-300">Commission Amount ({{ 0 | regionalCurrencySymbol }})</p>
-              <h2>{{ record.amount | regionalNumber:'1.2-2' }}</h2>
+              <h2>{{ commission.amount | regionalNumber:'1.2-2' }}</h2>
             </div>
             <button type="button" mat-flat-button color="primary" class="download-button">
               <tabler-icon icon="download" [size]="16"></tabler-icon>
