@@ -3,17 +3,6 @@
   <div class="card mb-4">
     <div class="card-body">
       <div class="row mx-0">
-        <div class="col-sm-4 px-2">
-          <mat-label class="form-label">Commission Date <span class="text-danger">*</span></mat-label>
-          <mat-form-field appearance="outline" class="form-input w-100">
-            <input matInput [matDatepicker]="commissionDatePicker" placeholder="Select commission date" formControlName="commissionDate">
-            <mat-datepicker-toggle matSuffix [for]="commissionDatePicker"></mat-datepicker-toggle>
-            <mat-datepicker #commissionDatePicker></mat-datepicker>
-            @if (form.controls.commissionDate.hasError('required') && form.controls.commissionDate.touched) {
-              <mat-error class="text-danger">Select a commission date.</mat-error>
-            }
-          </mat-form-field>
-        </div>
         <div class="col-sm-12 px-2">
           <mat-label class="form-label">Employee <span class="text-danger">*</span></mat-label>
           <mat-form-field appearance="outline" class="form-input w-100">
@@ -65,7 +54,7 @@
           <div class="col-sm-6 px-2">
             <mat-label class="form-label">Payment Mode <span class="text-danger">*</span></mat-label>
             <mat-form-field appearance="outline" class="form-input w-100">
-              <mat-select placeholder="Select payment mode" formControlName="paymentMode">
+              <mat-select placeholder="Select payment mode" formControlName="paymentMode" (selectionChange)="onPaymentModeChange()">
                 @for (mode of paymentModes; track mode.value) {
                   <mat-option [value]="mode.value">{{ mode.label }}</mat-option>
                 }
@@ -89,37 +78,53 @@
           <div class="col-sm-6 px-2">
             <mat-label class="form-label">Reference</mat-label>
             <mat-form-field appearance="outline" class="form-input w-100">
-              <input matInput placeholder="Enter reference" formControlName="reference">
+              <input matInput placeholder="Enter reference" formControlName="referenceId">
             </mat-form-field>
           </div>
 
           <div class="col-sm-6 px-2">
-            <mat-label class="form-label">Notes</mat-label>
+            <mat-label class="form-label">Amount</mat-label>
             <mat-form-field appearance="outline" class="form-input w-100">
-              <input matInput placeholder="Enter notes" formControlName="notes">
-            </mat-form-field>
-          </div>
-
-          <div class="col-sm-6 px-2">
-            <mat-label class="form-label">Effective From <span class="text-danger">*</span></mat-label>
-            <mat-form-field appearance="outline" class="form-input w-100">
-              <input matInput [matDatepicker]="effectiveFromPicker" placeholder="Select start date" formControlName="effectiveFrom">
-              <mat-datepicker-toggle matSuffix [for]="effectiveFromPicker"></mat-datepicker-toggle>
-              <mat-datepicker #effectiveFromPicker></mat-datepicker>
-              @if (form.controls.effectiveFrom.hasError('required') && form.controls.effectiveFrom.touched) {
-                <mat-error class="text-danger">Select an effective start date.</mat-error>
+              <span matTextPrefix class="text-muted me-2">{{ 0 | regionalCurrencySymbol }}</span>
+              <input
+                type="number"
+                matInput
+                placeholder="Enter amount"
+                formControlName="amount">
+              @if (form.controls.amount.hasError('required') && form.controls.amount.touched) {
+                <mat-error class="text-danger">Enter a commission amount.</mat-error>
+              }
+              @if (form.controls.amount.hasError('min') && form.controls.amount.touched) {
+                <mat-error class="text-danger">Enter an amount greater than zero.</mat-error>
               }
             </mat-form-field>
           </div>
 
-          <div class="col-sm-6 px-2">
-            <mat-label class="form-label">Effective To</mat-label>
-            <mat-form-field appearance="outline" class="form-input w-100">
-              <input matInput [matDatepicker]="effectiveToPicker" placeholder="Select end date" formControlName="effectiveTo">
-              <mat-datepicker-toggle matSuffix [for]="effectiveToPicker"></mat-datepicker-toggle>
-              <mat-datepicker #effectiveToPicker></mat-datepicker>
-            </mat-form-field>
-          </div>
+            <div class="col-sm-6 px-2">
+              <mat-label class="form-label">Effective From <span class="text-danger">*</span></mat-label>
+              <mat-form-field appearance="outline" class="form-input w-100">
+                <input matInput [matDatepicker]="effectiveFromPicker" placeholder="Select start date" formControlName="effectiveFrom">
+                <mat-datepicker-toggle matSuffix [for]="effectiveFromPicker"></mat-datepicker-toggle>
+                <mat-datepicker #effectiveFromPicker></mat-datepicker>
+                @if (form.controls.effectiveFrom.hasError('required') && form.controls.effectiveFrom.touched) {
+                  <mat-error class="text-danger">Select an effective start date.</mat-error>
+                }
+              </mat-form-field>
+            </div>
+
+          @if (form.controls.paymentMode.value === 'RECURRING') {
+            <div class="col-sm-6 px-2">
+              <mat-label class="form-label">Effective To <span class="text-danger">*</span></mat-label>
+              <mat-form-field appearance="outline" class="form-input w-100">
+                <input matInput [matDatepicker]="effectiveToPicker" [min]="form.controls.effectiveFrom.value" placeholder="Select end date" formControlName="effectiveTo">
+                <mat-datepicker-toggle matSuffix [for]="effectiveToPicker"></mat-datepicker-toggle>
+                <mat-datepicker #effectiveToPicker></mat-datepicker>
+                @if (form.controls.effectiveTo.hasError('required') && form.controls.effectiveTo.touched) {
+                  <mat-error class="text-danger">Select an effective end date.</mat-error>
+                }
+              </mat-form-field>
+            </div>
+          }
         </div>
       </div>
     </div>

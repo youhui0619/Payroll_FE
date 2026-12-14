@@ -82,8 +82,10 @@ export class PayrollDetailDialogComponent {
 
   commissionStatusLabel(status: CommissionPayrollRecord['status']): string {
     const labels: Record<CommissionPayrollRecord['status'], string> = {
-      PENDING_APPROVAL: 'Pending approval',
-      READY_FOR_PAYROLL: 'Ready for payroll',
+      PENDING: 'Pending',
+      APPROVED: 'Approved',
+      REJECTED: 'Rejected',
+      CANCELLED: 'Cancelled',
       PAID: 'Paid'
     };
     return labels[status];
@@ -91,8 +93,10 @@ export class PayrollDetailDialogComponent {
 
   commissionStatusClass(status: CommissionPayrollRecord['status']): string {
     const classes: Record<CommissionPayrollRecord['status'], string> = {
-      PENDING_APPROVAL: 'bg-light-warning text-warning',
-      READY_FOR_PAYROLL: 'bg-light-primary text-primary',
+      PENDING: 'bg-light-warning text-warning',
+      APPROVED: 'bg-light-primary text-primary',
+      REJECTED: 'bg-light-danger text-danger',
+      CANCELLED: 'bg-light-disabled text-dark',
       PAID: 'bg-light-success text-success'
     };
     return classes[status];

@@ -66,4 +66,11 @@ export class CommissionApiService {
       headers: this.getHeaders(),
     });
   }
+  
+  commissionDecision(id: any, data: any): Observable<any> {
+    return this.http.post(environment.apiURL + '/commission/records/'+id+'/decision', data, {
+      headers: this.getHeaders()
+    });
+  }
+  
 }

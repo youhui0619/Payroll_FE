@@ -2,13 +2,12 @@ import { CommonModule } from '@angular/common';
 import { Component, ViewChild } from '@angular/core';
 import { FormControl, FormGroup, FormGroupDirective, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
+import type { CommissionPaymentMode } from '../../../../models/commission/commission-payroll-record.model';
 import type { EmployeeOverview } from '../../../../models/workforce/employee.model';
 import { MaterialImports, MaterialProviders } from '../../../../shared/material-imports';
 import { EmployeesApiService } from '../../../../services/api/employees.service';
 import { ToastService } from '../../../../shared/components/toast/toast.service';
 import { CommissionApiService } from '../../../../services/api/commission.service';
-
-type CommissionPaymentMode = 'ONE_TIME' | 'INSTALLMNT';
 
 @Component({
   selector: 'app-create',
@@ -35,16 +34,15 @@ export class CreateComponent {
   submitting = false;
   paymentModes: { value: CommissionPaymentMode; label: string }[] = [
     { value: 'ONE_TIME', label: 'One time' },
-    { value: 'INSTALLMNT', label: 'Installment' }
+    { value: 'RECURRING', label: 'Recurring' }
   ];
 
   form = new FormGroup({
-    commissionDate: new FormControl<Date | null>(null, Validators.required),
     employeeId: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
     paymentMode: new FormControl<CommissionPaymentMode | null>(null, Validators.required),
     description: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-    reference: new FormControl('', { nonNullable: true }),
-    notes: new FormControl('', { nonNullable: true }),
+    referenceId: new FormControl('', { nonNullable: true }),
+    amount: new FormControl<number | null>(null, [Validators.required, Validators.min(0.01)]),
     effectiveFrom: new FormControl<Date | null>(null, Validators.required),
     effectiveTo: new FormControl<Date | null>(null)
   });
@@ -108,8 +106,24 @@ export class CreateComponent {
     }
   }
 
+  onPaymentModeChange() {
+    const isRecurring = this.form.controls.paymentMode.value === 'RECURRING';
+    const effectiveTo = this.form.controls.effectiveTo;
+
+    if (isRecurring) {
+      effectiveTo.setValidators(Validators.required);
+    } else {
+      effectiveTo.clearValidators();
+      effectiveTo.setValue(null);
+      effectiveTo.markAsUntouched();
+    }
+
+    effectiveTo.updateValueAndValidity();
+  }
+
   onSubmit() {
     this.submitting = true;
+    this.onPaymentModeChange();
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       this.submitting = false;
@@ -119,7 +133,6 @@ export class CreateComponent {
     const value = this.form.getRawValue();
     const data = {
       ...value,
-      commissionDate: this.formatDate(value.commissionDate),
       effectiveFrom: this.formatDate(value.effectiveFrom),
       effectiveTo: this.formatDate(value.effectiveTo)
     };
@@ -133,6 +146,7 @@ export class CreateComponent {
         });
         this.formDirective.resetForm();
         this.employeeSearch.setValue('');
+        this.onPaymentModeChange();
         this.submitting = false;
         setTimeout(() => this.router.navigate(['/payroll/commission-incentives/overview']), 1000);
       },

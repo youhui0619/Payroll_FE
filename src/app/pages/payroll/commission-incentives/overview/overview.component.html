@@ -24,7 +24,7 @@
       <div class="card-body d-flex align-items-center justify-content-between">
         <div>
           <p class="fs-12 text-muted mb-1">Commission Records</p>
-          <h3 class="mb-0">{{ commissionList.data.length }}</h3>
+          <h3 class="mb-0">{{ meta.total ?? commissionList.data.length }}</h3>
         </div>
         <div class="text-primary bg-light-primary text-end icon"><tabler-icon icon="receipt"></tabler-icon></div>
       </div>
@@ -60,23 +60,23 @@
     <div class="card">
       <div class="card-header mb-3">
         <h6 class="fs-14 fw-400 text-muted my-0">
-          <span class="fw-550 text-primary">All ({{ commissionList.data.length }})</span>
+          <span class="fw-550 text-primary">All ({{ meta.total ?? commissionList.data.length }})</span>
         </h6>
       </div>
       <div class="card-body">
-        <div class="table-responsive">
+        <div class="table-responsive" matSort>
           @if (loading) {
             <app-skeleton-loader [rows]="6" [columns]="7"></app-skeleton-loader>
           } @else {
           <table class="table no-wrap w-100 text-left">
             <thead>
               <tr>
-                <th class="text-dark">Record ID</th>
-                <th class="text-dark">Employee</th>
-                <th class="text-dark">Commission Plan</th>
-                <th class="text-dark">Amount</th>
-                <th class="text-dark">Date</th>
-                <th class="text-dark">Status</th>
+                <th class="text-dark" mat-sort-header="id">Record ID</th>
+                <th class="text-dark" mat-sort-header="employeeName">Employee</th>
+                <th class="text-dark" mat-sort-header="paymentMode">Payment Mode</th>
+                <th class="text-dark" mat-sort-header="amount">Amount</th>
+                <th class="text-dark" mat-sort-header="effectiveFrom">Effective Period</th>
+                <th class="text-dark" mat-sort-header="status">Status</th>
                 <th class="text-dark">Action</th>
               </tr>
             </thead>
@@ -87,18 +87,24 @@
                   <td class="text-muted">
                     <a href="javascript:void(0)">{{ record.id }}</a></td>
                     <td>
-                      <div class="text-dark fw-500">{{ record.employeeName }}</div>
-                      <p class="text-muted fs-10 fw-300 my-0">{{ record.employeeId }}</p>
+                      <div class="text-dark fw-500">{{ record.employee?.name || record.employeeName || record.employeeId }}</div>
+                      <p class="text-muted fs-10 fw-300 my-0">{{ record.employee?.employeeNo || record.employeeNo || record.employeeId }}</p>
                     </td>
                     <td>
-                      <div class="text-dark">{{ record.planName }}</div>
-                      <p class="text-muted fs-10 fw-300 my-0">{{ record.payrollEarningCode }}</p>
+                      <p class="text-muted">{{ paymentModeLabel(record.paymentMode) }}</p>
                     </td>
-                    <td class="text-dark fw-500">{{ record.amount | regionalCurrency:'1.2-2' }}</td>
-                    <td class="text-muted">{{ record.createdDate | regionalDate:'dd/MM/yyyy' }}</td>
-                    <td><span [ngClass]="statusClass(record.status)">{{ statusLabel(record.status) }}</span></td>
+                    <td class="text-muted">{{ record.amount | regionalCurrency:'1.2-2' }}</td>
+                    <td class="text-muted">
+                      @if (record.effectiveFrom) {
+                        {{ record.effectiveFrom | regionalDate:'dd/MM/yyyy' }}
+                        @if (record.effectiveTo) { – {{ record.effectiveTo | regionalDate:'dd/MM/yyyy' }} }
+                      } @else {
+                        {{ (record.commissionDate || record.createdDate) | regionalDate:'dd/MM/yyyy' }}
+                      }
+                    </td>
+                    <td><span [ngClass]="getStatusClass(record.status)" class="chip">{{ statusLabel(record.status) }}</span></td>
                     <td>
-                      <button type="button" class="text-muted action-btn" mat-icon-button (click)="openCommisionDetailDialog(record.id)">
+                      <button type="button" class="text-muted action-btn" mat-icon-button (click)="openCommissionDetailDialog(record.id)">
                         <tabler-icon icon="eye"></tabler-icon>
                       </button>
                     </td>
@@ -106,12 +112,18 @@
                 }
                 @empty {
                   <tr>
-                    <td colspan="9" class="text-center text-muted py-4">No commission records found.</td>
+                    <td colspan="7" class="text-center text-muted py-4">No commission records found.</td>
                   </tr>
                 }
             </tbody>
             </table>
           }
+          <mat-paginator
+            [length]="meta.total ?? commissionList.data.length"
+            [pageSize]="meta.pageSize"
+            [pageSizeOptions]="[5, 10, 20]"
+            showFirstLastButtons>
+          </mat-paginator>
           </div>
         </div>
       </div>
@@ -121,7 +133,7 @@
   @if (selectedCommission; as record) {
     <app-commission-detail-dialog
       [record]="record"
-      [showDecisionActions]="record.status === 'PENDING_APPROVAL'"
+      [showDecisionActions]="record.status === 'PENDING'"
       (closed)="closeDetails()">
     </app-commission-detail-dialog>
   }

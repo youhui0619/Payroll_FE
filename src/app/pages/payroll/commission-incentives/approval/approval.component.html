@@ -102,7 +102,7 @@
 @if (selectedRecord; as record) {
   <app-commission-detail-dialog
     [record]="record"
-    [showDecisionActions]="record.status === 'PENDING_APPROVAL'"
+    [showDecisionActions]="record.status === 'PENDING'"
     (closed)="closeDetails()">
   </app-commission-detail-dialog>
 }

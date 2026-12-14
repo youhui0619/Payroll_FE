@@ -193,7 +193,7 @@ export class SidebarComponent implements OnInit, OnChanges {
 
   badgeValue(item: MenuItem): number | string | undefined {
     // if (item.route === '/payroll/commission-incentives/approval') {
-    //   return commissionPayrollRecords.filter(record => record.status === 'PENDING_APPROVAL').length;
+    //   return commissionPayrollRecords.filter(record => record.status === 'PENDING').length;
     // }
     return item.badge;
   }

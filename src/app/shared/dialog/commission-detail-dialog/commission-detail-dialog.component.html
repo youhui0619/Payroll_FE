@@ -3,7 +3,7 @@
     <header class="dialog-header">
       <div class="dialog-heading">
         <div class="title-line">
-          <h2 id="commission-dialog-title">{{ record.planName }}</h2>
+          <h2 id="commission-dialog-title">{{ record.description || record.planName || 'Commission record' }}</h2>
           <span class="badge fw-400" [ngClass]="statusClass">{{ statusLabel | titlecase }}</span>
         </div>
         <p class="dialog-subtitle my-0 fw-300 text-muted">Commission record · {{ record.id }}</p>
@@ -28,59 +28,60 @@
         <div class="section-heading"><h4 class="text-primary mb-0">Commission details</h4></div>
         <div class="detail-grid">
           <div><p class="text-muted fs-10 fs-300 my-0">Record ID</p><p class="text-dark my-0 fw-500">{{ record.id }}</p></div>
-          <div><p class="text-muted fs-10 fs-300 my-0">Commission plan</p><p class="text-dark my-0 fw-500">{{ record.planName }}</p></div>
-          <div><p class="text-muted fs-10 fs-300 my-0">Payroll earning code</p><p class="text-dark my-0 fw-500">{{ record.payrollEarningCode }}</p></div>
-          <div><p class="text-muted fs-10 fs-300 my-0">Calculation method</p><p class="text-dark my-0 fw-500">{{ calculationMethodLabel }}</p></div>
-          <div><p class="text-muted fs-10 fs-300 my-0">Calculation frequency</p><p class="text-dark my-0 fw-500">{{ frequencyLabel }}</p></div>
-          <div><p class="text-muted fs-10 fs-300 my-0">Payout timing</p><p class="text-dark my-0 fw-500">{{ payoutTimingLabel }}</p></div>
-          <div><p class="text-muted fs-10 fs-300 my-0">Calculation basis</p><p class="text-dark my-0 fw-500">{{ calculationBasisLabel }}</p></div>
+          <div><p class="text-muted fs-10 fs-300 my-0">Payment mode</p><p class="text-dark my-0 fw-500">{{ paymentModeLabel }}</p></div>
+          <div><p class="text-muted fs-10 fs-300 my-0">Commission amount</p><p class="text-dark my-0 fw-500">{{ record.amount | regionalCurrency:'1.2-2' }}</p></div>
           <div><p class="text-muted fs-10 fs-300 my-0">Reference</p><p class="text-dark my-0 fw-500">{{ record.referenceId || '-' }}</p></div>
+          <div><p class="text-muted fs-10 fs-300 my-0">Effective from</p><p class="text-dark my-0 fw-500">{{ record.effectiveFrom ? (record.effectiveFrom | regionalDate:'dd/MM/yyyy') : '-' }}</p></div>
+          <div><p class="text-muted fs-10 fs-300 my-0">Effective to</p><p class="text-dark my-0 fw-500">{{ record.effectiveTo ? (record.effectiveTo | regionalDate:'dd/MM/yyyy') : '-' }}</p></div>
+          <div class="detail-full-width"><p class="text-muted fs-10 fs-300 my-0">Description</p><p class="text-dark my-0 fw-500">{{ record.description || record.planName || '-' }}</p></div>
           <div class="detail-full-width"><p class="text-muted fs-10 fs-300 my-0">Notes</p><p class="text-dark my-0 fw-500">{{ record.notes || '-' }}</p></div>
         </div>
       </section>
 
       <section class="section-block">
-        <div class="section-heading"><h4 class="text-primary mb-0">Approval</h4></div>
+        <div class="section-heading">
+          <h4 class="text-primary mb-0">Approval</h4>
+        </div>
         <div class="detail-grid">
           <div>
-            <p class="text-muted fs-10 fs-300 my-0">Submitted at</p>
-            <p class="text-dark my-0 fw-500">{{ record.createdDate | regionalDate:'dd/MM/yyyy' }}</p>
-          </div>
-          <div>
             <p class="text-muted fs-10 fs-300 my-0">Approved by</p>
-            <p class="text-dark my-0 fw-500">{{ record.approvedBy || '-' }}</p>
+            <p class="text-dark my-0 fw-500">{{ record.approval?.approver || record.approvedBy || '-' }}</p>
           </div>
           <div>
-            <p class="text-muted fs-10 fs-300 my-0">Approved at</p>
-            <p class="text-dark my-0 fw-500">{{ record.approvedAt ? ((record.approvedAt | regionalDate:'dd/MM/yyyy') + ', ' + (record.approvedAt | regionalTime)) : '-' }}</p>
+            <p class="text-muted fs-10 fs-300 my-0">Status</p>
+            <p class="text-dark my-0 fw-500">{{ record.status | titlecase }}</p>
+          </div>
+          <div>
+            <p class="text-muted fs-10 fs-300 my-0">Approved date</p>
+            <p class="text-dark my-0 fw-500">{{ (record.approval?.approvedDate || record.approvedAt) ? ((record.approval?.approvedDate || record.approvedAt) | regionalDate: 'shortDate') : '-' }}</p>
           </div>
           <div class="detail-full-width">
             <p class="text-muted fs-10 fs-300 my-0">Comments</p>
-            <p class="text-dark my-0 fw-500">{{ record.approvalComment || '-' }}</p>
+            <p class="text-dark my-0 fw-500">{{ record.approval?.comments || record.approvalComment || '-' }}</p>
           </div>
         </div>
       </section>
 
       @if (showDecisionActions) {
-        <section class="decision-footer">
+        <section class="py-4 d-flex justify-content-end align-items-center gap-3">
           <div class="review-comment">
-            <mat-label for="commission-review-comment" class="form-label">Approval comment <span class="text-danger">*</span></mat-label>
+            <mat-label for="leave-review-comment" class="form-label">Approval comment <span class="text-danger">*</span></mat-label>
             <mat-form-field appearance="outline" class="form-input w-100">
               <textarea
                 matInput
-                id="commission-review-comment"
+                id="leave-review-comment"
                 rows="1"
                 [(ngModel)]="decisionComment"
-                placeholder="Add a comment before reviewing this commission"
+                placeholder="Add a comment before approving this leave"
               required></textarea>
             </mat-form-field>
           </div>
           <div class="decision-actions">
-            <button type="button" class="decision-button reject-button" (click)="decide('Rejected')">
-              <tabler-icon icon="x" [size]="16"></tabler-icon>
+            <button type="button" class="decision-button reject-button" (click)="decide('REJECT', record.id)">
+              <tabler-icon icon="x" [size]="16"></tabler-icon>record
               Reject
             </button>
-            <button type="button" class="decision-button approve-button" (click)="decide('Approved')" [disabled]="!decisionComment.trim()">
+            <button type="button" class="decision-button approve-button" (click)="decide('APPROVE', record.id)" [disabled]="!decisionComment.trim()">
               <tabler-icon icon="check" [size]="16"></tabler-icon>
               Approve
             </button>

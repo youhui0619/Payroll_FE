@@ -25,7 +25,7 @@ export class ApprovalComponent implements OnInit {
   selectedRecord: CommissionPayrollRecord | null = null;
 
   get pendingRecords(): CommissionPayrollRecord[] {
-    return this.commissionRecords.filter(record => record.status === 'PENDING_APPROVAL');
+    return this.commissionRecords.filter(record => record.status === 'PENDING');
   }
 
   get pendingAmount(): number {
@@ -34,8 +34,10 @@ export class ApprovalComponent implements OnInit {
 
   statusLabel(status: CommissionPayrollRecord['status']): string {
     const labels: Record<CommissionPayrollRecord['status'], string> = {
-      PENDING_APPROVAL: 'Pending approval',
-      READY_FOR_PAYROLL: 'Ready for payroll',
+      PENDING: 'Pending',
+      APPROVED: 'Approved',
+      REJECTED: 'Rejected',
+      CANCELLED: 'Cancelled',
       PAID: 'Paid'
     };
     return labels[status];
@@ -43,8 +45,10 @@ export class ApprovalComponent implements OnInit {
 
   statusClass(status: CommissionPayrollRecord['status']): string {
     const classes: Record<CommissionPayrollRecord['status'], string> = {
-      PENDING_APPROVAL: 'chip bg-light-warning text-warning',
-      READY_FOR_PAYROLL: 'chip bg-light-primary text-primary',
+      PENDING: 'chip bg-light-warning text-warning',
+      APPROVED: 'chip bg-light-primary text-primary',
+      REJECTED: 'chip bg-light-danger text-danger',
+      CANCELLED: 'chip bg-light-disabled text-dark',
       PAID: 'chip bg-light-success text-success'
     };
     return classes[status];
