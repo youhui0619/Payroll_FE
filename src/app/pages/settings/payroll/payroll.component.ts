@@ -84,7 +84,7 @@ export class PayrollComponent implements OnInit {
     minimumOvertimeDuration: new FormControl<PayrollSetting['minimumOvertimeDuration']| null>(null, { nonNullable: true, validators: [Validators.required] }),
     approvalWorkflow: new FormControl<PayrollSetting['approvalWorkflow']| null>(null, { nonNullable: true, validators: [Validators.required] }),
     payslipNumberFormat: new FormControl('PAY-{YYYY}-{MM}-{EMPLOYEE_ID}', { nonNullable: true, validators: [Validators.required] }),
-    leaveNumberFormat: new FormControl('LV-{LEAVE_CODE}-{NUMBERING}', { nonNullable: true, validators: [Validators.required] }),
+    leaveNumberFormat: new FormControl('LV-{YYYY}-{MM}-{LEAVE_CODE}-{EMPLOYEE_NO}-{NUMBERING}', { nonNullable: true, validators: [Validators.required] }),
     basicSalaryNumberFormat: new FormControl('SAL-{YYYY}-{MM}-{EMPLOYEE_ID}-{NUMBERING}', { nonNullable: true, validators: [Validators.required] }),
     overtimeNumberFormat: new FormControl('OT-{YYYY}-{MM}-{EMPLOYEE_ID}-{NUMBERING}', { nonNullable: true, validators: [Validators.required] }),
     claimsAndAllowanceNumberFormat: new FormControl('CLM-{YYYY}-{MM}-{EMPLOYEE_ID}-{NUMBERING}', { nonNullable: true, validators: [Validators.required] }),
@@ -101,12 +101,55 @@ export class PayrollComponent implements OnInit {
     { name: 'Numbering', value: '{NUMBERING}' }
   ];
   leaveFormatTokens = [
+    { name: 'Year (YYYY)', value: '{YYYY}' },
+    { name: 'Month (MM)', value: '{MM}' },
     { name: 'Leave Code', value: '{LEAVE_CODE}' },
     { name: 'Employee ID', value: '{EMPLOYEE_NO}' },
+    { name: 'Year (YYYY)', value: '{YYYY}' },
+    { name: 'Month (MM)', value: '{MM}' },
     { name: 'Department Code', value: '{DEPARTMENT_CODE}' },
     { name: 'Position Code', value: '{POSITION_CODE}' },
     { name: 'Numbering', value: '{NUMBERING}' }
   ];
+
+  get leaveNumberFormatExample(): string {
+    return this.formatNumberExample(this.form.controls.leaveNumberFormat.value);
+  }
+
+  get payslipNumberFormatExample(): string {
+    return this.formatNumberExample(this.form.controls.payslipNumberFormat.value);
+  }
+
+  get basicSalaryNumberFormatExample(): string {
+    return this.formatNumberExample(this.form.controls.basicSalaryNumberFormat.value);
+  }
+
+  get overtimeNumberFormatExample(): string {
+    return this.formatNumberExample(this.form.controls.overtimeNumberFormat.value);
+  }
+
+  get claimsAndAllowanceNumberFormatExample(): string {
+    return this.formatNumberExample(this.form.controls.claimsAndAllowanceNumberFormat.value);
+  }
+
+  private formatNumberExample(formatValue: string): string {
+    const format = formatValue.trim();
+    if (!format) return 'Enter a format to see an example.';
+
+    const samples: Record<string, string> = {
+      YYYY: '2026',
+      MM: '11',
+      EMPLOYEE_ID: 'EMP-0042',
+      LEAVE_CODE: 'AL',
+      EMPLOYEE_NO: 'EMP-0042',
+      DEPARTMENT_CODE: 'FIN',
+      POSITION_CODE: 'FIN-EXEC',
+      NUMBERING: '0001'
+    };
+
+    return format.replace(/\{([^}]+)\}/g, (token, name: string) => samples[name] ?? token);
+  }
+
   earningFormatTokens = [
     { name: 'Year (YYYY)', value: '{YYYY}' },
     { name: 'Month (MM)', value: '{MM}' },

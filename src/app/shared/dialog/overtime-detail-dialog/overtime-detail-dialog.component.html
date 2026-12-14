@@ -56,7 +56,7 @@
         <div class="detail-grid">
           <div>
             <p class="text-muted fs-10 fs-300 my-0">Approved by</p>
-            <p class="text-dark my-0 fw-500">{{ overtime.approval || '-' }}</p>
+            <p class="text-dark my-0 fw-500">{{ overtime.approval?.approver || '-' }}</p>
           </div>
           <div>
             <p class="text-muted fs-10 fs-300 my-0">Status</p>
@@ -64,11 +64,11 @@
           </div>
           <div>
             <p class="text-muted fs-10 fs-300 my-0">Approved date</p>
-            <p class="text-dark my-0 fw-500">{{ overtime.approval.approvedDate ? (overtime.approval.approvedDate | regionalDate: 'shortDate') : (overtime.decidedAt ? (overtime.decidedAt | regionalDate: 'short') : '-') }}</p>
+            <p class="text-dark my-0 fw-500">{{ (overtime.approval?.approvedDate || overtime.decidedAt) ? ((overtime.approval?.approvedDate || overtime.decidedAt) | regionalDate: 'shortDate') : '-' }}</p>
           </div>
           <div class="detail-full-width">
             <p class="text-muted fs-10 fs-300 my-0">Comments</p>
-            <p class="text-dark my-0 fw-500">{{ overtime.approval.comments || overtime.decisionComment || '-' }}</p>
+            <p class="text-dark my-0 fw-500">{{ overtime.approval?.comments || overtime.decisionComment || '-' }}</p>
           </div>
         </div>
       </section>
@@ -76,15 +76,16 @@
       @if (showDecisionActions) {
         <section class="py-4 d-flex justify-content-end align-items-center gap-3">
           <div class="review-comment">
-            <mat-label for="leave-review-comment" class="form-label">Approval comment <span class="text-danger">*</span></mat-label>
+            <mat-label for="overtime-review-comment" class="form-label">Approval comment <span class="text-danger">*</span></mat-label>
             <mat-form-field appearance="outline" class="form-input w-100">
               <textarea
                 matInput
-                id="leave-review-comment"
+                id="overtime-review-comment"
                 rows="1"
                 [(ngModel)]="decisionComment"
-                placeholder="Add a comment before approving this leave"
-              required></textarea>
+                placeholder="Add a comment before approving this overtime request"
+                required
+              ></textarea>
             </mat-form-field>
           </div>
           <div class="decision-actions">

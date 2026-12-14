@@ -192,11 +192,11 @@
               <mat-label class="form-label">Payslip number format <span class="text-danger">*</span></mat-label>
               <mat-form-field appearance="outline" class="form-input w-100">
                   <input #payslipNumberFormatInput type="text" matInput placeholder="Enter Payslip number format" formControlName="payslipNumberFormat">
-                  <mat-hint class="fs-10 fw-300 text-muted">Example: PAY-2026-11-EMP001. Generate a unique reference for each payslip.</mat-hint>
+                  <mat-hint class="fs-10 fw-300 text-muted">Use {{ '{' }}YYYY{{ '}' }}, {{ '{' }}MM{{ '}' }}, {{ '{' }}EMPLOYEE_ID{{ '}' }}, and {{ '{' }}NUMBERING{{ '}' }}. Example: {{ payslipNumberFormatExample }}</mat-hint>
               </mat-form-field>
               <div class="format-token-list">
                   @for (token of payslipFormatTokens; track token) {
-                      <span class="badge text-primary bg-light-primary fw-400 py-2 cursor-pointer me-2"  (click)="insertPayslipFormatToken(token.value)">{{ token.name }}</span>
+                      <span class="badge text-primary bg-light-primary fw-400 py-2 cursor-pointer me-2 mb-2"  (click)="insertPayslipFormatToken(token.value)">{{ token.name }}</span>
                   }
               </div>
           </div>
@@ -204,11 +204,11 @@
               <mat-label class="form-label">Leave number format <span class="text-danger">*</span></mat-label>
               <mat-form-field appearance="outline" class="form-input w-100">
                   <input #leaveNumberFormatInput type="text" matInput placeholder="Enter Leave number format" formControlName="leaveNumberFormat">
-                  <mat-hint class="fs-10 fw-300 text-muted">Example: LEAVE-2026-11-EMP001. Generate a unique reference for each leave.</mat-hint>
+                  <mat-hint class="fs-10 fw-300 text-muted">Example: {{ leaveNumberFormatExample }}</mat-hint>
               </mat-form-field>
               <div class="format-token-list">
                   @for (token of leaveFormatTokens; track token) {
-                      <span class="badge text-primary bg-light-primary fw-400 py-2 cursor-pointer me-2"  (click)="insertLeaveFormatToken(token.value)">{{ token.name }}</span>
+                      <span class="badge text-primary bg-light-primary fw-400 py-2 cursor-pointer me-2 mb-2"  (click)="insertLeaveFormatToken(token.value)">{{ token.name }}</span>
                   }
               </div>
           </div>
@@ -218,11 +218,11 @@
               <mat-label class="form-label">Basic salary number format <span class="text-danger">*</span></mat-label>
               <mat-form-field appearance="outline" class="form-input w-100">
                 <input #basicSalaryFormatInput type="text" matInput placeholder="Enter basic salary number format" formControlName="basicSalaryNumberFormat">
-                <mat-hint class="fs-10 fw-300 text-muted">Example: SAL-2026-11-EMP001-0001.</mat-hint>
+                <mat-hint class="fs-10 fw-300 text-muted">Use {{ '{' }}YYYY{{ '}' }}, {{ '{' }}MM{{ '}' }}, {{ '{' }}EMPLOYEE_ID{{ '}' }}, and {{ '{' }}NUMBERING{{ '}' }}. Example: {{ basicSalaryNumberFormatExample }}</mat-hint>
               </mat-form-field>
               <div class="format-token-list">
                 @for (token of earningFormatTokens; track token.value) {
-                  <span class="badge text-primary bg-light-primary fw-400 py-2 cursor-pointer me-2" (click)="insertEarningFormatToken(token.value, basicSalaryFormatInput, form.controls.basicSalaryNumberFormat)">{{ token.name }}</span>
+                  <span class="badge text-primary bg-light-primary fw-400 py-2 cursor-pointer me-2 mb-2" (click)="insertEarningFormatToken(token.value, basicSalaryFormatInput, form.controls.basicSalaryNumberFormat)">{{ token.name }}</span>
                 }
               </div>
             </div>
@@ -232,11 +232,11 @@
               <mat-label class="form-label">Overtime number format <span class="text-danger">*</span></mat-label>
               <mat-form-field appearance="outline" class="form-input w-100">
                 <input #overtimeFormatInput type="text" matInput placeholder="Enter overtime number format" formControlName="overtimeNumberFormat">
-                <mat-hint class="fs-10 fw-300 text-muted">Example: OT-2026-11-EMP001-0001.</mat-hint>
+                <mat-hint class="fs-10 fw-300 text-muted">Use {{ '{' }}YYYY{{ '}' }}, {{ '{' }}MM{{ '}' }}, {{ '{' }}EMPLOYEE_ID{{ '}' }}, and {{ '{' }}NUMBERING{{ '}' }}. Example: {{ overtimeNumberFormatExample }}</mat-hint>
               </mat-form-field>
               <div class="format-token-list">
                 @for (token of earningFormatTokens; track token.value) {
-                  <span class="badge text-primary bg-light-primary fw-400 py-2 cursor-pointer me-2" (click)="insertEarningFormatToken(token.value, overtimeFormatInput, form.controls.overtimeNumberFormat)">{{ token.name }}</span>
+                  <span class="badge text-primary bg-light-primary fw-400 py-2 cursor-pointer me-2 mb-2" (click)="insertEarningFormatToken(token.value, overtimeFormatInput, form.controls.overtimeNumberFormat)">{{ token.name }}</span>
                 }
               </div>
             </div>
@@ -246,11 +246,11 @@
               <mat-label class="form-label">Claims and allowance number format <span class="text-danger">*</span></mat-label>
               <mat-form-field appearance="outline" class="form-input w-100">
                 <input #claimsFormatInput type="text" matInput placeholder="Enter claims and allowance number format" formControlName="claimsAndAllowanceNumberFormat">
-                <mat-hint class="fs-10 fw-300 text-muted">Example: CLM-2026-11-EMP001-0001.</mat-hint>
+                <mat-hint class="fs-10 fw-300 text-muted">Use {{ '{' }}YYYY{{ '}' }}, {{ '{' }}MM{{ '}' }}, {{ '{' }}EMPLOYEE_ID{{ '}' }}, and {{ '{' }}NUMBERING{{ '}' }}. Example: {{ claimsAndAllowanceNumberFormatExample }}</mat-hint>
               </mat-form-field>
               <div class="format-token-list">
                 @for (token of earningFormatTokens; track token.value) {
-                  <span class="badge text-primary bg-light-primary fw-400 py-2 cursor-pointer me-2" (click)="insertEarningFormatToken(token.value, claimsFormatInput, form.controls.claimsAndAllowanceNumberFormat)">{{ token.name }}</span>
+                  <span class="badge text-primary bg-light-primary fw-400 py-2 cursor-pointer me-2 mb-2" (click)="insertEarningFormatToken(token.value, claimsFormatInput, form.controls.claimsAndAllowanceNumberFormat)">{{ token.name }}</span>
                 }
               </div>
             </div>
@@ -264,7 +264,7 @@
               </mat-form-field>
               <div class="format-token-list">
                 @for (token of earningFormatTokens; track token.value) {
-                  <span class="badge text-primary bg-light-primary fw-400 py-2 cursor-pointer me-2" (click)="insertEarningFormatToken(token.value, bonusFormatInput, form.controls.bonusNumberFormat)">{{ token.name }}</span>
+                  <span class="badge text-primary bg-light-primary fw-400 py-2 cursor-pointer me-2 mb-2" (click)="insertEarningFormatToken(token.value, bonusFormatInput, form.controls.bonusNumberFormat)">{{ token.name }}</span>
                 }
               </div>
             </div>
@@ -278,7 +278,7 @@
               </mat-form-field>
               <div class="format-token-list">
                 @for (token of earningFormatTokens; track token.value) {
-                  <span class="badge text-primary bg-light-primary fw-400 py-2 cursor-pointer me-2" (click)="insertEarningFormatToken(token.value, commissionFormatInput, form.controls.commissionAndIncentivesNumberFormat)">{{ token.name }}</span>
+                  <span class="badge text-primary bg-light-primary fw-400 py-2 cursor-pointer me-2 mb-2" (click)="insertEarningFormatToken(token.value, commissionFormatInput, form.controls.commissionAndIncentivesNumberFormat)">{{ token.name }}</span>
                 }
               </div>
             </div>

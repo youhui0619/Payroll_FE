@@ -33,5 +33,5 @@ export interface Overtime {
   decisionComment?: string | null;
   decidedAt?: string | null;
   submittedAt: string;
-  approval: OvertimeApproval;
+  approval?: OvertimeApproval | null;
 }
