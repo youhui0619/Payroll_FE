@@ -20,13 +20,13 @@ export class WorkScheduleSettingApiService {
   }
 
   getWorkingScheduleSetting(): Observable<any> {
-    return this.http.get(environment.apiURL + '/settings/regional/', {
+    return this.http.get(environment.apiURL + '/work-schedules/', {
       headers: this.getHeaders(),
     });
   }
   
   updateWorkingScheduleSetting(data: any): Observable<any> {
-    return this.http.patch(environment.apiURL + '/settings/regional/', data, {
+    return this.http.patch(environment.apiURL + '/work-schedules/', data, {
       headers: this.getHeaders(),
     });
   }

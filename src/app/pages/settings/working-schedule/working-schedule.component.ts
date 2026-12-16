@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, Input } from '@angular/core';
+import { Component, Input, OnInit } from '@angular/core';
 import { FormArray, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { WORKING_SCHEDULE } from '../../../data/working-schedule/working-schedule.data';
 import { employmentTypes } from '../../../data/workforce/options/employment-options.data';
@@ -7,7 +7,6 @@ import type { EmploymentType } from '../../../models/workforce/employment-status
 import { MaterialImports, MaterialProviders } from '../../../shared/material-imports';
 import { WorkScheduleSettingApiService } from '../../../services/api/working-schedule-setting.service';
 import { ToastService } from '../../../shared/components/toast/toast.service';
-import { ActivatedRoute, Router } from '@angular/router';
 
 export type WorkingDayFormGroup = FormGroup<{
   day: FormControl<WorkingDayName>;
@@ -120,18 +119,15 @@ export function createWorkingScheduleSettingsForm(settings: WorkingScheduleSetti
   selector: 'app-working-schedule',
   standalone: true,
   imports: [...MaterialImports, ReactiveFormsModule],
-  providers: [...MaterialProviders],
+  providers: [...MaterialProviders, WorkScheduleSettingApiService],
   templateUrl: './working-schedule.component.html',
   styleUrl: './working-schedule.component.scss'
 })
-export class WorkingScheduleComponent {
+export class WorkingScheduleComponent implements OnInit {
 
   constructor(
     private toastService: ToastService,
-    private route: ActivatedRoute,
-    private router: Router,
-    private apiService: WorkScheduleSettingApiService,
-    private cdr: ChangeDetectorRef
+    private apiService: WorkScheduleSettingApiService
   ) {}
 
   @Input() showHeader = true;
@@ -139,6 +135,44 @@ export class WorkingScheduleComponent {
   form = createWorkingScheduleSettingsForm(WORKING_SCHEDULE);
   employmentTypes = employmentTypes;
   workingDays = workingDays;
+  loading = true;
+  submitting = false;
+
+  ngOnInit(): void {
+    this.apiService.getWorkingScheduleSetting().subscribe({
+      next: response => {
+        const responseData = response?.data;
+        const settings = responseData?.workingScheduleSettings
+          ?? responseData?.workingSchedule
+          ?? responseData?.workingSchedules
+          ?? responseData;
+        const hasAllEmploymentTypeSchedules = settings && typeof settings === 'object'
+          && employmentTypes.every(({ value }) => Array.isArray(settings[value]?.days));
+
+        if (!hasAllEmploymentTypeSchedules) {
+          this.toastService.show({
+            title: 'Error',
+            message: 'Working schedule settings were not found in the response.',
+            icon: 'danger'
+          });
+          this.loading = false;
+          return;
+        }
+
+        this.form = createWorkingScheduleSettingsForm(settings as WorkingScheduleSettings);
+        this.loading = false;
+      },
+      error: error => {
+        const errorResponse = error?.error;
+        this.toastService.show({
+          title: errorResponse?.code || 'Error',
+          message: errorResponse?.message || 'Could not load working schedule settings.',
+          icon: 'danger'
+        });
+        this.loading = false;
+      }
+    });
+  }
 
   get employmentTypeScheduleControls() {
     return this.form.controls.workingSchedule.controls;
@@ -191,7 +225,37 @@ export class WorkingScheduleComponent {
         ? employmentTypes.map(({ value }) => [value, cloneSchedule(commonWorkingSchedule)])
         : workingSchedule.map(({ employmentType, schedule }) => [employmentType, schedule])
     ) as Record<EmploymentType, WorkingSchedule>;
-    console.log('working schedule', data);
-    
+
+    this.submitting = true;
+    this.apiService.updateWorkingScheduleSetting(data).subscribe({
+      next: () => {
+        this.form.markAsPristine();
+        this.toastService.show({
+          title: 'Success',
+          message: 'Working schedule has been updated.',
+          icon: 'success'
+        });
+        this.submitting = false;
+      },
+      error: error => {
+        const errorResponse = error?.error;
+        if (errorResponse?.errors?.length) {
+          errorResponse.errors.forEach((item: { message?: string }) => {
+            this.toastService.show({
+              title: errorResponse.code || 'Error',
+              message: item.message || 'Could not update working schedule.',
+              icon: 'danger'
+            });
+          });
+        } else {
+          this.toastService.show({
+            title: errorResponse?.code || 'Error',
+            message: errorResponse?.message || 'Could not update working schedule.',
+            icon: 'danger'
+          });
+        }
+        this.submitting = false;
+      }
+    });
   }
 }

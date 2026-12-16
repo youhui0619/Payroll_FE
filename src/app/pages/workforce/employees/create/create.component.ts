@@ -38,7 +38,7 @@ import {
 } from '../../../../models/workforce/employee.model';
 import type { EmploymentStatus, EmploymentType } from '../../../../models/workforce/employment-status.model';
 import { WORKING_SCHEDULE } from '../../../../data/working-schedule/working-schedule.data';
-import type { WorkingDayName, WorkingDaySchedule, WorkingSchedule } from '../../../../models/working-schedule/working-schedule.model';
+import type { WorkingDayName, WorkingDaySchedule, WorkingSchedule, WorkingScheduleSettings } from '../../../../models/working-schedule/working-schedule.model';
 import { EmployeesApiService } from '../../../../services/api/employees.service';
 import { ToastService } from '../../../../shared/components/toast/toast.service';
 import { Router } from '@angular/router';
@@ -47,6 +47,7 @@ import { DepartmentsApiService } from '../../../../services/api/departments.serv
 import { WorkLocationApiService } from '../../../../services/api/work-location.service';
 import { LeavePolicyApiService } from '../../../../services/api/leave-policy.service';
 import { PayrollSettingApiService } from '../../../../services/api/payroll-setting.service';
+import { WorkScheduleSettingApiService } from '../../../../services/api/working-schedule-setting.service';
 import type { PayrollSetting } from '../../../../models/payroll/payroll-settings.model';
 
 type LeaveServiceTierForm = FormGroup<{
@@ -96,7 +97,7 @@ function createWorkingScheduleForm(schedule: WorkingSchedule): EmployeeWorkingSc
 @Component({
   selector: 'app-create',
   imports: [...MaterialImports, CommonModule, FormsModule, ReactiveFormsModule,  DropzoneComponent],
-  providers: [...MaterialProviders, EmployeesApiService, PositionsApiService, DepartmentsApiService, WorkLocationApiService, LeavePolicyApiService, PayrollSettingApiService],
+  providers: [...MaterialProviders, EmployeesApiService, PositionsApiService, DepartmentsApiService, WorkLocationApiService, LeavePolicyApiService, PayrollSettingApiService, WorkScheduleSettingApiService],
   templateUrl: './create.component.html',
   styleUrl: './create.component.scss'
 })
@@ -109,6 +110,7 @@ export class CreateComponent {
     private workLocationApiService: WorkLocationApiService,
     private leavePolicyApiService: LeavePolicyApiService,
     private payrollSettingApiService: PayrollSettingApiService,
+    private workScheduleSettingApiService: WorkScheduleSettingApiService,
     private toastService: ToastService
   ) {
     this.updatePositionValidator();
@@ -181,6 +183,8 @@ export class CreateComponent {
   includeBasicSalary = false;
   includeOvertime = false;
   includeClaimsAndAllowance = false;
+  workingScheduleSettings: WorkingScheduleSettings | null = null;
+  loadingWorkingScheduleSettings = true;
   overtimeBasisOptions = overtimeBasisOptions;
 
   leavePolicyList: LeavePolicy[] = [];
@@ -265,6 +269,45 @@ export class CreateComponent {
     this.getWorkLocationList();
     this.getLeavePolicyList();
     this.getPayrollSetting();
+    this.getWorkingScheduleSetting();
+  }
+
+  getWorkingScheduleSetting(): void {
+    this.workScheduleSettingApiService.getWorkingScheduleSetting().subscribe({
+      next: response => {
+        const responseData = response?.data;
+        const settings = responseData?.workingScheduleSettings
+          ?? responseData?.workingSchedule
+          ?? responseData?.workingSchedules
+          ?? responseData;
+        const hasAllEmploymentTypeSchedules = settings && typeof settings === 'object'
+          && employmentTypes.every(({ value }) => Array.isArray(settings[value]?.days));
+
+        if (!hasAllEmploymentTypeSchedules) {
+          this.toastService.show({
+            title: 'Error',
+            message: 'Working schedule settings were not found in the response.',
+            icon: 'danger'
+          });
+          this.loadingWorkingScheduleSettings = false;
+          return;
+        }
+
+        this.workingScheduleSettings = settings as WorkingScheduleSettings;
+        const selectedType = this.form.controls.employment.controls.employmentType.value ?? 'PERMANENT';
+        this.onEmploymentTypeChange(selectedType);
+        this.loadingWorkingScheduleSettings = false;
+      },
+      error: error => {
+        const errorResponse = error?.error;
+        this.toastService.show({
+          title: errorResponse?.code || 'Error',
+          message: errorResponse?.message || 'Could not load working schedule settings.',
+          icon: 'danger'
+        });
+        this.loadingWorkingScheduleSettings = false;
+      }
+    });
   }
 
   getPayrollSetting() {
@@ -534,8 +577,11 @@ export class CreateComponent {
   onEmploymentTypeChange(type: EmploymentType | null) {
     if (!type) return;
 
+    const schedule = this.workingScheduleSettings?.[type];
+    if (!schedule) return;
+
     const scheduleDays = this.form.controls.employment.controls.workingSchedule.controls.days;
-    WORKING_SCHEDULE[type].days.forEach((day, index) => {
+    schedule.days.forEach((day, index) => {
       scheduleDays.at(index)?.patchValue(day);
     });
   }

@@ -326,6 +326,7 @@
                       color="primary"
                       hideSingleSelectionIndicator
                       required
+                      [disabled]="loadingWorkingScheduleSettings"
                       formControlName="employmentType"
                       (change)="onEmploymentTypeChange($event.value)">
                       @for (type of employmentTypes; track type.value) {

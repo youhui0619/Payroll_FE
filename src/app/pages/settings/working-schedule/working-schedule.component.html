@@ -134,7 +134,7 @@
 
   <div class="d-flex align-items-center justify-content-end gap-3">
     @if (showSubmitButton) {
-      <button type="submit" mat-flat-button color="primary"><tabler-icon icon="check" [size]="16"></tabler-icon>Save Schedule</button>
+      <button type="submit" mat-flat-button color="primary" [disabled]="loading || submitting"><tabler-icon icon="check" [size]="16"></tabler-icon>Save Schedule</button>
     }
   </div>
 </form>
