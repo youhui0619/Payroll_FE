@@ -181,7 +181,6 @@ export class CreateComponent {
   includeBasicSalary = false;
   includeOvertime = false;
   includeClaimsAndAllowance = false;
-  includeBonus = false;
   overtimeBasisOptions = overtimeBasisOptions;
 
   leavePolicyList: LeavePolicy[] = [];
@@ -278,7 +277,6 @@ export class CreateComponent {
         this.includeBasicSalary = setting?.includeBasicSalary ?? false;
         this.includeOvertime = setting?.includeOvertime ?? false;
         this.includeClaimsAndAllowance = setting?.includeClaimsAndAllowance ?? false;
-        this.includeBonus = setting?.includeBonus ?? false;
         const { basicSalary, salaryType, includeOvertime, overtimeHourlyRate } = this.form.controls.payroll.controls;
         if (this.includeBasicSalary) {
           basicSalary.setValidators([Validators.required, Validators.min(0)]);

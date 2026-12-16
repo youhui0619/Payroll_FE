@@ -180,7 +180,6 @@ export interface EmployeeOverview {
   employeeId: string;
   employeeNo: string;
   name: string;
-  commissionSettingCodes?: string[];
   employmentType: EmploymentType;
   employmentStatus: EmploymentStatus;
   department: {
@@ -236,7 +235,6 @@ export interface Employee {
   eisStatus: string;
   hrdRegisterNo: string;
   statutoryEntitlementCodes: string[];
-  commissionSettingCodes: string[];
   includeOvertime: boolean;
   overtimeCalculationBasis: OvertimeCalculationBasis;
   overtimeHourlyRate: number | null;

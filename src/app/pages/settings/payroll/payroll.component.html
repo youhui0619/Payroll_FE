@@ -164,22 +164,6 @@
             </mat-slide-toggle>
           </div>
         </div>
-        <div class="col-sm-6 px-2">
-          <div class="d-flex justify-content-between align-items-center gap-3 py-3">
-            <label class="text-dark my-0">Bonus</label>
-            <mat-slide-toggle
-              color="primary" formControlName="includeBonus">
-            </mat-slide-toggle>
-          </div>
-        </div>
-        <div class="col-sm-6 px-2">
-          <div class="d-flex justify-content-between align-items-center gap-3 py-3">
-            <label class="text-dark my-0">Commission and incentives</label>
-            <mat-slide-toggle
-              color="primary" formControlName="includeCommissionAndIncentives">
-            </mat-slide-toggle>
-          </div>
-        </div>
       </div>
     </div>
   </div>
@@ -251,34 +235,6 @@
               <div class="format-token-list">
                 @for (token of earningFormatTokens; track token.value) {
                   <span class="badge text-primary bg-light-primary fw-400 py-2 cursor-pointer me-2 mb-2" (click)="insertEarningFormatToken(token.value, claimsFormatInput, form.controls.claimsAndAllowanceNumberFormat)">{{ token.name }}</span>
-                }
-              </div>
-            </div>
-          }
-          @if (form.controls.includeBonus.value) {
-            <div class="col-sm-6 px-2 mb-4">
-              <mat-label class="form-label">Bonus number format <span class="text-danger">*</span></mat-label>
-              <mat-form-field appearance="outline" subscriptSizing="dynamic" class="form-input w-100 payroll-prefix-format-field">
-                <input #bonusFormatInput type="text" matInput placeholder="Enter bonus number format" formControlName="bonusNumberFormat">
-                <mat-hint class="fs-10 fw-300 text-muted">Use {{ '{' }}YYYY{{ '}' }} for year and {{ '{' }}MM{{ '}' }} for month. You can type other date tokens, such as {{ '{' }}MMM{{ '}' }} (Nov). <br/>Numbering defaults to 3 digits and supports up to 12. <br/>Example: {{ bonusNumberFormatExample }}</mat-hint>
-              </mat-form-field>
-              <div class="format-token-list">
-                @for (token of earningFormatTokens; track token.value) {
-                  <span class="badge text-primary bg-light-primary fw-400 py-2 cursor-pointer me-2 mb-2" (click)="insertEarningFormatToken(token.value, bonusFormatInput, form.controls.bonusNumberFormat)">{{ token.name }}</span>
-                }
-              </div>
-            </div>
-          }
-          @if (form.controls.includeCommissionAndIncentives.value) {
-            <div class="col-sm-6 px-2 mb-4">
-              <mat-label class="form-label">Commission and incentives number format <span class="text-danger">*</span></mat-label>
-              <mat-form-field appearance="outline" subscriptSizing="dynamic" class="form-input w-100 payroll-prefix-format-field">
-                <input #commissionFormatInput type="text" matInput placeholder="Enter commission and incentives number format" formControlName="commissionAndIncentivesNumberFormat">
-                <mat-hint class="fs-10 fw-300 text-muted">Use {{ '{' }}YYYY{{ '}' }} for year and {{ '{' }}MM{{ '}' }} for month. You can type other date tokens, such as {{ '{' }}MMM{{ '}' }} (Nov). Numbering defaults to 3 digits and supports up to 12. Example: {{ commissionAndIncentivesNumberFormatExample }}</mat-hint>
-              </mat-form-field>
-              <div class="format-token-list">
-                @for (token of earningFormatTokens; track token.value) {
-                  <span class="badge text-primary bg-light-primary fw-400 py-2 cursor-pointer me-2 mb-2" (click)="insertEarningFormatToken(token.value, commissionFormatInput, form.controls.commissionAndIncentivesNumberFormat)">{{ token.name }}</span>
                 }
               </div>
             </div>

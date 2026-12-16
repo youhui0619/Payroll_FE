@@ -12,9 +12,6 @@ import { CreateComponent as ClaimCreateComponent } from './claim/create/create.c
 import { EditComponent as ClaimEditComponent } from './claim/edit/edit.component';
 import { PayrollComponent } from './payroll/payroll.component';
 import { PayslipComponent } from './payslip/payslip.component';
-import { OverviewComponent as CommissionOverviewComponent } from './payroll/commission-incentives/overview/overview.component';
-import { CreateComponent as CommissionCreateComponent } from './payroll/commission-incentives/create/create.component';
-import { EditComponent as CommissionEditComponent } from './payroll/commission-incentives/edit/edit.component';
 import { RegionalPreferencesComponent } from './preferences/regional-preferences/regional-preferences.component';
 import { NotificationsComponent } from './preferences/notifications/notifications.component';
 import { WorkingScheduleComponent } from './working-schedule/working-schedule.component';
@@ -97,21 +94,6 @@ export const SETTINGS_ROUTES: Routes = [
     path: 'payslip',
     title: 'Payslip Setting',
     component: PayslipComponent
-  },
-  {
-    path: 'commission-incentives/overview',
-    title: 'Commission & Incentives List',
-    component: CommissionOverviewComponent
-  },
-  {
-    path: 'commission-incentives/create',
-    title: 'Commission & Incentives Create',
-    component: CommissionCreateComponent
-  },
-  {
-    path: 'commission-incentives/edit/:id',
-    title: 'Edit Commission & Incentives',
-    component: CommissionEditComponent
   },
   {
     path: 'preferences/regional',

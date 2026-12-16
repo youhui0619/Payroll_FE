@@ -32,7 +32,6 @@ export class OverviewComponent implements OnInit {
     { id: 'overtime', label: 'Overtime' },
     { id: 'deduction', label: 'Deduction' },
     { id: 'allowance', label: 'Allowance' },
-    { id: 'bonus', label: 'Bonus' },
     { id: 'commission', label: 'Commission' },
     { id: 'grossPay', label: 'Gross pay' },
     { id: 'epfEmployer', label: 'EPF · 13%/12%' },
@@ -94,7 +93,6 @@ export class OverviewComponent implements OnInit {
       overtime: 110,
       deduction: 110,
       allowance: 110,
-      bonus: 110,
       commission: 120,
       grossPay: 120,
       epfEmployer: 110,
@@ -151,7 +149,6 @@ export class OverviewComponent implements OnInit {
       totals.overtime += row.overtime;
       totals.deduction += row.deduction;
       totals.allowance += row.allowance;
-      totals.bonus += row.bonus;
       totals.commission += this.commissionAmount(row.employeeId);
       totals.grossPay += row.grossPay;
       totals.epf.employer += row.epf.employer;
@@ -173,7 +170,6 @@ export class OverviewComponent implements OnInit {
       overtime: 0,
       deduction: 0,
       allowance: 0,
-      bonus: 0,
       commission: 0,
       grossPay: 0,
       epf: { employer: 0, employee: 0, total: 0 },

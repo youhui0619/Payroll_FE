@@ -37,7 +37,6 @@ export interface Payslip {
     unpaidLeave: number;
     overtime: number;
     allowance: number;
-    bonus: number;
     commissions: number;
     commissionItems: CommissionPayrollRecord[];
     grossPay: number;

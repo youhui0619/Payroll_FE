@@ -101,7 +101,6 @@ export const payslips: Payslip[] = payrollList.map((row) => {
       unpaidLeave: 0,
       overtime: row.overtime,
       allowance: row.allowance,
-      bonus: row.bonus,
       commissions: commissionTotal,
       commissionItems,
       grossPay: row.grossPay + commissionTotal

@@ -10,8 +10,6 @@ export const payrollSettings: PayrollSetting = {
   includeBasicSalary: true,
   includeOvertime: true,
   includeClaimsAndAllowance: true,
-  includeBonus: true,
-  includeCommissionAndIncentives: true,
   standardWorkingHoursPerDay: 8,
   minimumOvertimeDuration: 'NONE',
   normalWorkingDayMultiplier: 1.5,

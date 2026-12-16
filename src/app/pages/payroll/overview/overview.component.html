@@ -163,9 +163,6 @@
               @if (isColumnVisible('allowance')) {
                 <th class="text-dark text-nowrap text-center">Allowance<br/>({{ 0 | regionalCurrencySymbol }})</th>
               }
-              @if (isColumnVisible('bonus')) {
-                <th class="text-dark text-nowrap text-center">Bonus<br/>({{ 0 | regionalCurrencySymbol }})</th>
-              }
               @if (isColumnVisible('commission')) {
                 <th class="text-dark text-nowrap text-center">Commission<br/>({{ 0 | regionalCurrencySymbol }})</th>
               }
@@ -264,9 +261,6 @@
                 @if (isColumnVisible('allowance')) {
                   <td class="text-muted text-nowrap text-center">{{ row.allowance | regionalNumber:'1.2-2' }}</td>
                 }
-                @if (isColumnVisible('bonus')) {
-                  <td class="text-muted text-nowrap text-center">{{ row.bonus | regionalNumber:'1.2-2' }}</td>
-                }
                 @if (isColumnVisible('commission')) {
                   <td class="text-muted text-nowrap text-center">{{ commissionAmount(row.employeeId) | regionalNumber:'1.2-2' }}</td>
                 }
@@ -339,9 +333,6 @@
               }
               @if (isColumnVisible('allowance')) {
                 <td class="text-dark text-nowrap fw-bold text-center">{{ totals.allowance | regionalNumber:'1.2-2' }}</td>
-              }
-              @if (isColumnVisible('bonus')) {
-                <td class="text-dark text-nowrap fw-bold text-center">{{ totals.bonus | regionalNumber:'1.2-2' }}</td>
               }
               @if (isColumnVisible('commission')) {
                 <td class="text-dark text-nowrap fw-bold text-center">{{ totals.commission | regionalNumber:'1.2-2' }}</td>

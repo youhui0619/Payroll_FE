@@ -45,7 +45,6 @@ type SampleEmployeeInput = Pick<
   | 'eisStatus'
   | 'hrdRegisterNo'
   | 'statutoryEntitlementCodes'
-  | 'commissionSettingCodes'
   | 'includeOvertime'
   | 'overtimeCalculationBasis'
   | 'overtimeHourlyRate'
@@ -119,7 +118,6 @@ function createSampleEmployee(input: SampleEmployeeInput): Employee {
     eisStatus: input.eisStatus ?? (hasEis ? 'ACTIVE' : 'NONE'),
     hrdRegisterNo: input.hrdRegisterNo ?? (hasHrdCorpLevy ? `HRD-${employeeNumber}` : ''),
     statutoryEntitlementCodes,
-    commissionSettingCodes: input.commissionSettingCodes ?? [],
     includeOvertime: input.includeOvertime ?? false,
     overtimeCalculationBasis: input.overtimeCalculationBasis ?? 'HOURLY_RATE',
     overtimeHourlyRate: input.includeOvertime && (input.overtimeCalculationBasis ?? 'HOURLY_RATE') === 'HOURLY_RATE'
@@ -166,7 +164,7 @@ export const employees: Employee[] = [
     employeeNo: 'EMP-0046', name: 'Hafiz Rahman', nricPassportNo: '920811-10-7890',
     gender: 'MALE', race: 'MALAY', religion: 'ISLAM', department: 'Sales', position: 'Sales Executive',
     basicSalary: 4000, contactNo: '+60 12-444 0003', employmentStatus: 'PROBATION', employmentType: 'INTERN',
-    confirmationDate: null, commissionSettingCodes: ['SALES-COMM', 'NEW-CLIENT', 'QTR-PERF']
+    confirmationDate: null
   }),
   createSampleEmployee({
     employeeNo: 'EMP-0047', name: 'Priya Nair', nricPassportNo: '930305-08-8901',

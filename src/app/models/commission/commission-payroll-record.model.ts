@@ -1,9 +1,15 @@
-import type {
-  CommissionCalculationFrequency,
-  CommissionCalculationMethod,
-  CommissionPayoutTiming
-} from './commission-incentive-setting.model';
 import type { EmployeeOverview } from '../workforce/employee.model';
+
+export type CommissionCalculationFrequency = 'PER_TRANSACTION' | 'WEEKLY' | 'BIWEEKLY' | 'MONTHLY' | 'QUARTERLY';
+export type CommissionCalculationMethod =
+  | 'PERCENTAGE_OF_SALES'
+  | 'PERCENTAGE_OF_REVENUE'
+  | 'PERCENTAGE_OF_PROFIT'
+  | 'FIXED_PER_TRANSACTION'
+  | 'TIERED_RATE'
+  | 'TARGET_BASED'
+  | 'FIXED_AMOUNT';
+export type CommissionPayoutTiming = 'CURRENT_PAYROLL' | 'NEXT_PAYROLL' | 'SEPARATE_PAYOUT';
 
 export type CommissionPayrollRecordStatus = 'PENDING' | 'APPROVED' | 'REJECTED' | 'CANCELLED' | 'PAID';
 export type CommissionPaymentMode = 'ONE_TIME' | 'RECURRING';

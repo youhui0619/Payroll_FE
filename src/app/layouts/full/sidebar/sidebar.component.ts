@@ -89,12 +89,6 @@ export class SidebarComponent implements OnInit, OnChanges {
         { label: 'Approval', icon: 'codex:dot-circle', route: '/payroll/commission-incentives/approval' },
        ]
     },
-    { label: 'Bonus', icon: 'solar:clock-circle-outline', children: [
-        { label: 'Overview', icon: 'codex:dot-circle', route: '/payroll/claims-allowance/overview', badge: 10 },
-        { label: 'Approvals', icon: 'codex:dot-circle', route: '/payroll/claims-allowance/approval', badge: 10 }
-      ]
-    },
-
     { header: 'Statutory' },
     { label: 'EPF', icon: 'solar:shield-check-outline', route: '/warehouses/list', badge: 10 },
     { label: 'SOCSO', icon: 'ant-design:shop-outlined', route: '/warehouses/list', badge: 10 },
@@ -124,8 +118,7 @@ export class SidebarComponent implements OnInit, OnChanges {
       ] 
     },
     { label: 'Payroll', icon: 'solar:settings-outline', children: [
-        { label: 'Payroll Settings', icon: 'codex:dot-circle', route: '/settings/payroll' },
-        { label: 'Commission and incentives', icon: 'codex:dot-circle', route: '/settings/commission-incentives/overview' }
+        { label: 'Payroll Settings', icon: 'codex:dot-circle', route: '/settings/payroll' }
       ] 
     },
     { label: 'Preferences', icon: 'akar-icons:shipping-box-01', children: [

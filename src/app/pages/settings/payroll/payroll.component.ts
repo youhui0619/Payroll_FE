@@ -64,8 +64,6 @@ export class PayrollComponent implements OnInit {
     includeBasicSalary: new FormControl(false, { nonNullable: true }),
     includeOvertime: new FormControl(false, { nonNullable: true }),
     includeClaimsAndAllowance: new FormControl(false, { nonNullable: true }),
-    includeBonus: new FormControl(false, { nonNullable: true }),
-    includeCommissionAndIncentives: new FormControl(false, { nonNullable: true }),
     standardWorkingHoursPerDay: new FormControl<number | null>(null),
     normalWorkingDayMultiplier: new FormControl<number | null>(null),
     normalWorkingDayEarningCode: new FormControl('', { nonNullable: true }),
@@ -93,8 +91,6 @@ export class PayrollComponent implements OnInit {
     basicSalaryNumberFormat: new FormControl('SAL-{YYYY}-{MM}-{EMPLOYEE_ID}-{NUMBERING:3}', { nonNullable: true }),
     overtimeNumberFormat: new FormControl('OT-{YYYY}-{MM}-{EMPLOYEE_ID}-{NUMBERING:3}', { nonNullable: true }),
     claimsAndAllowanceNumberFormat: new FormControl('CLM-{YYYY}-{MM}-{EMPLOYEE_ID}-{NUMBERING:3}', { nonNullable: true }),
-    bonusNumberFormat: new FormControl('BON-{YYYY}-{MM}-{EMPLOYEE_ID}-{NUMBERING:3}', { nonNullable: true }),
-    commissionAndIncentivesNumberFormat: new FormControl('COM-{YYYY}-{MM}-{EMPLOYEE_ID}-{NUMBERING:3}', { nonNullable: true }),
   });
 
   payrollSetting: PayrollSetting | null = null;
@@ -133,14 +129,6 @@ export class PayrollComponent implements OnInit {
 
   get claimsAndAllowanceNumberFormatExample(): string {
     return this.formatNumberExample(this.form.controls.claimsAndAllowanceNumberFormat.value);
-  }
-
-  get bonusNumberFormatExample(): string {
-    return this.formatNumberExample(this.form.controls.bonusNumberFormat.value);
-  }
-
-  get commissionAndIncentivesNumberFormatExample(): string {
-    return this.formatNumberExample(this.form.controls.commissionAndIncentivesNumberFormat.value);
   }
 
   private formatNumberExample(formatValue: string | null | undefined): string {
@@ -190,8 +178,6 @@ export class PayrollComponent implements OnInit {
       { toggle: this.form.controls.includeBasicSalary, prefix: this.form.controls.basicSalaryNumberFormat },
       { toggle: this.form.controls.includeOvertime, prefix: this.form.controls.overtimeNumberFormat },
       { toggle: this.form.controls.includeClaimsAndAllowance, prefix: this.form.controls.claimsAndAllowanceNumberFormat },
-      { toggle: this.form.controls.includeBonus, prefix: this.form.controls.bonusNumberFormat },
-      { toggle: this.form.controls.includeCommissionAndIncentives, prefix: this.form.controls.commissionAndIncentivesNumberFormat }
     ];
 
     for (const { toggle, prefix } of earningPrefixes) {
@@ -222,8 +208,6 @@ export class PayrollComponent implements OnInit {
             'basicSalaryNumberFormat',
             'overtimeNumberFormat',
             'claimsAndAllowanceNumberFormat',
-            'bonusNumberFormat',
-            'commissionAndIncentivesNumberFormat'
           ] as const) {
             const control = this.form.controls[controlName];
             const value = control.value ?? '';
@@ -280,8 +264,6 @@ export class PayrollComponent implements OnInit {
       { label: 'Basic salary number format', control: this.form.controls.basicSalaryNumberFormat, enabled: this.form.controls.includeBasicSalary.value },
       { label: 'Overtime number format', control: this.form.controls.overtimeNumberFormat, enabled: this.form.controls.includeOvertime.value },
       { label: 'Claims and allowance number format', control: this.form.controls.claimsAndAllowanceNumberFormat, enabled: this.form.controls.includeClaimsAndAllowance.value },
-      { label: 'Bonus number format', control: this.form.controls.bonusNumberFormat, enabled: this.form.controls.includeBonus.value },
-      { label: 'Commission and incentives number format', control: this.form.controls.commissionAndIncentivesNumberFormat, enabled: this.form.controls.includeCommissionAndIncentives.value }
     ];
     const issues: string[] = [];
 
@@ -341,8 +323,6 @@ export class PayrollComponent implements OnInit {
       { enabled: this.form.controls.includeBasicSalary.value, field: 'basicSalaryNumberFormat' },
       { enabled: this.form.controls.includeOvertime.value, field: 'overtimeNumberFormat' },
       { enabled: this.form.controls.includeClaimsAndAllowance.value, field: 'claimsAndAllowanceNumberFormat' },
-      { enabled: this.form.controls.includeBonus.value, field: 'bonusNumberFormat' },
-      { enabled: this.form.controls.includeCommissionAndIncentives.value, field: 'commissionAndIncentivesNumberFormat' },
     ];
     earningPrefixControls
       .filter(({ enabled }) => !enabled)
