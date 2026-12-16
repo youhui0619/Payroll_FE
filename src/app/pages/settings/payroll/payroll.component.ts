@@ -1,6 +1,6 @@
 
 import { Component, Input, ElementRef, OnInit, ViewChild } from '@angular/core';
-import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { AbstractControl, FormControl, FormGroup, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
 import { MaterialImports, MaterialProviders } from '../../../shared/material-imports';
 import {
   approvalWorkflowOptions as approvalWorkflowOptionList,
@@ -27,6 +27,13 @@ import { ToastService } from '../../../shared/components/toast/toast.service';
   styleUrl: './payroll.component.scss'
 })
 export class PayrollComponent implements OnInit {
+
+  private static readonly numberingFormatValidator = (control: AbstractControl): ValidationErrors | null => {
+    const value = String(control.value ?? '');
+    const invalidNumbering = [...value.matchAll(/\{NUMBERING(?::([^}]*))?\}/g)]
+      .some(([, width]) => width !== undefined && (!/^\d+$/.test(width) || Number(width) < 1 || Number(width) > 12));
+    return invalidNumbering ? { numberingWidth: true } : null;
+  };
 
   @ViewChild('payslipNumberFormatInput') payslipNumberFormatInput?: ElementRef<HTMLInputElement>;
   @ViewChild('leaveNumberFormatInput') leaveNumberFormatInput?: ElementRef<HTMLInputElement>;
@@ -83,13 +90,13 @@ export class PayrollComponent implements OnInit {
     notifyApprovers: new FormControl(false, { nonNullable: true }),
     minimumOvertimeDuration: new FormControl<PayrollSetting['minimumOvertimeDuration']| null>(null, { nonNullable: true, validators: [Validators.required] }),
     approvalWorkflow: new FormControl<PayrollSetting['approvalWorkflow']| null>(null, { nonNullable: true, validators: [Validators.required] }),
-    payslipNumberFormat: new FormControl('PAY-{YYYY}-{MM}-{EMPLOYEE_ID}', { nonNullable: true, validators: [Validators.required] }),
-    leaveNumberFormat: new FormControl('LV-{YYYY}-{MM}-{LEAVE_CODE}-{EMPLOYEE_NO}-{NUMBERING}', { nonNullable: true, validators: [Validators.required] }),
-    basicSalaryNumberFormat: new FormControl('SAL-{YYYY}-{MM}-{EMPLOYEE_ID}-{NUMBERING}', { nonNullable: true, validators: [Validators.required] }),
-    overtimeNumberFormat: new FormControl('OT-{YYYY}-{MM}-{EMPLOYEE_ID}-{NUMBERING}', { nonNullable: true, validators: [Validators.required] }),
-    claimsAndAllowanceNumberFormat: new FormControl('CLM-{YYYY}-{MM}-{EMPLOYEE_ID}-{NUMBERING}', { nonNullable: true, validators: [Validators.required] }),
-    bonusNumberFormat: new FormControl('BON-{YYYY}-{MM}-{EMPLOYEE_ID}-{NUMBERING}', { nonNullable: true, validators: [Validators.required] }),
-    commissionAndIncentivesNumberFormat: new FormControl('COM-{YYYY}-{MM}-{EMPLOYEE_ID}-{NUMBERING}', { nonNullable: true, validators: [Validators.required] }),
+    payslipNumberFormat: new FormControl('PAY-{YYYY}-{MM}-{EMPLOYEE_ID}', { nonNullable: true, validators: [Validators.required, PayrollComponent.numberingFormatValidator] }),
+    leaveNumberFormat: new FormControl('LV-{YYYY}-{MM}-{LEAVE_CODE}-{EMPLOYEE_NO}-{NUMBERING:3}', { nonNullable: true, validators: [Validators.required, PayrollComponent.numberingFormatValidator] }),
+    basicSalaryNumberFormat: new FormControl('SAL-{YYYY}-{MM}-{EMPLOYEE_ID}-{NUMBERING:3}', { nonNullable: true, validators: [Validators.required, PayrollComponent.numberingFormatValidator] }),
+    overtimeNumberFormat: new FormControl('OT-{YYYY}-{MM}-{EMPLOYEE_ID}-{NUMBERING:3}', { nonNullable: true, validators: [Validators.required, PayrollComponent.numberingFormatValidator] }),
+    claimsAndAllowanceNumberFormat: new FormControl('CLM-{YYYY}-{MM}-{EMPLOYEE_ID}-{NUMBERING:3}', { nonNullable: true, validators: [Validators.required, PayrollComponent.numberingFormatValidator] }),
+    bonusNumberFormat: new FormControl('BON-{YYYY}-{MM}-{EMPLOYEE_ID}-{NUMBERING:3}', { nonNullable: true, validators: [Validators.required, PayrollComponent.numberingFormatValidator] }),
+    commissionAndIncentivesNumberFormat: new FormControl('COM-{YYYY}-{MM}-{EMPLOYEE_ID}-{NUMBERING:3}', { nonNullable: true, validators: [Validators.required, PayrollComponent.numberingFormatValidator] }),
   });
 
   payrollSetting: PayrollSetting | null = null;
@@ -98,18 +105,16 @@ export class PayrollComponent implements OnInit {
     { name: 'Year (YYYY)', value: '{YYYY}' },
     { name: 'Month (MM)', value: '{MM}' },
     { name: 'Employee ID', value: '{EMPLOYEE_ID}' },
-    { name: 'Numbering', value: '{NUMBERING}' }
+    { name: 'Numbering (Default 3 digits)', value: '{NUMBERING:3}' }
   ];
   leaveFormatTokens = [
     { name: 'Year (YYYY)', value: '{YYYY}' },
     { name: 'Month (MM)', value: '{MM}' },
     { name: 'Leave Code', value: '{LEAVE_CODE}' },
     { name: 'Employee ID', value: '{EMPLOYEE_NO}' },
-    { name: 'Year (YYYY)', value: '{YYYY}' },
-    { name: 'Month (MM)', value: '{MM}' },
     { name: 'Department Code', value: '{DEPARTMENT_CODE}' },
     { name: 'Position Code', value: '{POSITION_CODE}' },
-    { name: 'Numbering', value: '{NUMBERING}' }
+    { name: 'Numbering (Default 3 digits)', value: '{NUMBERING:3}' }
   ];
 
   get leaveNumberFormatExample(): string {
@@ -132,29 +137,47 @@ export class PayrollComponent implements OnInit {
     return this.formatNumberExample(this.form.controls.claimsAndAllowanceNumberFormat.value);
   }
 
+  get bonusNumberFormatExample(): string {
+    return this.formatNumberExample(this.form.controls.bonusNumberFormat.value);
+  }
+
+  get commissionAndIncentivesNumberFormatExample(): string {
+    return this.formatNumberExample(this.form.controls.commissionAndIncentivesNumberFormat.value);
+  }
+
   private formatNumberExample(formatValue: string): string {
     const format = formatValue.trim();
     if (!format) return 'Enter a format to see an example.';
 
     const samples: Record<string, string> = {
       YYYY: '2026',
+      YY: '26',
+      M: '11',
       MM: '11',
+      MMM: 'Nov',
+      MMMM: 'November',
       EMPLOYEE_ID: 'EMP-0042',
       LEAVE_CODE: 'AL',
       EMPLOYEE_NO: 'EMP-0042',
       DEPARTMENT_CODE: 'FIN',
       POSITION_CODE: 'FIN-EXEC',
-      NUMBERING: '0001'
+      NUMBERING: '001'
     };
 
-    return format.replace(/\{([^}]+)\}/g, (token, name: string) => samples[name] ?? token);
+    return format.replace(/\{([^}:]+)(?::([^}]+))?\}/g, (token, name: string, width?: string) => {
+      if (name === 'NUMBERING') {
+        const digits = Number(width ?? 3);
+        return Number.isInteger(digits) && digits >= 1 && digits <= 12 ? '1'.padStart(digits, '0') : token;
+      }
+      return samples[name] ?? token;
+    });
   }
 
   earningFormatTokens = [
     { name: 'Year (YYYY)', value: '{YYYY}' },
     { name: 'Month (MM)', value: '{MM}' },
     { name: 'Employee ID', value: '{EMPLOYEE_ID}' },
-    { name: 'Numbering', value: '{NUMBERING}' }
+    { name: 'Numbering (3 digits)', value: '{NUMBERING:3}' }
   ];
 
   submitting: boolean = false;
@@ -173,6 +196,18 @@ export class PayrollComponent implements OnInit {
             ...this.payrollSetting,
             minimumOvertimeDuration: this.normalizeMinimumOvertimeDuration(this.payrollSetting.minimumOvertimeDuration)
           });
+          for (const controlName of [
+            'payslipNumberFormat',
+            'leaveNumberFormat',
+            'basicSalaryNumberFormat',
+            'overtimeNumberFormat',
+            'claimsAndAllowanceNumberFormat',
+            'bonusNumberFormat',
+            'commissionAndIncentivesNumberFormat'
+          ] as const) {
+            const control = this.form.controls[controlName];
+            control.setValue(control.value.replace(/\{NUMBERING\}/g, '{NUMBERING:3}'), { emitEvent: false });
+          }
         }
       },
       error: (error) => {

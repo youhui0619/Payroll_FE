@@ -190,9 +190,9 @@
       <div class="row mx-0">
           <div class="col-sm-6 px-2 mb-4">
               <mat-label class="form-label">Payslip number format <span class="text-danger">*</span></mat-label>
-              <mat-form-field appearance="outline" class="form-input w-100">
+              <mat-form-field appearance="outline" subscriptSizing="dynamic" class="form-input w-100 payroll-prefix-format-field">
                   <input #payslipNumberFormatInput type="text" matInput placeholder="Enter Payslip number format" formControlName="payslipNumberFormat">
-                  <mat-hint class="fs-10 fw-300 text-muted">Use {{ '{' }}YYYY{{ '}' }}, {{ '{' }}MM{{ '}' }}, {{ '{' }}EMPLOYEE_ID{{ '}' }}, and {{ '{' }}NUMBERING{{ '}' }}. Example: {{ payslipNumberFormatExample }}</mat-hint>
+                  <mat-hint class="pl-0 ps-0 fs-10 fw-300 text-muted">Use {{ '{' }}YYYY{{ '}' }} for year and {{ '{' }}MM{{ '}' }} for month. You can type other date tokens, such as {{ '{' }}MMM{{ '}' }} (Nov). <br/>Use {{ '{' }}EMPLOYEE_ID{{ '}' }} and {{ '{' }}NUMBERING:3{{ '}' }} (1–12 digits). <br/>Example: {{ payslipNumberFormatExample }}</mat-hint>
               </mat-form-field>
               <div class="format-token-list">
                   @for (token of payslipFormatTokens; track token) {
@@ -202,9 +202,9 @@
           </div>
           <div class="col-sm-6 px-2 mb-4">
               <mat-label class="form-label">Leave number format <span class="text-danger">*</span></mat-label>
-              <mat-form-field appearance="outline" class="form-input w-100">
+              <mat-form-field appearance="outline" subscriptSizing="dynamic" class="form-input w-100 payroll-prefix-format-field">
                   <input #leaveNumberFormatInput type="text" matInput placeholder="Enter Leave number format" formControlName="leaveNumberFormat">
-                  <mat-hint class="fs-10 fw-300 text-muted">Example: {{ leaveNumberFormatExample }}</mat-hint>
+                  <mat-hint class="fs-10 fw-300 text-muted">Use {{ '{' }}YYYY{{ '}' }} for year and {{ '{' }}MM{{ '}' }} for month. You can type other date tokens, such as {{ '{' }}MMM{{ '}' }} (Nov). <br/>Also use {{ '{' }}LEAVE_CODE{{ '}' }}, {{ '{' }}EMPLOYEE_NO{{ '}' }}, and {{ '{' }}NUMBERING:3{{ '}' }} (1–12 digits). <br/>Example: {{ leaveNumberFormatExample }}</mat-hint>
               </mat-form-field>
               <div class="format-token-list">
                   @for (token of leaveFormatTokens; track token) {
@@ -216,9 +216,9 @@
           @if (form.controls.includeBasicSalary.value) {
             <div class="col-sm-6 px-2 mb-4">
               <mat-label class="form-label">Basic salary number format <span class="text-danger">*</span></mat-label>
-              <mat-form-field appearance="outline" class="form-input w-100">
+              <mat-form-field appearance="outline" subscriptSizing="dynamic" class="form-input w-100 payroll-prefix-format-field">
                 <input #basicSalaryFormatInput type="text" matInput placeholder="Enter basic salary number format" formControlName="basicSalaryNumberFormat">
-                <mat-hint class="fs-10 fw-300 text-muted">Use {{ '{' }}YYYY{{ '}' }}, {{ '{' }}MM{{ '}' }}, {{ '{' }}EMPLOYEE_ID{{ '}' }}, and {{ '{' }}NUMBERING{{ '}' }}. Example: {{ basicSalaryNumberFormatExample }}</mat-hint>
+                <mat-hint class="fs-10 fw-300 text-muted">Use {{ '{' }}YYYY{{ '}' }} for year and {{ '{' }}MM{{ '}' }} for month. You can type other date tokens, such as {{ '{' }}MMM{{ '}' }} (Nov). <br/>Use {{ '{' }}EMPLOYEE_ID{{ '}' }} and {{ '{' }}NUMBERING:3{{ '}' }} (1–12 digits). <br/>Example: {{ basicSalaryNumberFormatExample }}</mat-hint>
               </mat-form-field>
               <div class="format-token-list">
                 @for (token of earningFormatTokens; track token.value) {
@@ -230,9 +230,9 @@
           @if (form.controls.includeOvertime.value) {
             <div class="col-sm-6 px-2 mb-4">
               <mat-label class="form-label">Overtime number format <span class="text-danger">*</span></mat-label>
-              <mat-form-field appearance="outline" class="form-input w-100">
+              <mat-form-field appearance="outline" subscriptSizing="dynamic" class="form-input w-100 payroll-prefix-format-field">
                 <input #overtimeFormatInput type="text" matInput placeholder="Enter overtime number format" formControlName="overtimeNumberFormat">
-                <mat-hint class="fs-10 fw-300 text-muted">Use {{ '{' }}YYYY{{ '}' }}, {{ '{' }}MM{{ '}' }}, {{ '{' }}EMPLOYEE_ID{{ '}' }}, and {{ '{' }}NUMBERING{{ '}' }}. Example: {{ overtimeNumberFormatExample }}</mat-hint>
+                <mat-hint class="fs-10 fw-300 text-muted">Use {{ '{' }}YYYY{{ '}' }} for year and {{ '{' }}MM{{ '}' }} for month. You can type other date tokens, such as {{ '{' }}MMM{{ '}' }} (Nov). <br/>Use {{ '{' }}EMPLOYEE_ID{{ '}' }} and {{ '{' }}NUMBERING:3{{ '}' }} (1–12 digits). <br/>Example: {{ overtimeNumberFormatExample }}</mat-hint>
               </mat-form-field>
               <div class="format-token-list">
                 @for (token of earningFormatTokens; track token.value) {
@@ -244,9 +244,9 @@
           @if (form.controls.includeClaimsAndAllowance.value) {
             <div class="col-sm-6 px-2 mb-4">
               <mat-label class="form-label">Claims and allowance number format <span class="text-danger">*</span></mat-label>
-              <mat-form-field appearance="outline" class="form-input w-100">
+              <mat-form-field appearance="outline" subscriptSizing="dynamic" class="form-input w-100 payroll-prefix-format-field">
                 <input #claimsFormatInput type="text" matInput placeholder="Enter claims and allowance number format" formControlName="claimsAndAllowanceNumberFormat">
-                <mat-hint class="fs-10 fw-300 text-muted">Use {{ '{' }}YYYY{{ '}' }}, {{ '{' }}MM{{ '}' }}, {{ '{' }}EMPLOYEE_ID{{ '}' }}, and {{ '{' }}NUMBERING{{ '}' }}. Example: {{ claimsAndAllowanceNumberFormatExample }}</mat-hint>
+                <mat-hint class="fs-10 fw-300 text-muted">Use {{ '{' }}YYYY{{ '}' }} for year and {{ '{' }}MM{{ '}' }} for month. You can type other date tokens, such as {{ '{' }}MMM{{ '}' }} (Nov). <br/>Use {{ '{' }}EMPLOYEE_ID{{ '}' }} and {{ '{' }}NUMBERING:3{{ '}' }} (1–12 digits). <br/>Example: {{ claimsAndAllowanceNumberFormatExample }}</mat-hint>
               </mat-form-field>
               <div class="format-token-list">
                 @for (token of earningFormatTokens; track token.value) {
@@ -258,9 +258,9 @@
           @if (form.controls.includeBonus.value) {
             <div class="col-sm-6 px-2 mb-4">
               <mat-label class="form-label">Bonus number format <span class="text-danger">*</span></mat-label>
-              <mat-form-field appearance="outline" class="form-input w-100">
+              <mat-form-field appearance="outline" subscriptSizing="dynamic" class="form-input w-100 payroll-prefix-format-field">
                 <input #bonusFormatInput type="text" matInput placeholder="Enter bonus number format" formControlName="bonusNumberFormat">
-                <mat-hint class="fs-10 fw-300 text-muted">Example: BON-2026-11-EMP001-0001.</mat-hint>
+                <mat-hint class="fs-10 fw-300 text-muted">Use {{ '{' }}YYYY{{ '}' }} for year and {{ '{' }}MM{{ '}' }} for month. You can type other date tokens, such as {{ '{' }}MMM{{ '}' }} (Nov). <br/>Numbering defaults to 3 digits and supports up to 12. <br/>Example: {{ bonusNumberFormatExample }}</mat-hint>
               </mat-form-field>
               <div class="format-token-list">
                 @for (token of earningFormatTokens; track token.value) {
@@ -272,9 +272,9 @@
           @if (form.controls.includeCommissionAndIncentives.value) {
             <div class="col-sm-6 px-2 mb-4">
               <mat-label class="form-label">Commission and incentives number format <span class="text-danger">*</span></mat-label>
-              <mat-form-field appearance="outline" class="form-input w-100">
+              <mat-form-field appearance="outline" subscriptSizing="dynamic" class="form-input w-100 payroll-prefix-format-field">
                 <input #commissionFormatInput type="text" matInput placeholder="Enter commission and incentives number format" formControlName="commissionAndIncentivesNumberFormat">
-                <mat-hint class="fs-10 fw-300 text-muted">Example: COM-2026-11-EMP001-0001.</mat-hint>
+                <mat-hint class="fs-10 fw-300 text-muted">Use {{ '{' }}YYYY{{ '}' }} for year and {{ '{' }}MM{{ '}' }} for month. You can type other date tokens, such as {{ '{' }}MMM{{ '}' }} (Nov). Numbering defaults to 3 digits and supports up to 12. Example: {{ commissionAndIncentivesNumberFormatExample }}</mat-hint>
               </mat-form-field>
               <div class="format-token-list">
                 @for (token of earningFormatTokens; track token.value) {
