@@ -456,7 +456,7 @@
   </div>
   <div class="d-flex align-items-center justify-content-end gap-3">
     @if (showSubmitButton) {
-      <button type="submit" mat-flat-button color="primary" [disabled]="form.invalid || submitting"><tabler-icon icon="check" [size]="16"></tabler-icon>{{ submitting ? 'Saving...' : 'Submit' }}</button>
+      <button type="submit" mat-flat-button color="primary" [disabled]="submitting"><tabler-icon icon="check" [size]="16"></tabler-icon>{{ submitting ? 'Submitting...' : 'Submit' }}</button>
     }
   </div>
 </form>

@@ -1,3 +1,8 @@
+:host ::ng-deep .payroll-prefix-format-field .mat-mdc-form-field-hint-wrapper {
+  padding-left: 0;
+  padding-right: 0;
+}
+
 :host ::ng-deep .payroll-prefix-format-field mat-hint {
   display: block;
   min-width: 0;

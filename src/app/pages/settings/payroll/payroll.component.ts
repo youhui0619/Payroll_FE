@@ -1,6 +1,6 @@
 
 import { Component, Input, ElementRef, OnInit, ViewChild } from '@angular/core';
-import { AbstractControl, FormControl, FormGroup, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
+import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MaterialImports, MaterialProviders } from '../../../shared/material-imports';
 import {
   approvalWorkflowOptions as approvalWorkflowOptionList,
@@ -28,12 +28,10 @@ import { ToastService } from '../../../shared/components/toast/toast.service';
 })
 export class PayrollComponent implements OnInit {
 
-  private static readonly numberingFormatValidator = (control: AbstractControl): ValidationErrors | null => {
-    const value = String(control.value ?? '');
-    const invalidNumbering = [...value.matchAll(/\{NUMBERING(?::([^}]*))?\}/g)]
-      .some(([, width]) => width !== undefined && (!/^\d+$/.test(width) || Number(width) < 1 || Number(width) > 12));
-    return invalidNumbering ? { numberingWidth: true } : null;
-  };
+  private supportedPrefixTokens = new Set([
+    'YYYY', 'YY', 'M', 'MM', 'MMM', 'MMMM',
+    'EMPLOYEE_ID', 'EMPLOYEE_NO', 'LEAVE_CODE', 'DEPARTMENT_CODE', 'POSITION_CODE'
+  ]);
 
   @ViewChild('payslipNumberFormatInput') payslipNumberFormatInput?: ElementRef<HTMLInputElement>;
   @ViewChild('leaveNumberFormatInput') leaveNumberFormatInput?: ElementRef<HTMLInputElement>;
@@ -90,13 +88,13 @@ export class PayrollComponent implements OnInit {
     notifyApprovers: new FormControl(false, { nonNullable: true }),
     minimumOvertimeDuration: new FormControl<PayrollSetting['minimumOvertimeDuration']| null>(null, { nonNullable: true, validators: [Validators.required] }),
     approvalWorkflow: new FormControl<PayrollSetting['approvalWorkflow']| null>(null, { nonNullable: true, validators: [Validators.required] }),
-    payslipNumberFormat: new FormControl('PAY-{YYYY}-{MM}-{EMPLOYEE_ID}', { nonNullable: true, validators: [Validators.required, PayrollComponent.numberingFormatValidator] }),
-    leaveNumberFormat: new FormControl('LV-{YYYY}-{MM}-{LEAVE_CODE}-{EMPLOYEE_NO}-{NUMBERING:3}', { nonNullable: true, validators: [Validators.required, PayrollComponent.numberingFormatValidator] }),
-    basicSalaryNumberFormat: new FormControl('SAL-{YYYY}-{MM}-{EMPLOYEE_ID}-{NUMBERING:3}', { nonNullable: true, validators: [Validators.required, PayrollComponent.numberingFormatValidator] }),
-    overtimeNumberFormat: new FormControl('OT-{YYYY}-{MM}-{EMPLOYEE_ID}-{NUMBERING:3}', { nonNullable: true, validators: [Validators.required, PayrollComponent.numberingFormatValidator] }),
-    claimsAndAllowanceNumberFormat: new FormControl('CLM-{YYYY}-{MM}-{EMPLOYEE_ID}-{NUMBERING:3}', { nonNullable: true, validators: [Validators.required, PayrollComponent.numberingFormatValidator] }),
-    bonusNumberFormat: new FormControl('BON-{YYYY}-{MM}-{EMPLOYEE_ID}-{NUMBERING:3}', { nonNullable: true, validators: [Validators.required, PayrollComponent.numberingFormatValidator] }),
-    commissionAndIncentivesNumberFormat: new FormControl('COM-{YYYY}-{MM}-{EMPLOYEE_ID}-{NUMBERING:3}', { nonNullable: true, validators: [Validators.required, PayrollComponent.numberingFormatValidator] }),
+    payslipNumberFormat: new FormControl('PAY-{YYYY}-{MM}-{EMPLOYEE_ID}', { nonNullable: true, validators: [Validators.required] }),
+    leaveNumberFormat: new FormControl('LV-{YYYY}-{MM}-{LEAVE_CODE}-{EMPLOYEE_NO}-{NUMBERING:3}', { nonNullable: true, validators: [Validators.required] }),
+    basicSalaryNumberFormat: new FormControl('SAL-{YYYY}-{MM}-{EMPLOYEE_ID}-{NUMBERING:3}', { nonNullable: true }),
+    overtimeNumberFormat: new FormControl('OT-{YYYY}-{MM}-{EMPLOYEE_ID}-{NUMBERING:3}', { nonNullable: true }),
+    claimsAndAllowanceNumberFormat: new FormControl('CLM-{YYYY}-{MM}-{EMPLOYEE_ID}-{NUMBERING:3}', { nonNullable: true }),
+    bonusNumberFormat: new FormControl('BON-{YYYY}-{MM}-{EMPLOYEE_ID}-{NUMBERING:3}', { nonNullable: true }),
+    commissionAndIncentivesNumberFormat: new FormControl('COM-{YYYY}-{MM}-{EMPLOYEE_ID}-{NUMBERING:3}', { nonNullable: true }),
   });
 
   payrollSetting: PayrollSetting | null = null;
@@ -145,8 +143,8 @@ export class PayrollComponent implements OnInit {
     return this.formatNumberExample(this.form.controls.commissionAndIncentivesNumberFormat.value);
   }
 
-  private formatNumberExample(formatValue: string): string {
-    const format = formatValue.trim();
+  private formatNumberExample(formatValue: string | null | undefined): string {
+    const format = (formatValue ?? '').trim();
     if (!format) return 'Enter a format to see an example.';
 
     const samples: Record<string, string> = {
@@ -183,7 +181,29 @@ export class PayrollComponent implements OnInit {
   submitting: boolean = false;
   
   ngOnInit() {
+    this.setupEarningPrefixValidation();
     this.getPayrollSetting()
+  }
+
+  private setupEarningPrefixValidation(): void {
+    const earningPrefixes = [
+      { toggle: this.form.controls.includeBasicSalary, prefix: this.form.controls.basicSalaryNumberFormat },
+      { toggle: this.form.controls.includeOvertime, prefix: this.form.controls.overtimeNumberFormat },
+      { toggle: this.form.controls.includeClaimsAndAllowance, prefix: this.form.controls.claimsAndAllowanceNumberFormat },
+      { toggle: this.form.controls.includeBonus, prefix: this.form.controls.bonusNumberFormat },
+      { toggle: this.form.controls.includeCommissionAndIncentives, prefix: this.form.controls.commissionAndIncentivesNumberFormat }
+    ];
+
+    for (const { toggle, prefix } of earningPrefixes) {
+      const updateRequiredValidator = (required: boolean) => {
+        if (required) prefix.setValidators([Validators.required]);
+        else prefix.clearValidators();
+        prefix.updateValueAndValidity({ emitEvent: false });
+      };
+
+      updateRequiredValidator(toggle.value);
+      toggle.valueChanges.subscribe(updateRequiredValidator);
+    }
   }
 
   getPayrollSetting(){
@@ -206,7 +226,8 @@ export class PayrollComponent implements OnInit {
             'commissionAndIncentivesNumberFormat'
           ] as const) {
             const control = this.form.controls[controlName];
-            control.setValue(control.value.replace(/\{NUMBERING\}/g, '{NUMBERING:3}'), { emitEvent: false });
+            const value = control.value ?? '';
+            control.setValue(value.replace(/\{NUMBERING\}/g, '{NUMBERING:3}'), { emitEvent: false });
           }
         }
       },
@@ -252,9 +273,62 @@ export class PayrollComponent implements OnInit {
     this.insertFormatToken(token, input, control);
   }
 
+  private getPrefixFormatIssues(): string[] {
+    const fields: Array<{ label: string; control: FormControl<string>; enabled?: boolean }> = [
+      { label: 'Payslip number format', control: this.form.controls.payslipNumberFormat },
+      { label: 'Leave number format', control: this.form.controls.leaveNumberFormat },
+      { label: 'Basic salary number format', control: this.form.controls.basicSalaryNumberFormat, enabled: this.form.controls.includeBasicSalary.value },
+      { label: 'Overtime number format', control: this.form.controls.overtimeNumberFormat, enabled: this.form.controls.includeOvertime.value },
+      { label: 'Claims and allowance number format', control: this.form.controls.claimsAndAllowanceNumberFormat, enabled: this.form.controls.includeClaimsAndAllowance.value },
+      { label: 'Bonus number format', control: this.form.controls.bonusNumberFormat, enabled: this.form.controls.includeBonus.value },
+      { label: 'Commission and incentives number format', control: this.form.controls.commissionAndIncentivesNumberFormat, enabled: this.form.controls.includeCommissionAndIncentives.value }
+    ];
+    const issues: string[] = [];
+
+    for (const { label, control, enabled } of fields) {
+      if (enabled === false) continue;
+      const value = control.value;
+      const tokens = [...value.matchAll(/\{([^{}]*)\}/g)];
+      const unknownTokens = new Set<string>();
+      let invalidNumbering = false;
+
+      for (const [, token] of tokens) {
+        if (token === 'NUMBERING') continue;
+        const numberingMatch = token.match(/^NUMBERING:(.*)$/);
+        if (numberingMatch) {
+          const width = numberingMatch[1];
+          if (!/^\d+$/.test(width) || Number(width) < 1 || Number(width) > 12) invalidNumbering = true;
+        } else if (!this.supportedPrefixTokens.has(token)) {
+          unknownTokens.add(token);
+        }
+      }
+
+      const unmatchedBraces = /[{}]/.test(value.replace(/\{([^{}]*)\}/g, ''));
+      if (unknownTokens.size) issues.push(`${label}: unknown token(s) {${[...unknownTokens].join('}, {')}}.`);
+      if (invalidNumbering) issues.push(`${label}: numbering must be between 1 and 12 digits, for example {NUMBERING:3}.`);
+      if (unmatchedBraces) issues.push(`${label}: check for unmatched or nested braces.`);
+    }
+
+    return issues;
+  }
+
   onSubmit(form: FormGroup) {
     if (form.invalid) {
+      const invalidControls = Object.entries(form.controls)
+        .filter(([, control]) => control.invalid)
+        .map(([name, control]) => ({ name, value: control.value, errors: control.errors }));
+      console.table(invalidControls);
       form.markAllAsTouched();
+      return;
+    }
+
+    const prefixFormatIssues = this.getPrefixFormatIssues();
+    if (prefixFormatIssues.length) {
+      this.toastService.show({
+        title: 'Check payroll prefix formats',
+        message: prefixFormatIssues.join(' '),
+        icon: 'danger'
+      });
       return;
     }
 
