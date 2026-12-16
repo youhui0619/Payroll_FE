@@ -145,6 +145,10 @@
               <h2>{{ claim.amount | regionalCurrency:'1.2-2':claim.currency }} <span class="text-primary ms-2 fs-12 fw-400">{{ paymentMethodLabel(claim.paymentMethod) }}</span></h2>
             </div>
             <button type="button" mat-flat-button color="primary" class="download-button">
+              <tabler-icon icon="amount" [size]="16"></tabler-icon>
+              Pay
+            </button>
+            <button type="button" mat-flat-button color="primary" class="download-button">
               <tabler-icon icon="download" [size]="16"></tabler-icon>
               Download
             </button>

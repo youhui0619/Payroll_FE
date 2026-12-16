@@ -57,7 +57,7 @@ export class CreateComponent {
     typeId: new FormControl<ClaimType | null>(null, Validators.required),
     description: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
     amount: new FormControl<number | null>(null, [Validators.required, Validators.min(0.01)]),
-    paymentMethod: new FormControl<ClaimPaymentMethod | null>(null, Validators.required),
+    // paymentMethod: new FormControl<ClaimPaymentMethod | null>(null, Validators.required),
     // supportingDocuments: new FormControl<Array<File | string>>([], {
     //   nonNullable: true,
     //   validators: [Validators.minLength(1)]
