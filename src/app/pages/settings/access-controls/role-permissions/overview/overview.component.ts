@@ -29,6 +29,7 @@ export class OverviewComponent implements OnInit {
   grantedPermissionCount(role: typeof roles[number]): number {
     return role.permissions.filter(permission =>
       permission.view || permission.create || permission.edit || permission.delete
+      || permission.canApprove || permission.canSkipApprovalOnCreate
     ).length;
   }
 }

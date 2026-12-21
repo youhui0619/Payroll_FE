@@ -79,11 +79,13 @@
                 <div class="table-responsive">
                   <table class="table table-sm align-middle mb-0">
                     <colgroup>
-                      <col width="40%">
-                      <col width="15%">
-                      <col width="15%">
-                      <col width="15%">
-                      <col width="15%">
+                      <col width="34%">
+                      <col width="11%">
+                      <col width="11%">
+                      <col width="11%">
+                      <col width="11%">
+                      <col width="11%">
+                      <col width="11%">
                     </colgroup>
                     <thead>
                       <tr>
@@ -92,6 +94,8 @@
                         <th scope="col" class="text-center">Create</th>
                         <th scope="col" class="text-center">Edit</th>
                         <th scope="col" class="text-center">Delete</th>
+                        <th scope="col" class="text-center">Approve</th>
+                        <th scope="col" class="text-center">Skip approval</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -102,6 +106,8 @@
                           <td class="text-center"><span [class.text-primary]="module.actions.create" [class.text-muted]="!module.actions.create" [class.fw-bold]="module.actions.create">{{ module.actions.create ? '✓' : '-' }}</span></td>
                           <td class="text-center"><span [class.text-primary]="module.actions.edit" [class.text-muted]="!module.actions.edit" [class.fw-bold]="module.actions.edit">{{ module.actions.edit ? '✓' : '-' }}</span></td>
                           <td class="text-center"><span [class.text-primary]="module.actions.delete" [class.text-muted]="!module.actions.delete" [class.fw-bold]="module.actions.delete">{{ module.actions.delete ? '✓' : '-' }}</span></td>
+                          <td class="text-center"><span [class.text-primary]="module.actions.canApprove" [class.text-muted]="!module.actions.canApprove" [class.fw-bold]="module.actions.canApprove">{{ module.actions.canApprove ? '✓' : '-' }}</span></td>
+                          <td class="text-center"><span [class.text-primary]="module.actions.canSkipApprovalOnCreate" [class.text-muted]="!module.actions.canSkipApprovalOnCreate" [class.fw-bold]="module.actions.canSkipApprovalOnCreate">{{ module.actions.canSkipApprovalOnCreate ? '✓' : '-' }}</span></td>
                         </tr>
                       }
                     </tbody>

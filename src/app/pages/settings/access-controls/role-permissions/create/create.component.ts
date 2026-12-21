@@ -55,24 +55,24 @@ export class CreateComponent {
   }
 
   get allPermissionsSelected(): boolean {
-    const values = this.permissionRows.controls.flatMap(row => Object.values(row.getRawValue()));
+    const values = this.permissionRows.controls.flatMap((row, index) => this.permissionValues(row, index));
     return values.length > 0 && values.every(Boolean);
   }
 
   get allPermissionsIndeterminate(): boolean {
-    const values = this.permissionRows.controls.flatMap(row => Object.values(row.getRawValue()));
+    const values = this.permissionRows.controls.flatMap((row, index) => this.permissionValues(row, index));
     return values.some(Boolean) && !values.every(Boolean);
   }
 
   groupPermissionsSelected(groupLabel: string): boolean {
     const group = this.permissionGroups.find(item => item.label === groupLabel);
-    const values = group?.modules.flatMap(({ index }) => Object.values(this.permissionRows.at(index).getRawValue())) ?? [];
+    const values = group?.modules.flatMap(({ index }) => this.permissionValues(this.permissionRows.at(index), index)) ?? [];
     return values.length > 0 && values.every(Boolean);
   }
 
   groupPermissionsIndeterminate(groupLabel: string): boolean {
     const group = this.permissionGroups.find(item => item.label === groupLabel);
-    const values = group?.modules.flatMap(({ index }) => Object.values(this.permissionRows.at(index).getRawValue())) ?? [];
+    const values = group?.modules.flatMap(({ index }) => this.permissionValues(this.permissionRows.at(index), index)) ?? [];
     return values.some(Boolean) && !values.every(Boolean);
   }
 
@@ -81,17 +81,44 @@ export class CreateComponent {
   }
 
   setAllPermissions(checked: boolean): void {
-    this.permissionRows.controls.forEach(row => this.setPermissionRow(row, checked));
+    this.permissionRows.controls.forEach((row, index) => this.setPermissionRow(row, index, checked));
   }
 
   setGroupPermissions(groupLabel: string, checked: boolean): void {
     const group = this.permissionGroups.find(item => item.label === groupLabel);
-    group?.modules.forEach(({ index }) => this.setPermissionRow(this.permissionRows.at(index), checked));
+    group?.modules.forEach(({ index }) => this.setPermissionRow(this.permissionRows.at(index), index, checked));
   }
 
 
-  private setPermissionRow(row: FormGroup<PermissionControls>, checked: boolean): void {
-    row.patchValue({ view: checked, create: checked, edit: checked, delete: checked });
+  private setPermissionRow(row: FormGroup<PermissionControls>, moduleIndex: number, checked: boolean): void {
+    const actions = this.permissionModules[moduleIndex].actions;
+    row.patchValue({
+      view: actions.includes('view') && checked,
+      create: actions.includes('create') && checked,
+      edit: actions.includes('edit') && checked,
+      delete: actions.includes('delete') && checked,
+      ...(this.hasApprovalActions(moduleIndex) ? { canApprove: checked, canSkipApprovalOnCreate: checked } : {})
+    });
+  }
+
+  private permissionValues(row: FormGroup<PermissionControls>, moduleIndex: number): boolean[] {
+    const { view, create, edit, delete: canDelete, canApprove, canSkipApprovalOnCreate } = row.getRawValue();
+    const actions = this.permissionModules[moduleIndex].actions;
+    return [
+      ...(actions.includes('view') ? [view] : []),
+      ...(actions.includes('create') ? [create] : []),
+      ...(actions.includes('edit') ? [edit] : []),
+      ...(actions.includes('delete') ? [canDelete] : []),
+      ...(this.hasApprovalActions(moduleIndex) ? [canApprove, canSkipApprovalOnCreate] : [])
+    ];
+  }
+
+  hasPermissionAction(moduleIndex: number, action: 'view' | 'create' | 'edit' | 'delete'): boolean {
+    return this.permissionModules[moduleIndex]?.actions.includes(action) ?? false;
+  }
+
+  hasApprovalActions(moduleIndex: number): boolean {
+    return this.permissionModules[moduleIndex]?.approvalActions === true;
   }
 
   private createPermissionControls(): FormGroup<PermissionControls> {
@@ -99,7 +126,9 @@ export class CreateComponent {
       view: new FormControl(false, { nonNullable: true }),
       create: new FormControl(false, { nonNullable: true }),
       edit: new FormControl(false, { nonNullable: true }),
-      delete: new FormControl(false, { nonNullable: true })
+      delete: new FormControl(false, { nonNullable: true }),
+      canApprove: new FormControl(false, { nonNullable: true }),
+      canSkipApprovalOnCreate: new FormControl(false, { nonNullable: true })
     });
   }
 
@@ -115,10 +144,17 @@ export class CreateComponent {
     }
 
     const value = form.getRawValue();
-    const permissions: RolePermission[] = permissionModules.map((module, index) => ({
-      module: module.key,
-      ...this.permissionRows.at(index).getRawValue()
-    }));
+    const permissions: RolePermission[] = permissionModules.map((module, index) => {
+      const { view, create, edit, delete: canDelete, canApprove, canSkipApprovalOnCreate } = this.permissionRows.at(index).getRawValue();
+      return {
+        module: module.key,
+        view,
+        create,
+        edit,
+        delete: canDelete,
+        ...(module.approvalActions ? { canApprove, canSkipApprovalOnCreate } : {})
+      };
+    });
 
     const data: AccessControlRole = {
       id: `ROLE-${String(roles.length + 1).padStart(4, '0')}`,

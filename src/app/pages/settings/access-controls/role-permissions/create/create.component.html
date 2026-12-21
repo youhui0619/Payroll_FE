@@ -79,10 +79,22 @@
               </div>
               <div class="col-md-8 px-2">
                 <div class="d-flex flex-wrap justify-content-md-end gap-3 gap-lg-4">
-                  <mat-checkbox class="form-checkbox" color="primary" formControlName="view" [attr.aria-label]="'View ' + item.module.label">View</mat-checkbox>
-                  <mat-checkbox class="form-checkbox" color="primary" formControlName="create" [attr.aria-label]="'Create ' + item.module.label">Create</mat-checkbox>
-                  <mat-checkbox class="form-checkbox" color="primary" formControlName="edit" [attr.aria-label]="'Edit ' + item.module.label">Edit</mat-checkbox>
-                  <mat-checkbox class="form-checkbox" color="primary" formControlName="delete" [attr.aria-label]="'Delete ' + item.module.label">Delete</mat-checkbox>
+                  @if (hasPermissionAction(item.index, 'view')) {
+                    <mat-checkbox class="form-checkbox" color="primary" formControlName="view" [attr.aria-label]="'View ' + item.module.label">View</mat-checkbox>
+                  }
+                  @if (hasPermissionAction(item.index, 'create')) {
+                    <mat-checkbox class="form-checkbox" color="primary" formControlName="create" [attr.aria-label]="'Create ' + item.module.label">Create</mat-checkbox>
+                  }
+                  @if (hasPermissionAction(item.index, 'edit')) {
+                    <mat-checkbox class="form-checkbox" color="primary" formControlName="edit" [attr.aria-label]="'Edit ' + item.module.label">Edit</mat-checkbox>
+                  }
+                  @if (hasPermissionAction(item.index, 'delete')) {
+                    <mat-checkbox class="form-checkbox" color="primary" formControlName="delete" [attr.aria-label]="'Delete ' + item.module.label">Delete</mat-checkbox>
+                  }
+                  @if (hasApprovalActions(item.index)) {
+                    <mat-checkbox class="form-checkbox" color="primary" formControlName="canApprove" [attr.aria-label]="'Approve ' + item.module.label">Approve</mat-checkbox>
+                    <mat-checkbox class="form-checkbox" color="primary" formControlName="canSkipApprovalOnCreate" [attr.aria-label]="'Skip approval on create for ' + item.module.label">Skip approval on create</mat-checkbox>
+                  }
                 </div>
               </div>
             </div>

@@ -8,9 +8,11 @@ function makePermissions(enabledModules: string[], fullAccessModules: string[] =
     return {
       module: module.key,
       view: enabled,
-      create: fullAccess,
-      edit: fullAccess,
-      delete: fullAccess
+      create: fullAccess && module.actions.includes('create'),
+      edit: fullAccess && module.actions.includes('edit'),
+      delete: fullAccess && module.actions.includes('delete'),
+      canApprove: fullAccess && module.approvalActions === true,
+      canSkipApprovalOnCreate: false
     };
   });
 }
@@ -21,7 +23,14 @@ export const roles: AccessControlRole[] = [
     name: 'Administrator',
     description: 'Full access to all areas and actions.',
     status: 'ACTIVE',
-    permissions: permissionModules.map(module => ({ module: module.key, view: true, create: true, edit: true, delete: true }))
+    permissions: permissionModules.map(module => ({
+      module: module.key,
+      view: module.actions.includes('view'),
+      create: module.actions.includes('create'),
+      edit: module.actions.includes('edit'),
+      delete: module.actions.includes('delete'),
+      ...(module.approvalActions ? { canApprove: true, canSkipApprovalOnCreate: true } : {})
+    }))
   },
   {
     id: 'ROLE-0002',

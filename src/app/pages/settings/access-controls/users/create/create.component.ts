@@ -42,7 +42,7 @@ export class CreateComponent {
 
   get grantedPermissionGroups(): {
     label: string;
-    modules: { label: string; actions: { view: boolean; create: boolean; edit: boolean; delete: boolean } }[];
+    modules: { label: string; actions: { view: boolean; create: boolean; edit: boolean; delete: boolean; canApprove: boolean; canSkipApprovalOnCreate: boolean } }[];
   }[] {
     const selectedRoles = this.selectedRoles;
     if (selectedRoles.length === 0) return [];
@@ -59,7 +59,9 @@ export class CreateComponent {
             view: permissions.some(permission => permission.view),
             create: permissions.some(permission => permission.create),
             edit: permissions.some(permission => permission.edit),
-            delete: permissions.some(permission => permission.delete)
+            delete: permissions.some(permission => permission.delete),
+            canApprove: permissions.some(permission => permission.canApprove),
+            canSkipApprovalOnCreate: permissions.some(permission => permission.canSkipApprovalOnCreate)
           };
           return { label: module.label, actions };
         })

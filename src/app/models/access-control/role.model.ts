@@ -8,6 +8,8 @@ export interface RolePermission {
   create: boolean;
   edit: boolean;
   delete: boolean;
+  canApprove?: boolean;
+  canSkipApprovalOnCreate?: boolean;
 }
 
 export interface AccessControlRole {
@@ -22,7 +24,11 @@ export interface PermissionModule {
   key: string;
   label: string;
   group: string;
+  actions: PermissionAction[];
+  approvalActions?: boolean;
 }
+
+export type PermissionAction = 'view' | 'create' | 'edit' | 'delete';
 
 
 export type PermissionControls = {
@@ -30,4 +36,6 @@ export type PermissionControls = {
   create: FormControl<boolean>;
   edit: FormControl<boolean>;
   delete: FormControl<boolean>;
+  canApprove: FormControl<boolean>;
+  canSkipApprovalOnCreate: FormControl<boolean>;
 };
