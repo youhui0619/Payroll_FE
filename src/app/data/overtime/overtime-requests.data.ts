@@ -19,7 +19,7 @@ export const overtimeRequests: Overtime[] = [
     earningCode: 'OT',
     description: 'Completed the month-end operations report.',
     supportingDocuments: ['month-end-report.pdf'],
-    status: 'Pending',
+    status: 'PENDING',
     submittedAt: '2026-10-05T09:20:00.000Z',
     approval: { approver: '-', approvedDate: null, comments: '' }
   },
@@ -41,7 +41,7 @@ export const overtimeRequests: Overtime[] = [
     earningCode: 'OT-REST',
     description: 'Provided scheduled system migration support.',
     supportingDocuments: ['migration-support-log.pdf'],
-    status: 'Approved',
+    status: 'APPROVED',
     submittedAt: '2026-10-12T02:15:00.000Z',
     approval: { approver: 'Sarah Lim', approvedDate: '2026-10-13', comments: 'Approved.' }
   },
@@ -53,7 +53,7 @@ export const overtimeRequests: Overtime[] = [
     totalMinutes: 120, breakDurationMinutes: 0, netMinutes: 120,
     hourlyRateMultiplier: 1.5, earningCode: 'OT',
     description: 'Finalized monthly reconciliation entries.', supportingDocuments: ['reconciliation-summary.xlsx'],
-    status: 'Pending', submittedAt: '2026-10-16T10:05:00.000Z',
+    status: 'PENDING', submittedAt: '2026-10-16T10:05:00.000Z',
     approval: { approver: '-', approvedDate: null, comments: '' }
   },
   {
@@ -64,7 +64,7 @@ export const overtimeRequests: Overtime[] = [
     totalMinutes: 270, breakDurationMinutes: 30, netMinutes: 240,
     hourlyRateMultiplier: 2, earningCode: 'OT-REST',
     description: 'Supported the weekend recruitment event.', supportingDocuments: ['event-attendance.pdf'],
-    status: 'Approved', submittedAt: '2026-10-19T03:45:00.000Z',
+    status: 'APPROVED', submittedAt: '2026-10-19T03:45:00.000Z',
     approval: { approver: 'Sarah Lim', approvedDate: '2026-10-20', comments: 'Approved. Event attendance verified.' }
   },
   {
@@ -75,7 +75,7 @@ export const overtimeRequests: Overtime[] = [
     totalMinutes: 105, breakDurationMinutes: 0, netMinutes: 105,
     hourlyRateMultiplier: 1.5, earningCode: 'OT',
     description: 'Prepared the month-end financial schedules.', supportingDocuments: ['financial-schedule.xlsx'],
-    status: 'Rejected', submittedAt: '2026-10-21T11:20:00.000Z',
+    status: 'REJECTED', submittedAt: '2026-10-21T11:20:00.000Z',
     approval: { approver: 'Sarah Lim', approvedDate: '2026-10-22', comments: 'Please submit supporting client meeting details.' }
   },
   {
@@ -86,7 +86,7 @@ export const overtimeRequests: Overtime[] = [
     totalMinutes: 240, breakDurationMinutes: 30, netMinutes: 210,
     hourlyRateMultiplier: 1.5, earningCode: 'OT',
     description: 'Resolved an after-hours network incident and completed service checks.', supportingDocuments: ['incident-INC-2481.pdf'],
-    status: 'Pending', submittedAt: '2026-10-23T14:10:00.000Z',
+    status: 'PENDING', submittedAt: '2026-10-23T14:10:00.000Z',
     approval: { approver: '-', approvedDate: null, comments: '' }
   },
   {
@@ -97,7 +97,7 @@ export const overtimeRequests: Overtime[] = [
     totalMinutes: 180, breakDurationMinutes: 0, netMinutes: 180,
     hourlyRateMultiplier: 2, earningCode: 'OT-REST',
     description: 'Supported the weekend recruitment event.', supportingDocuments: ['shift-roster.pdf'],
-    status: 'Paid', submittedAt: '2026-09-08T01:30:00.000Z',
+    status: 'PAID', submittedAt: '2026-09-08T01:30:00.000Z',
     approval: { approver: 'Daniel Lim', approvedDate: '2026-09-09', comments: 'Approved and included in September payroll.' }
   },
   {
@@ -108,7 +108,7 @@ export const overtimeRequests: Overtime[] = [
     totalMinutes: 150, breakDurationMinutes: 15, netMinutes: 135,
     hourlyRateMultiplier: 1.5, earningCode: 'OT',
     description: 'Completed an operations rollout plan after hours.', supportingDocuments: ['operations-rollout-plan.pdf'],
-    status: 'Approved', submittedAt: '2026-09-17T09:00:00.000Z',
+    status: 'APPROVED', submittedAt: '2026-09-17T09:00:00.000Z',
     approval: { approver: 'Sarah Lim', approvedDate: '2026-09-18', comments: 'Approved.' }
   },
   {
@@ -119,7 +119,7 @@ export const overtimeRequests: Overtime[] = [
     totalMinutes: 180, breakDurationMinutes: 30, netMinutes: 150,
     hourlyRateMultiplier: 1.5, earningCode: 'OT',
     description: 'Completed an urgent data centre vendor comparison.', supportingDocuments: ['vendor-comparison.xlsx'],
-    status: 'Pending', submittedAt: '2026-09-25T08:35:00.000Z',
+    status: 'PENDING', submittedAt: '2026-09-25T08:35:00.000Z',
     approval: { approver: '-', approvedDate: null, comments: '' }
   },
   {
@@ -130,7 +130,7 @@ export const overtimeRequests: Overtime[] = [
     totalMinutes: 240, breakDurationMinutes: 0, netMinutes: 240,
     hourlyRateMultiplier: 3, earningCode: 'OT-PH',
     description: 'Supported public holiday data centre maintenance.', supportingDocuments: ['maintenance-checklist.pdf'],
-    status: 'Pending', submittedAt: '2026-10-27T02:10:00.000Z',
+    status: 'PENDING', submittedAt: '2026-10-27T02:10:00.000Z',
     approval: { approver: '-', approvedDate: null, comments: '' }
   },
   {
@@ -141,7 +141,7 @@ export const overtimeRequests: Overtime[] = [
     totalMinutes: 240, breakDurationMinutes: 30, netMinutes: 210,
     hourlyRateMultiplier: 1.5, earningCode: 'OT',
     description: 'Performed scheduled release and server maintenance.', supportingDocuments: ['maintenance-log.pdf'],
-    status: 'Paid', submittedAt: '2026-08-14T07:50:00.000Z',
+    status: 'PAID', submittedAt: '2026-08-14T07:50:00.000Z',
     approval: { approver: 'Daniel Lim', approvedDate: '2026-08-15', comments: 'Approved and paid.' }
   },
   {
@@ -152,7 +152,7 @@ export const overtimeRequests: Overtime[] = [
     totalMinutes: 120, breakDurationMinutes: 0, netMinutes: 120,
     hourlyRateMultiplier: 1.5, earningCode: 'OT',
     description: 'Completed the quarterly HR compliance review.', supportingDocuments: ['compliance-review.pdf'],
-    status: 'Pending', submittedAt: '2026-10-30T11:40:00.000Z',
+    status: 'PENDING', submittedAt: '2026-10-30T11:40:00.000Z',
     approval: { approver: '-', approvedDate: null, comments: '' }
   }
 ];

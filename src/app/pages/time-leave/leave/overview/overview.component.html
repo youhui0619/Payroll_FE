@@ -31,7 +31,7 @@
           <div class="summary-info">
             <p class="fs-12 text-muted">Total Requests
             </p>
-            <h3 class="mb-0">156</h3>
+            <h3 class="mb-0">{{ meta.total }}</h3>
           </div>
           <div class="text-primary bg-light-primary text-end icon">
             <tabler-icon icon="users"></tabler-icon>
@@ -161,7 +161,7 @@
     <div class="card">
       <div class="card-header mb-3">
         <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
-          <h6 class="fs-14 fw-400 text-muted my-0"><span class="fw-550 text-primary">All ()</span></h6>
+          <h6 class="fs-14 fw-400 text-muted my-0"><span class="fw-550 text-primary">All ({{ meta.total }})</span></h6>
           <div class="d-flex align-items-center flex-wrap gap-2">
             <mat-form-field appearance="outline" class="form-input column-picker" subscriptSizing="dynamic">
               <mat-select [(ngModel)]="selectedLeaveColumns" multiple placeholder="Select leave columns">
@@ -245,7 +245,12 @@
             </tbody>
           </table>
           }
-          <mat-paginator [pageSizeOptions]="[5, 8, 10]" showFirstLastButtons></mat-paginator>
+          <mat-paginator
+            [length]="meta.total ?? 0"
+            [pageSize]="meta.pageSize ?? 10"
+            [pageSizeOptions]="[5, 10, 20]"
+            showFirstLastButtons>
+          </mat-paginator>
         </div>
       </div>
     </div>

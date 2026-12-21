@@ -38,13 +38,22 @@ export class OverviewComponent implements OnInit, AfterViewInit {
   overtimeList = new MatTableDataSource<OvertimeOverview>([]);
   departmentList: Department[] = [];
   selectedOvertime: OvertimeOverview | null = null;
-  statuses: OvertimeStatus[] = ['Pending', 'Approved', 'Rejected', 'Paid'];
-  filter: { search: string; status: string; departmentId: string } = {
+  statuses: OvertimeStatus[] = ['PENDING', 'APPROVED', 'REJECTED', 'PAID', 'CANCELLED'];
+  statusCounts: Record<string, number> = {
+    PENDING: 0,
+    APPROVED: 0,
+    REJECTED: 0,
+    PAID: 0,
+  };
+  filter: any = {
     search: '',
     status: '',
-    departmentId: ''
+    departmentId: null,
+    startDate: null,
+    endDate: null
   };
-  meta: { total?: number; page?: number; pageSize?: number; sortBy?: string; sortDir?: string } = {
+  meta: { total?: number; page?: number; pageSize?: number; sortBy?: string; sortDir?: string; summary?: any } = {
+    total: 0,
     page: 1,
     pageSize: 10
   };
@@ -64,15 +73,34 @@ export class OverviewComponent implements OnInit, AfterViewInit {
 
   getOvertimeRequests() {
     this.loading = true;
-    this.apiService.getAllOvertime(this.filter).subscribe({
+    this.apiService.getAllOvertime({
+      ...this.filter,
+      page: this.meta.page,
+      pageSize: this.meta.pageSize,
+    }).subscribe({
       next: response => {
-        console.log("this.overtimeList", response?.data)
         const requests: Overtime[] = response?.data ?? [];
-        this.overtimeList.data = requests.map(request => ({
+        const visibleRequests = this.filter.status
+          ? requests.filter(request => request.status.toUpperCase() === this.filter.status.toUpperCase())
+          : requests;
+        this.overtimeList.data = visibleRequests.map(request => ({
           ...request,
           statusClass: this.getStatusClass(request.status)
         }));
-        this.meta.total = response?.meta?.total ?? this.overtimeList.data.length;
+        this.statusCounts = {
+          ...this.statusCounts,
+          ...(response?.meta?.summary?.statusCounts ?? response?.meta?.statusCounts ?? {}),
+        };
+        this.meta = {
+          ...this.meta,
+          ...(response?.meta ?? {}),
+          summary: { ...(response?.meta?.summary ?? {}), statusCounts: this.statusCounts },
+          total: this.filter.status
+            ? this.statusCounts[this.filter.status.toUpperCase()] ?? this.overtimeList.data.length
+            : response?.meta?.total ?? this.overtimeList.data.length,
+          page: this.meta.page,
+          pageSize: this.meta.pageSize,
+        };
         this.loading = false;
       },
       error: error => {
@@ -87,11 +115,11 @@ export class OverviewComponent implements OnInit, AfterViewInit {
   }
 
   get pendingCount(): number {
-    return this.overtimeList.data.filter(request => request.status === 'Pending').length;
+    return this.statusCounts['PENDING'] ?? 0;
   }
 
   get approvedCount(): number {
-    return this.overtimeList.data.filter(request => request.status === 'Approved').length;
+    return this.statusCounts['APPROVED'] ?? 0;
   }
 
   get totalNetMinutes(): number {
@@ -118,14 +146,30 @@ export class OverviewComponent implements OnInit, AfterViewInit {
   applyFilter(field: 'search' | 'status' | 'departmentId', value: string) {
     this.filter[field] = value;
     this.meta.page = 1;
-    if (this.paginator) this.paginator.pageIndex = 0;
+    if (this.paginator) this.paginator.firstPage();
     this.getOvertimeRequests();
+  }
+
+  applyStatus(status: OvertimeStatus | '') {
+    this.filter.status = status;
+    this.meta.page = 1;
+    if (this.paginator) this.paginator.firstPage();
+    this.getOvertimeRequests();
+  }
+
+  isStatusSelected(status: OvertimeStatus | ''): boolean {
+    return this.filter.status === status;
+  }
+
+  get statusCountTotal(): number {
+    return (Object.values(this.statusCounts) as number[]).reduce((total, count) => total + count, 0);
   }
 
   resetFilter() {
     this.filter = { search: '', status: '', departmentId: '' };
     this.meta.page = 1;
-    if (this.paginator) this.paginator.pageIndex = 0;
+    this.meta.pageSize ??= 10;
+    if (this.paginator) this.paginator.firstPage();
     this.getOvertimeRequests();
   }
 
@@ -177,16 +221,24 @@ export class OverviewComponent implements OnInit, AfterViewInit {
       PAID: 'bg-light-success text-success',
       CANCELLED: 'bg-light-disabled text-dark'
     };
-    return classes[status?.toUpperCase()] ?? 'bg-light-disabled text-dark';
+    return classes[status] ?? 'bg-light-disabled text-dark';
   }
 
-  private normalizeStatus(status: string): OvertimeStatus {
-    const statuses: Record<string, OvertimeStatus> = {
-      PENDING: 'Pending',
-      APPROVED: 'Approved',
-      REJECTED: 'Rejected',
-      PAID: 'Paid'
-    };
-    return statuses[status?.toUpperCase()] ?? status as OvertimeStatus;
+  onStartDateChange(value: Date | null) {
+    this.filter.startDate = value
+      ? `${value.getFullYear()}-${String(value.getMonth() + 1).padStart(2, '0')}-${String(value.getDate()).padStart(2, '0')}`
+      : '';
+    this.meta.page = 1;
+    if (this.paginator) this.paginator.firstPage();
+    this.getOvertimeRequests();
+  }
+
+  onEndDateChange(value: Date | null) {
+    this.filter.endDate = value
+      ? `${value.getFullYear()}-${String(value.getMonth() + 1).padStart(2, '0')}-${String(value.getDate()).padStart(2, '0')}`
+      : '';
+    this.meta.page = 1;
+    if (this.paginator) this.paginator.firstPage();
+    this.getOvertimeRequests();
   }
 }

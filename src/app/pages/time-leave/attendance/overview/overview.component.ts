@@ -277,7 +277,7 @@ export class OverviewComponent implements AfterViewInit, OnInit {
     return this.overtimeRecords.find(request =>
       request.employeeId === employeeId &&
       request.overtimeDate === dateKey &&
-      request.status === 'Approved'
+      request.status === 'APPROVED'
     );
   }
 

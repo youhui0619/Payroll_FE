@@ -82,50 +82,42 @@
 </div>
 }
 
+<div class="row g-2 align-items-start">
+    <div class="col-12 col-sm-6 col-md-5 col-lg-5">
+      <mat-form-field appearance="outline"
+        class="form-input w-100"
+        subscriptSizing="dynamic">
+        <input type="text" matInput placeholder="Search..." [ngModel]="filter.search" (ngModelChange)="applyFilter('search', $event)">
+        <span matTextPrefix class="text-muted me-2">
+            <tabler-icon icon="search" [size]="16"></tabler-icon>
+        </span>
+      </mat-form-field>
+    </div>
 
-<div class="row mt-4">
-  <div class="d-flex align-items-center flex-wrap gap-2">
-    <!-- <mat-form-field appearance="outline" class="form-input" subscriptSizing="dynamic">
-      <input type="text" matInput placeholder="Search..." >
-      <span matTextPrefix class="text-muted me-2">
-        <tabler-icon icon="search" [size]="16"></tabler-icon>
-      </span>
-    </mat-form-field>
-
-    <mat-form-field appearance="outline" class="form-input" subscriptSizing="dynamic">
-      <mat-select
-        placeholder="Select Department"
-        multiple
-        [value]="selectedDepartments"
-        (selectionChange)="selectedDepartments = $event.value">
-        @for (department of departments; track department) {
-          <mat-option [value]="department">{{ department }}</mat-option>
-        }
-      </mat-select>
-    </mat-form-field>
-
-     <mat-form-field appearance="outline" class="form-input" subscriptSizing="dynamic">
+    <div class="col-12 col-sm-6 col-md-3 col-lg-3">
+       <mat-form-field appearance="outline" class="form-input" subscriptSizing="dynamic">
         <mat-date-range-input [rangePicker]="rangePicker">
           <input matStartDate placeholder="Start date" (dateChange)="onStartDateChange($event.value)">
           <input matEndDate placeholder="End date" (dateChange)="onEndDateChange($event.value)">
         </mat-date-range-input>
         <mat-datepicker-toggle matSuffix [for]="rangePicker"></mat-datepicker-toggle>
         <mat-date-range-picker #rangePicker></mat-date-range-picker>
-      </mat-form-field> -->
-  </div>
+      </mat-form-field>
+    </div>
 </div>
-
 
 <div class="row mt-4">
   <div class="col-sm-12 px-2">
     <div class="card">
       <div class="card-header mb-3">
         <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
-          <h6 class="fs-14 fw-400 text-muted my-0"><span class="fw-550 text-primary">All ({{ leaveApplications.data.length }})</span>  
-            <!-- |  Annual Leave ({{ leaveCount('Annual Leave') }})  
-            |  Medical Leave ({{ leaveCount('Medical Leave') }})  
-            |  Unpaid Leave ({{ leaveCount('Unpaid Leave') }})  
-            |  Emergency Leave ({{ leaveCount('Emergency Leave') }}) -->
+          <h6 class="fs-14 fw-400 text-muted my-0">
+            <span class="cursor-pointer" [class.fw-550]="isStatusSelected('')" [class.text-primary]="isStatusSelected('')" (click)="applyStatus('')">All ({{ statusCountTotal }})</span>
+            | <span class="cursor-pointer" [class.fw-550]="isStatusSelected('PENDING')" [class.text-primary]="isStatusSelected('PENDING')" (click)="applyStatus('PENDING')">Pending ({{ statusCounts['PENDING'] }})</span>
+            | <span class="cursor-pointer" [class.fw-550]="isStatusSelected('APPROVED')" [class.text-primary]="isStatusSelected('APPROVED')" (click)="applyStatus('APPROVED')">Approved ({{ statusCounts['APPROVED'] }})</span>
+            | <span class="cursor-pointer" [class.fw-550]="isStatusSelected('REJECTED')" [class.text-primary]="isStatusSelected('REJECTED')" (click)="applyStatus('REJECTED')">Rejected ({{ statusCounts['REJECTED'] }})</span>
+            | <span class="cursor-pointer" [class.fw-550]="isStatusSelected('CANCELLED')" [class.text-primary]="isStatusSelected('CANCELLED')" (click)="applyStatus('CANCELLED')">Cancelled ({{ statusCounts['CANCELLED'] }})</span>
+            | <span class="cursor-pointer" [class.fw-550]="isStatusSelected('PAID')" [class.text-primary]="isStatusSelected('PAID')" (click)="applyStatus('PAID')">Paid ({{ statusCounts['PAID'] }})</span>
           </h6>
           <div class="d-flex flex-column flex-lg-row align-items-stretch align-items-lg-center flex-lg-nowrap gap-2">
             <div class="d-flex flex-wrap flex-lg-nowrap gap-2 ms-auto">
@@ -225,8 +217,8 @@
                 }
               <!-- Pagination -->
               <mat-paginator
-                [length]="meta.total" 
-                [pageSize]="meta.pageSize" 
+                [length]="meta.total ?? 0"
+                [pageSize]="meta.pageSize ?? 10"
                 [pageSizeOptions]="[5, 10 ,20]"
                 showFirstLastButtons>
               </mat-paginator>

@@ -30,13 +30,22 @@ export class OverviewComponent implements OnInit, AfterViewInit {
     private apiService: DepartmentsApiService,
     private toastService: ToastService
   ) {}
-  
+
   loading = true;
   departments = new MatTableDataSource<Department>([]);
   filter: any = {};
-  meta: any = {};
+  statusCounts: Record<any, number> = {
+    ACTIVE: 0,
+    INACTIVE: 0,
+  };
+  meta: any = {
+    total: 0,
+    page: 1,
+    pageSize: 10,
+    summary: { statusCounts: this.statusCounts }
+  };
 
-  
+
   ngOnInit() {
     this.resetFilter();
   }
@@ -44,8 +53,7 @@ export class OverviewComponent implements OnInit, AfterViewInit {
   ngAfterViewInit() {
     this.paginator.page.subscribe(() => {
       this.meta.pageSize = this.paginator.pageSize;
-      this.meta.page = this.paginator.pageIndex + 1; 
-      console.log(this.meta, this.meta)
+      this.meta.page = this.paginator.pageIndex + 1;
       this.getDepartments();
     });
   }
@@ -55,18 +63,38 @@ export class OverviewComponent implements OnInit, AfterViewInit {
       search: "",
       active: null
     };
+    this.meta.page = 1;
+    this.meta.pageSize ??= 10;
+    if (this.paginator) this.paginator.firstPage();
     this.getDepartments();
   }
 
   getDepartments(){
     this.loading = true;
-    this.apiService.getAllDepartments(this.filter).subscribe({
+    this.apiService.getAllDepartments({
+      ...this.filter,
+      page: this.meta.page,
+      pageSize: this.meta.pageSize,
+    }).subscribe({
       next: (response) => {
         console.log("response", response)
         this.departments.data = response.data.length > 0 ? response.data : [];
-        this.meta.total = response.meta.total
+        this.statusCounts = {
+          ...this.statusCounts,
+          ...(response?.meta?.summary?.statusCounts ?? response?.meta?.statusCounts ?? {}),
+        };
+        this.meta = {
+          ...this.meta,
+          ...(response?.meta ?? {}),
+          summary: { ...(response?.meta?.summary ?? {}), statusCounts: this.statusCounts },
+          total: response?.meta?.total ?? this.departments.data.length,
+          page: this.meta.page,
+          pageSize: this.meta.pageSize,
+        };
         this.loading = false;
-        console.log("departments", this.departments)
+        console.log("this.departments", this.departments)
+        console.log("this.statusCounts", this.statusCounts)
+        console.log("this.meta", this.meta)
       },
       error: (error) => {
         this.toastService.show({
@@ -89,7 +117,27 @@ export class OverviewComponent implements OnInit, AfterViewInit {
   
   applyFilter(field: 'search' | 'type' | 'state', value: string) {
     this.filter[field] = value;
+    this.resetPage();
     this.getDepartments();
+  }
+
+  applyStatus(status: any | null) {
+    this.filter.active = status;
+    this.resetPage();
+    this.getDepartments();
+  }
+
+  resetPage() {
+    this.meta.page = 1;
+    if (this.paginator) this.paginator.firstPage();
+  }
+  
+  isStatusSelected(status: any |null): boolean {
+    return (this.filter.active ?? null) === status;
+  }
+
+  get statusCountTotal(): number {
+    return (Object.values(this.statusCounts) as number[]).reduce((total, count) => total + count, 0);
   }
 
   departmentName(parentDepartmentId: string | null): string {

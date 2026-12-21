@@ -68,7 +68,7 @@ export class OverviewComponent implements OnInit {
   leaveOverview = new MatTableDataSource<any>([]);
   selectedLeave: LeaveApplication | null = null;
   filter: any = {};
-  meta: any = {};
+  meta: any = { total: 0, page: 1, pageSize: 10 };
   selectedLeaveColumns: string[] = [];
 
   get selectedLeavePolicies(): LeavePolicy[] {
@@ -105,6 +105,9 @@ export class OverviewComponent implements OnInit {
       departmentId: "",
       active: true
     };
+    this.meta.page = 1;
+    this.meta.pageSize ??= 10;
+    if (this.paginator) this.paginator.firstPage();
     this.getLeaveOverview();
   }
 
@@ -156,11 +159,21 @@ export class OverviewComponent implements OnInit {
 
   getLeaveOverview(){
     this.loading = true;
-    this.apiService.getLeaveOverview(this.filter).subscribe({
+    this.apiService.getLeaveOverview({
+      ...this.filter,
+      page: this.meta.page,
+      pageSize: this.meta.pageSize,
+    }).subscribe({
       next: (response) => {
         console.log("response", response)
-        this.leaveOverview.data = response.data.length > 0 ? response.data : [];
-        this.meta.total = response.meta.total
+        this.leaveOverview.data = response?.data ?? [];
+        this.meta = {
+          ...this.meta,
+          ...(response?.meta ?? {}),
+          total: response?.meta?.total ?? this.leaveOverview.data.length,
+          page: this.meta.page,
+          pageSize: this.meta.pageSize,
+        };
         this.loading = false;
         console.log("leaveOverview", this.leaveOverview)
       },
@@ -185,6 +198,8 @@ export class OverviewComponent implements OnInit {
 
   applyFilter(field: 'search' | 'year' | 'month' | 'departmentId', value: string | number) {
     this.filter[field] = value;
+    this.meta.page = 1;
+    if (this.paginator) this.paginator.firstPage();
     this.getLeaveOverview();
   }
 

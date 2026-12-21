@@ -28,10 +28,11 @@ export class OvertimeDetailDialogComponent {
 
   get statusClass(): string {
     const classes: Record<OvertimeStatus, string> = {
-      Pending: 'bg-light-info text-info',
-      Approved: 'bg-light-primary text-primary',
-      Rejected: 'bg-light-danger text-danger',
-      Paid: 'bg-light-success text-success'
+      PENDING: 'bg-light-info text-info',
+      APPROVED: 'bg-light-primary text-primary',
+      REJECTED: 'bg-light-danger text-danger',
+      CANCELLED: 'bg-light-disabled text-dark',
+      PAID: 'bg-light-success text-success'
     };
     return classes[this.overtime.status];
   }

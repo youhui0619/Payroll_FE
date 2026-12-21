@@ -39,7 +39,20 @@ export class ListComponent implements OnInit {
   loading = true;
   employees = new MatTableDataSource<EmployeeOverview>([]);
   filter: any = {};
-  meta: any = {};
+  statusCounts: Record<EmploymentStatus, number> = {
+    ACTIVE: 0,
+    PROBATION: 0,
+    SUSPENDED: 0,
+    RESIGNED: 0,
+    TERMINATED: 0,
+    RETIRED: 0,
+  };
+  meta: any = { 
+    total: 0, 
+    page: 1, 
+    pageSize: 10, 
+    summary: { statusCounts: this.statusCounts } 
+  };
   stateList: any = {};
 
 
@@ -61,8 +74,7 @@ export class ListComponent implements OnInit {
   ngAfterViewInit() {
     this.paginator.page.subscribe(() => {
       this.meta.pageSize = this.paginator.pageSize;
-      this.meta.page = this.paginator.pageIndex + 1; 
-      console.log(this.meta, this.meta)
+      this.meta.page = this.paginator.pageIndex + 1;
       this.getEmployees();
     });
   }
@@ -74,6 +86,9 @@ export class ListComponent implements OnInit {
       employmentStatus: "",
       employmentType: "",
     };
+    this.meta.page = 1;
+    this.meta.pageSize ??= 10;
+    if (this.paginator) this.paginator.firstPage();
     this.getEmployees();
   }
 
@@ -85,7 +100,6 @@ export class ListComponent implements OnInit {
         next: (response) => {
           const departments: Department[] = response?.data ?? [];
           this.departmentList = departments.filter(department => department.active);
-          console.log("departmentList:", this.departmentList);
           this.loading = false
         },
         error: (error) => {
@@ -101,13 +115,29 @@ export class ListComponent implements OnInit {
 
   getEmployees(){
     this.loading = true;
-    this.apiService.getAllEmployees(this.filter).subscribe({
+    this.apiService.getAllEmployees({
+      ...this.filter,
+      page: this.meta.page,
+      pageSize: this.meta.pageSize,
+    }).subscribe({
       next: (response) => {
-        console.log("response", response)
-        this.employees.data = response.data.length > 0 ? response.data : [];
-        this.meta.total = response.meta.total
+        this.employees.data = response?.data ?? [];
+        this.statusCounts = {
+          ...this.statusCounts,
+          ...(response?.meta?.summary?.statusCounts ?? response?.meta?.statusCounts ?? {}),
+        };
+        this.meta = {
+          ...this.meta,
+          ...(response?.meta ?? {}),
+          summary: { ...(response?.meta?.summary ?? {}), statusCounts: this.statusCounts },
+          total: response?.meta?.total ?? this.employees.data.length,
+          page: this.meta.page,
+          pageSize: this.meta.pageSize,
+        };
         this.loading = false;
-        console.log("employees", this.employees)
+        console.log("this.employees", this.employees.data)
+        console.log("this.statusCounts", this.statusCounts)
+        console.log("this.meta", this.meta)
       },
       error: (error) => {
         this.toastService.show({
@@ -129,11 +159,31 @@ export class ListComponent implements OnInit {
   
   applyFilter(field: 'search' | 'departmentId' | 'employmentType', value: string) {
     this.filter[field] = value;
+    this.resetPage();
     this.getEmployees();
   }
 
+  applyEmploymentStatus(status: EmploymentStatus | '') {
+    this.filter.employmentStatus = status;
+    this.resetPage();
+    this.getEmployees();
+  }
+
+  resetPage() {
+    this.meta.page = 1;
+    if (this.paginator) this.paginator.firstPage();
+  }
+
+  isEmploymentStatusSelected(status: EmploymentStatus | ''): boolean {
+    return (this.filter.employmentStatus ?? '') === status;
+  }
+
   filteredCountByStatus(status: EmploymentStatus): number {
-    return this.employees.data.filter(employee => employee.employmentStatus === status).length;
+    return this.statusCounts[status] ?? 0;
+  }
+
+  get statusCountTotal(): number {
+    return (Object.values(this.statusCounts) as number[]).reduce((total, count) => total + count, 0);
   }
 
 

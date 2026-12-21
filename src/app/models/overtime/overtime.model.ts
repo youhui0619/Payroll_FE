@@ -1,7 +1,7 @@
 import type { EmployeeOverview } from "../workforce/employee.model";
 
 export type OvertimeType = 'NORMAL_WORKING_DAY' | 'REST_DAY' | 'PUBLIC_HOLIDAY';
-export type OvertimeStatus = 'Pending' | 'Approved' | 'Rejected' | 'Paid';
+export type OvertimeStatus = 'PENDING' | 'APPROVED' | 'REJECTED' | 'CANCELLED' | 'PAID';
 
 export interface OvertimeApproval {
   approver: string;

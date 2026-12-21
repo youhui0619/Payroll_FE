@@ -37,7 +37,14 @@ export class ApplicationsComponent implements OnInit {
   leaveApplications = new MatTableDataSource<LeaveApplication>([]);
   selectedLeave: LeaveApplication | null = null;
   filter: any = {};
-  meta: any = {};
+  statusCounts: Record<string, number> = {
+    PENDING: 0,
+    APPROVED: 0,
+    REJECTED: 0,
+    CANCELLED: 0,
+    PAID: 0,
+  };
+  meta: any = { total: 0, page: 1, pageSize: 10, summary: { statusCounts: this.statusCounts } };
   
   ngOnInit() {
     this.resetFilter();
@@ -55,23 +62,49 @@ export class ApplicationsComponent implements OnInit {
   resetFilter(){
     this.filter = {
       search: "",
-      active: null
+      active: null,
+      statuses: null,
+      startDate: null,
+      endDate: null
     };
+    this.meta.page = 1;
+    this.meta.pageSize ??= 10;
+    if (this.paginator) this.paginator.firstPage();
     this.getLeaveApplications();
   }
 
   getLeaveApplications(){
     this.loading = true;
-    this.apiService.getAllLeaveApplications(this.filter).subscribe({
+    this.apiService.getAllLeaveApplications({
+      ...this.filter,
+      page: this.meta.page,
+      pageSize: this.meta.pageSize,
+    }).subscribe({
       next: (response) => {
         console.log("response", response)
-        this.leaveApplications.data = (response.data ?? []).map((leave: LeaveApplication) => ({
+        const applications: LeaveApplication[] = response?.data ?? [];
+        const visibleApplications = this.filter.statuses
+          ? applications.filter(leave => leave.status?.toUpperCase() === this.filter.statuses)
+          : applications;
+        this.leaveApplications.data = visibleApplications.map((leave: LeaveApplication) => ({
           ...leave,
           statusClass: leave.statusClass || this.getStatusClass(leave.status),
         }));
-        this.meta.total = response.meta.total
+        this.statusCounts = {
+          ...this.statusCounts,
+          ...(response?.meta?.summary?.statusCounts ?? response?.meta?.statusCounts ?? {}),
+        };
+        this.meta = {
+          ...this.meta,
+          ...(response?.meta ?? {}),
+          summary: { ...(response?.meta?.summary ?? {}), statusCounts: this.statusCounts },
+          total: this.filter.statuses
+            ? this.statusCounts[this.filter.statuses] ?? this.leaveApplications.data.length
+            : response?.meta?.total ?? this.leaveApplications.data.length,
+          page: this.meta.page,
+          pageSize: this.meta.pageSize,
+        };
         this.loading = false;
-        console.log("leaveApplications", this.leaveApplications)
       },
       error: (error) => {
         this.toastService.show({
@@ -80,6 +113,9 @@ export class ApplicationsComponent implements OnInit {
           icon: 'danger'
         });
         this.loading = false;
+        console.log("leaveApplications", this.leaveApplications)
+        console.log("this.statusCounts", this.statusCounts)
+        console.log("this.meta", this.meta)
       },
     });
   }
@@ -94,7 +130,42 @@ export class ApplicationsComponent implements OnInit {
   
   applyFilter(field: 'search' | 'type' | 'state', value: string) {
     this.filter[field] = value;
+    this.meta.page = 1;
+    if (this.paginator) this.paginator.firstPage();
     this.getLeaveApplications();
+  }
+
+  onStartDateChange(value: Date | null) {
+    this.filter.startDate = value
+      ? `${value.getFullYear()}-${String(value.getMonth() + 1).padStart(2, '0')}-${String(value.getDate()).padStart(2, '0')}`
+      : '';
+    this.meta.page = 1;
+    if (this.paginator) this.paginator.firstPage();
+    this.getLeaveApplications();
+  }
+
+  onEndDateChange(value: Date | null) {
+    this.filter.endDate = value
+      ? `${value.getFullYear()}-${String(value.getMonth() + 1).padStart(2, '0')}-${String(value.getDate()).padStart(2, '0')}`
+      : '';
+    this.meta.page = 1;
+    if (this.paginator) this.paginator.firstPage();
+    this.getLeaveApplications();
+  }
+
+  applyStatus(status: string) {
+    this.filter.statuses = status || null;
+    this.meta.page = 1;
+    if (this.paginator) this.paginator.firstPage();
+    this.getLeaveApplications();
+  }
+
+  isStatusSelected(status: string): boolean {
+    return (this.filter.statuses ?? '') === status;
+  }
+
+  get statusCountTotal(): number {
+    return Object.values(this.statusCounts).reduce((total, count) => total + count, 0);
   }
   closeLeaveDialog(): void {
     this.selectedLeave = null;
@@ -145,26 +216,4 @@ export class ApplicationsComponent implements OnInit {
     return classes
   }
   
-  // decideLeave(decision: { status: 'Approved' | 'Rejected'; comment: string }): void {
-  //   const leave = this.activeLeave;
-  //   if (!leave) return;
-
-  //   const decisionDate = new Date();
-  //   const date = [
-  //     decisionDate.getFullYear(),
-  //     String(decisionDate.getMonth() + 1).padStart(2, '0'),
-  //     String(decisionDate.getDate()).padStart(2, '0')
-  //   ].join('-');
-
-  //   leave.status = decision.status;
-  //   leave.statusClass = decision.status === 'Approved' ? 'bg-light-primary text-primary' : 'bg-light-danger text-danger';
-  //   leave.approval.status = decision.status;
-  //   leave.approval.comments = decision.comment || 'Rejected during leave review.';
-  //   leave.approval.approvedDate = date;
-
-  //   const pendingIndex = this.leaveRequests.indexOf(leave);
-  //   if (pendingIndex >= 0) this.leaveRequests.splice(pendingIndex, 1);
-  //   this.closeLeaveDialog();
-  // }
-
 }
