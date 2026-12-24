@@ -1,4 +1,4 @@
-import { OnInit, Component, ViewChild } from '@angular/core';
+import { OnInit, AfterViewInit, Component, ViewChild } from '@angular/core';
 import { SkeletonLoaderComponent } from '../../../../../shared/components/skeleton-loader/skeleton-loader.component';
 import { RouterLink } from '@angular/router';
 import { MaterialImports, MaterialProviders } from '../../../../../shared/material-imports';
@@ -9,7 +9,7 @@ import { ToastService } from '../../../../../shared/components/toast/toast.servi
 import { MatPaginator } from '@angular/material/paginator';
 import { MatSort } from '@angular/material/sort';
 import { MatTableDataSource } from '@angular/material/table';
-import { RolePermission, RoleStatus } from '../../../../../models/access-control/role.model';
+import { AccessControlRole, RoleStatus } from '../../../../../models/access-control/role.model';
 @Component({
   selector: 'app-role-permissions-overview',
   standalone: true,
@@ -18,7 +18,7 @@ import { RolePermission, RoleStatus } from '../../../../../models/access-control
   templateUrl: './overview.component.html',
   styleUrl: './overview.component.scss'
 })
-export class OverviewComponent  implements OnInit {
+export class OverviewComponent implements OnInit, AfterViewInit {
 
   @ViewChild(MatPaginator) paginator!: MatPaginator;
   @ViewChild(MatSort) sort!: MatSort;
@@ -29,7 +29,7 @@ export class OverviewComponent  implements OnInit {
   ) {}
 
   loading = true;
-  roles = new MatTableDataSource<RolePermission>([]);
+  roles = new MatTableDataSource<AccessControlRole>([]);
   filter: any = {};
   statusCounts: Record<RoleStatus, number> = {
     ACTIVE: 0,
@@ -47,7 +47,6 @@ export class OverviewComponent  implements OnInit {
   
   ngOnInit() {
     this.resetFilter();
-    this.getRoles();
   }
 
   ngAfterViewInit() {
@@ -61,9 +60,7 @@ export class OverviewComponent  implements OnInit {
   resetFilter(){
     this.filter = {
       search: "",
-      departmentId: "",
-      employmentStatus: "",
-      employmentType: "",
+      active: null,
     };
     this.meta.page = 1;
     this.meta.pageSize ??= 10;
@@ -73,8 +70,13 @@ export class OverviewComponent  implements OnInit {
 
   getRoles(){
     this.loading = true;
-    this.apiService.getRoles(this.filter).subscribe({
+    this.apiService.getRoles({
+      ...this.filter,
+      page: this.meta.page,
+      pageSize: this.meta.pageSize,
+    }).subscribe({
       next: (response) => {
+        console.log("response", response)
         this.roles.data = response?.data ?? [];
         this.statusCounts = {
           ...this.statusCounts,
@@ -89,27 +91,9 @@ export class OverviewComponent  implements OnInit {
           pageSize: this.meta.pageSize,
         };
         this.loading = false;
-        this.getPermissions()
-        console.log("this.employees", this.roles.data)
+        console.log("this.roles", this.roles.data)
         console.log("this.statusCounts", this.statusCounts)
         console.log("this.meta", this.meta)
-      },
-      error: (error) => {
-        this.toastService.show({
-          title: error.error.code,
-          message: error.error.message,
-          icon: 'danger'
-        });
-        this.loading = false;
-      },
-    });
-  }
-
-  getPermissions(){
-    this.loading = true;
-    this.apiService.getPermissions().subscribe({
-      next: (response) => {
-        console.log("this.permissions", response.data)
       },
       error: (error) => {
         this.toastService.show({
@@ -128,15 +112,27 @@ export class OverviewComponent  implements OnInit {
     console.log("this.meta sort", this.meta)
     this.getRoles();
   }
+
+  applyStatus(status: boolean | null): void {
+    this.filter.active = status;
+    this.meta.page = 1;
+    if (this.paginator) this.paginator.firstPage();
+    this.getRoles();
+  }
+
+  isStatusSelected(status: boolean | null): boolean {
+    return (this.filter.active ?? null) === status;
+  }
+
+  get statusCountTotal(): number {
+    return this.statusCounts.ACTIVE + this.statusCounts.INACTIVE;
+  }
   
   assignedUsers(roleName: string): number {
     return users.filter(user => user.roles.includes(roleName)).length;
   }
 
-  grantedPermissionCount(role: typeof roles[number]): number {
-    return role.permissions.filter(permission =>
-      permission.view || permission.create || permission.edit || permission.delete
-      || permission.canApprove || permission.canSkipApprovalOnCreate
-    ).length;
+  grantedPermissionCount(role: AccessControlRole): number {
+    return role.permissions.length;
   }
 }

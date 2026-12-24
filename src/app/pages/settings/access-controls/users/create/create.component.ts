@@ -6,7 +6,7 @@ import { Router } from '@angular/router';
 import { users } from '../../../../../data/access-control/users.data';
 import { roles } from '../../../../../data/access-control/roles.data';
 import { permissionModules } from '../../../../../data/access-control/permission-modules.data';
-import type { AccessControlRole } from '../../../../../models/access-control/role.model';
+import type { LegacyAccessControlRole } from '../../../../../models/access-control/role.model';
 import type { AccessControlUser, UserStatus } from '../../../../../models/access-control/user.model';
 import { ToastService } from '../../../../../shared/components/toast/toast.service';
 
@@ -35,7 +35,7 @@ export class CreateComponent {
 
   submitting = false;
   
-  get selectedRoles(): AccessControlRole[] {
+  get selectedRoles(): LegacyAccessControlRole[] {
     const selectedNames = this.form.controls.roles.value;
     return this.roleOptions.filter(role => selectedNames.includes(role.name));
   }

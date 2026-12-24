@@ -12,7 +12,29 @@ export interface RolePermission {
   canSkipApprovalOnCreate?: boolean;
 }
 
+export interface PermissionItem {
+  key: string;
+  kind: string;
+  label: string;
+  module: string;
+  scopes: string[];
+}
+
 export interface AccessControlRole {
+  id: string;
+  key: string;
+  name: string;
+  description: string;
+  active: boolean;
+  createdAt: string;
+  updatedAt: string;
+  defaultForNewUsers: boolean;
+  memberCount: number;
+  permissions: PermissionItem[];
+}
+
+/** Role shape used by the static UI fixtures and legacy action-based screens. */
+export interface LegacyAccessControlRole {
   id: string;
   name: string;
   description: string;

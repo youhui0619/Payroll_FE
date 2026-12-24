@@ -1,5 +1,5 @@
 import { permissionModules } from './permission-modules.data';
-import type { AccessControlRole, RolePermission } from '../../models/access-control/role.model';
+import type { LegacyAccessControlRole, RolePermission } from '../../models/access-control/role.model';
 
 function makePermissions(enabledModules: string[], fullAccessModules: string[] = []): RolePermission[] {
   return permissionModules.map(module => {
@@ -17,7 +17,7 @@ function makePermissions(enabledModules: string[], fullAccessModules: string[] =
   });
 }
 
-export const roles: AccessControlRole[] = [
+export const roles: LegacyAccessControlRole[] = [
   {
     id: 'ROLE-0001',
     name: 'Administrator',

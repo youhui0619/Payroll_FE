@@ -1,96 +1,132 @@
 import { Component, OnInit } from '@angular/core';
-import { FormArray, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { CommonModule } from '@angular/common';
+import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MaterialImports, MaterialProviders } from '../../../../../shared/material-imports';
 import { NavigationService } from '../../../../../services/navigation.service';
-import { permissionModules } from '../../../../../data/access-control/permission-modules.data';
-import { roles } from '../../../../../data/access-control/roles.data';
-import type { AccessControlRole, RolePermission, RoleStatus, PermissionControls } from '../../../../../models/access-control/role.model';
 import { ToastService } from '../../../../../shared/components/toast/toast.service';
+import { RoleApiService } from '../../../../../services/api/roles.service';
 
+interface PermissionItem {
+  key: string;
+  kind: string;
+  label: string;
+  module: string;
+  scopes: string[];
+}
+
+interface PermissionGroup {
+  label: string;
+  permissions: PermissionItem[];
+}
 
 @Component({
   selector: 'app-edit-role-permissions',
   standalone: true,
-  imports: [...MaterialImports, ReactiveFormsModule],
-  providers: [...MaterialProviders],
+  imports: [...MaterialImports, ReactiveFormsModule, CommonModule],
+  providers: [...MaterialProviders, RoleApiService],
   templateUrl: './edit.component.html',
   styleUrl: './edit.component.scss'
 })
-export class EditComponent {
+export class EditComponent implements OnInit {
   constructor(
+    private apiService: RoleApiService,
     private toastService: ToastService,
     private navigation: NavigationService,
     private router: Router,
     private route: ActivatedRoute
-  ){}
+  ) {}
 
-  role: any; 
-  permissionModules = permissionModules;
-  permissionGroups = [...new Set(permissionModules.map(module => module.group))].map(group => ({
-    label: group,
-    modules: permissionModules
-      .map((module, index) => ({ module, index }))
-      .filter(item => item.module.group === group)
-  }));
+  role: any;
+  id: string | null = null;
+  permissionList: PermissionItem[] = [];
+  permissionGroups: PermissionGroup[] = [];
+  selectedPermissions: PermissionItem[] = [];
 
   form = new FormGroup({
-    name: new FormControl('', { nonNullable: true, validators: [Validators.required]}),
-    description: new FormControl('', { nonNullable: true, validators: [Validators.required]}),
-    status: new FormControl<RoleStatus>('ACTIVE', { nonNullable: true, validators: [Validators.required]}),
-    permissions: new FormArray<FormGroup<PermissionControls>>(
-      permissionModules.map(() => this.createPermissionControls())
-    )
+    name: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+    description: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+    permissions: new FormGroup<Record<string, FormControl<boolean>>>({})
   });
-  submitting: boolean = false;
+  submitting = false;
 
-  ngOnInit() {
-    this.getRole()
-    
+  ngOnInit(): void {
+    this.route.paramMap.subscribe(params => {
+      this.id = params.get('id');
+      if (this.id) {
+        this.getRole(this.id);
+      }
+    });
   }
 
-  getRole(){
-    this.role = roles.find(item => item.id === this.route.snapshot.paramMap.get('id'));
-    console.log("this.role", this.role)
-    if(this.role){
-      this.form.patchValue(this.role)
-      permissionModules.forEach((module, index) => {
-        const permission = this.role.permissions.find((item: RolePermission) => item.module === module.key);
-        this.permissionRows.at(index).patchValue({
-          view: module.actions.includes('view') && (permission?.view ?? false),
-          create: module.actions.includes('create') && (permission?.create ?? false),
-          edit: module.actions.includes('edit') && (permission?.edit ?? false),
-          delete: module.actions.includes('delete') && (permission?.delete ?? false),
-          canApprove: module.approvalActions === true && (permission?.canApprove ?? false),
-          canSkipApprovalOnCreate: module.approvalActions === true && (permission?.canSkipApprovalOnCreate ?? false)
+  getRole(id: string): void {
+    this.apiService.getRole(id).subscribe({
+      next: (response) => {
+        this.role = response.data;
+        this.form.patchValue({
+          name: this.role.name,
+          description: this.role.description
         });
-      });
-    }
+        this.getPermissions();
+      },
+      error: (error) => {
+        this.toastService.show({
+          title: error.error.code,
+          message: error.error.message,
+          icon: 'danger'
+        });
+      }
+    });
   }
 
-  get permissionRows(): FormArray<FormGroup<PermissionControls>> {
-    return this.form.controls.permissions;
+  getPermissions(): void {
+    this.apiService.getPermissions().subscribe({
+      next: (response) => {
+        this.permissionList = Array.isArray(response.data) ? response.data : [];
+        this.permissionGroups = [...new Set(this.permissionList.map(permission => permission.module))].map(module => ({
+          label: module,
+          permissions: this.permissionList.filter(permission => permission.module === module)
+        }));
+
+        const selectedKeys = new Set((this.role?.permissions ?? []).map((permission: any) =>
+          typeof permission === 'string' ? permission : permission.permission ?? permission.key
+        ));
+        const controls: Record<string, FormControl<boolean>> = {};
+        this.permissionList.forEach(permission => {
+          controls[permission.key] = new FormControl(selectedKeys.has(permission.key), { nonNullable: true });
+        });
+        this.form.setControl('permissions', new FormGroup(controls));
+        this.syncSelectedPermissions();
+      },
+      error: (error) => {
+        this.toastService.show({
+          title: error.error.code,
+          message: error.error.message,
+          icon: 'danger'
+        });
+      }
+    });
   }
 
   get allPermissionsSelected(): boolean {
-    const values = this.permissionRows.controls.flatMap((row, index) => this.permissionValues(row, index));
+    const values = Object.values(this.form.controls.permissions.getRawValue()) as boolean[];
     return values.length > 0 && values.every(Boolean);
   }
 
   get allPermissionsIndeterminate(): boolean {
-    const values = this.permissionRows.controls.flatMap((row, index) => this.permissionValues(row, index));
+    const values = Object.values(this.form.controls.permissions.getRawValue()) as boolean[];
     return values.some(Boolean) && !values.every(Boolean);
   }
 
   groupPermissionsSelected(groupLabel: string): boolean {
-    const group = this.permissionGroups.find(item => item.label === groupLabel);
-    const values = group?.modules.flatMap(({ index }) => this.permissionValues(this.permissionRows.at(index), index)) ?? [];
+    const values = this.permissionGroups.find(item => item.label === groupLabel)?.permissions
+      .map(permission => this.form.controls.permissions.controls[permission.key].value) ?? [];
     return values.length > 0 && values.every(Boolean);
   }
 
   groupPermissionsIndeterminate(groupLabel: string): boolean {
-    const group = this.permissionGroups.find(item => item.label === groupLabel);
-    const values = group?.modules.flatMap(({ index }) => this.permissionValues(this.permissionRows.at(index), index)) ?? [];
+    const values = this.permissionGroups.find(item => item.label === groupLabel)?.permissions
+      .map(permission => this.form.controls.permissions.controls[permission.key].value) ?? [];
     return values.some(Boolean) && !values.every(Boolean);
   }
 
@@ -99,96 +135,71 @@ export class EditComponent {
   }
 
   setAllPermissions(checked: boolean): void {
-    this.permissionRows.controls.forEach((row, index) => this.setPermissionRow(row, index, checked));
+    this.permissionList.forEach(permission => this.form.controls.permissions.controls[permission.key].setValue(checked));
+    this.syncSelectedPermissions();
   }
 
   setGroupPermissions(groupLabel: string, checked: boolean): void {
     const group = this.permissionGroups.find(item => item.label === groupLabel);
-    group?.modules.forEach(({ index }) => this.setPermissionRow(this.permissionRows.at(index), index, checked));
+    group?.permissions.forEach(permission => this.form.controls.permissions.controls[permission.key].setValue(checked));
+    this.syncSelectedPermissions();
   }
 
-  private setPermissionRow(row: FormGroup<PermissionControls>, moduleIndex: number, checked: boolean): void {
-    const actions = this.permissionModules[moduleIndex].actions;
-    row.patchValue({
-      view: actions.includes('view') && checked,
-      create: actions.includes('create') && checked,
-      edit: actions.includes('edit') && checked,
-      delete: actions.includes('delete') && checked,
-      ...(this.hasApprovalActions(moduleIndex) ? { canApprove: checked, canSkipApprovalOnCreate: checked } : {})
-    });
+  togglePermission(key: string, checked: boolean): void {
+    this.form.controls.permissions.controls[key]?.setValue(checked);
+    this.syncSelectedPermissions();
   }
 
-  private permissionValues(row: FormGroup<PermissionControls>, moduleIndex: number): boolean[] {
-    const { view, create, edit, delete: canDelete, canApprove, canSkipApprovalOnCreate } = row.getRawValue();
-    const actions = this.permissionModules[moduleIndex].actions;
-    return [
-      ...(actions.includes('view') ? [view] : []),
-      ...(actions.includes('create') ? [create] : []),
-      ...(actions.includes('edit') ? [edit] : []),
-      ...(actions.includes('delete') ? [canDelete] : []),
-      ...(this.hasApprovalActions(moduleIndex) ? [canApprove, canSkipApprovalOnCreate] : [])
-    ];
+  private syncSelectedPermissions(): void {
+    this.selectedPermissions = this.permissionList
+      .filter(permission => this.form.controls.permissions.controls[permission.key]?.value);
   }
 
-  hasPermissionAction(moduleIndex: number, action: 'view' | 'create' | 'edit' | 'delete'): boolean {
-    return this.permissionModules[moduleIndex]?.actions.includes(action) ?? false;
-  }
-
-  hasApprovalActions(moduleIndex: number): boolean {
-    return this.permissionModules[moduleIndex]?.approvalActions === true;
-  }
-
-  private createPermissionControls(permission?: RolePermission): FormGroup<PermissionControls> {
-    return new FormGroup({
-      view: new FormControl(permission?.view ?? false, { nonNullable: true }),
-      create: new FormControl(permission?.create ?? false, { nonNullable: true }),
-      edit: new FormControl(permission?.edit ?? false, { nonNullable: true }),
-      delete: new FormControl(permission?.delete ?? false, { nonNullable: true }),
-      canApprove: new FormControl(permission?.canApprove ?? false, { nonNullable: true }),
-      canSkipApprovalOnCreate: new FormControl(permission?.canSkipApprovalOnCreate ?? false, { nonNullable: true })
-    });
-  }
-
-  onSubmit(form: FormGroup) {
-    const nameControl = this.form.controls.name;
-    const normalizedName = nameControl.value.trim();
-    nameControl.setValue(normalizedName, { emitEvent: false });
-
-    if (this.form.invalid) {
-      this.form.markAllAsTouched();
+  onSubmit(form: FormGroup): void {
+    if (form.invalid) {
+      form.markAllAsTouched();
       return;
     }
 
     const value = this.form.getRawValue();
-    const permissions: RolePermission[] = permissionModules.map((module, index) => {
-      const { view, create, edit, delete: canDelete, canApprove, canSkipApprovalOnCreate } = this.permissionRows.at(index).getRawValue();
-      return {
-        module: module.key,
-        view,
-        create,
-        edit,
-        delete: canDelete,
-        ...(module.approvalActions ? { canApprove, canSkipApprovalOnCreate } : {})
-      };
-    });
-
-    const data: AccessControlRole = {
-      id: `ROLE-${String(roles.length + 1).padStart(4, '0')}`,
-      name: normalizedName,
+    const data = {
+      name: value.name.trim(),
       description: value.description.trim(),
-      status: value.status,
-      permissions
+      permissions: [...this.selectedPermissions]
     };
 
-    console.log("data", data)
-    this.toastService.show({
-      title: 'Success',
-      message: 'error.error.message',
-      icon: 'danger'
+    this.submitting = true;
+    this.apiService.updateRole(data, this.id).subscribe({
+      next: (response) => {
+        this.toastService.show({
+          title: 'Success',
+          message: response?.message ?? 'Role has been updated.',
+          icon: 'success'
+        });
+        this.submitting = false;
+        setTimeout(() => {
+          this.router.navigate(['/settings/access-control/role-permissions/overview']);
+        }, 1000);
+      },
+      error: (error) => {
+        const errorResponse = error?.error;
+        if (errorResponse?.errors?.length) {
+          errorResponse.errors.forEach((item: any) => {
+            this.toastService.show({
+              title: errorResponse.code,
+              message: item.message,
+              icon: 'danger'
+            });
+          });
+        } else {
+          this.toastService.show({
+            title: errorResponse?.code || 'Error',
+            message: errorResponse?.message || 'Something went wrong.',
+            icon: 'danger'
+          });
+        }
+        this.submitting = false;
+      }
     });
-    this.submitting = false;
-
-    return this.router.navigate(['/settings/access-control/role-permissions/overview']);
   }
-
 }

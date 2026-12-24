@@ -133,13 +133,12 @@ export class CreateComponent {
       return;
     }
 
-    const value = form.value;
+    const value = this.form.getRawValue();
     const data = {
-      
-      ...value,
+      name: value.name.trim(),
+      description: value.description.trim(),
       permissions: [...this.selectedPermissions]
     };
-    console.log("data", data)
     this.submitting = true;
     this.apiService.createRole(data).subscribe({
       next: (response) => {
