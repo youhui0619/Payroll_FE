@@ -30,18 +30,6 @@
             }
           </mat-form-field>
         </div>
-        <div class="col-sm-4 px-2">
-          <mat-label class="form-label">Status <span class="text-danger">*</span></mat-label>
-          <mat-form-field appearance="outline" class="form-input w-100">
-            <mat-select formControlName="status">
-              <mat-option value="ACTIVE">Active</mat-option>
-              <mat-option value="INACTIVE">Inactive</mat-option>
-            </mat-select>
-            @if (form.controls.status.hasError('required')) {
-              <mat-error class="text-danger">Role name is required.</mat-error>
-            }
-          </mat-form-field>
-        </div>
         <div class="col-sm-12 px-2">
           <mat-label class="form-label">Description</mat-label>
           <mat-form-field appearance="outline" class="form-input w-100">
@@ -63,42 +51,22 @@
       </mat-checkbox>
     </div>
 
-    <div formArrayName="permissions">
+    <div formGroupName="permissions">
       @for (group of permissionGroups; track group.label) {
         <section class="p-3 border-bottom">
           <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2">
-            <h6 class="text-primary small fw-semibold my-0">{{ group.label }}</h6>
+            <h6 class="text-primary small fw-semibold my-0">{{ group.label | titlecase }}</h6>
             <mat-checkbox class="form-checkbox" color="primary" [checked]="groupPermissionsSelected(group.label)" [indeterminate]="groupPermissionsIndeterminate(group.label)" (change)="setGroupPermissions(group.label, $event.checked)">
               Select all permissions
             </mat-checkbox>
           </div>
-          @for (item of group.modules; track item.module.key) {
-            <div class="row align-items-center mx-0 py-3 border-bottom" [class.border-bottom-0]="$last" [formGroupName]="item.index">
-              <div class="col-md-4 px-2">
-                <span class="text-dark fw-500">{{ item.module.label }}</span>
+          <div class="row mx-0">
+            @for (permission of group.permissions; track permission.key) {
+              <div class="col-md-4 px-2 py-3">
+                <mat-checkbox class="form-checkbox" color="primary" [formControlName]="permission.key" (change)="togglePermission(permission.key, $event.checked)">{{ permission.label }}</mat-checkbox>
               </div>
-              <div class="col-md-8 px-2">
-                <div class="d-flex flex-wrap justify-content-md-end gap-3 gap-lg-4">
-                  @if (hasPermissionAction(item.index, 'view')) {
-                    <mat-checkbox class="form-checkbox" color="primary" formControlName="view" [attr.aria-label]="'View ' + item.module.label">View</mat-checkbox>
-                  }
-                  @if (hasPermissionAction(item.index, 'create')) {
-                    <mat-checkbox class="form-checkbox" color="primary" formControlName="create" [attr.aria-label]="'Create ' + item.module.label">Create</mat-checkbox>
-                  }
-                  @if (hasPermissionAction(item.index, 'edit')) {
-                    <mat-checkbox class="form-checkbox" color="primary" formControlName="edit" [attr.aria-label]="'Edit ' + item.module.label">Edit</mat-checkbox>
-                  }
-                  @if (hasPermissionAction(item.index, 'delete')) {
-                    <mat-checkbox class="form-checkbox" color="primary" formControlName="delete" [attr.aria-label]="'Delete ' + item.module.label">Delete</mat-checkbox>
-                  }
-                  @if (hasApprovalActions(item.index)) {
-                    <mat-checkbox class="form-checkbox" color="primary" formControlName="canApprove" [attr.aria-label]="'Approve ' + item.module.label">Approve</mat-checkbox>
-                    <mat-checkbox class="form-checkbox" color="primary" formControlName="canSkipApprovalOnCreate" [attr.aria-label]="'Skip approval on create for ' + item.module.label">Skip approval on create</mat-checkbox>
-                  }
-                </div>
-              </div>
-            </div>
-          }
+            }
+          </div>
         </section>
       }
     </div>
