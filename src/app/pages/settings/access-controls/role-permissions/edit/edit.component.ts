@@ -161,45 +161,46 @@ export class EditComponent implements OnInit {
       return;
     }
 
-    const value = this.form.getRawValue();
+    const value = form.value;
     const data = {
-      name: value.name.trim(),
-      description: value.description.trim(),
-      permissions: [...this.selectedPermissions]
+      ...value,
+       permissions: [...this.selectedPermissions]
     };
-
+    console.log("data", data)
     this.submitting = true;
     this.apiService.updateRole(data, this.id).subscribe({
-      next: (response) => {
-        this.toastService.show({
-          title: 'Success',
-          message: response?.message ?? 'Role has been updated.',
-          icon: 'success'
-        });
-        this.submitting = false;
-        setTimeout(() => {
-          this.router.navigate(['/settings/access-control/role-permissions/overview']);
-        }, 1000);
-      },
-      error: (error) => {
-        const errorResponse = error?.error;
-        if (errorResponse?.errors?.length) {
-          errorResponse.errors.forEach((item: any) => {
-            this.toastService.show({
-              title: errorResponse.code,
-              message: item.message,
-              icon: 'danger'
-            });
-          });
-        } else {
+        next: (response) => {
           this.toastService.show({
-            title: errorResponse?.code || 'Error',
-            message: errorResponse?.message || 'Something went wrong.',
-            icon: 'danger'
+            title: 'Success',
+            message: response?.message ?? 'Role has been updated.',
+            icon: 'success'
           });
-        }
-        this.submitting = false;
-      }
+          this.submitting = false;
+          setTimeout(() => {
+            this.router.navigate(['/settings/access-control/role-permissions/overview']);
+          }, 1000);
+        },
+      error: (error) => this.showUpdateError(error)
     });
+  }
+
+  private showUpdateError(error: any): void {
+    const errorResponse = error?.error;
+    if (errorResponse?.errors?.length) {
+      errorResponse.errors.forEach((item: any) => {
+        this.toastService.show({
+          title: errorResponse.code,
+          message: item.message,
+          icon: 'danger'
+        });
+      });
+    } else {
+      this.toastService.show({
+        title: errorResponse?.code || 'Error',
+        message: errorResponse?.message || 'Something went wrong.',
+        icon: 'danger'
+      });
+    }
+    this.submitting = false;
   }
 }

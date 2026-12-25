@@ -26,7 +26,7 @@
         <div class="d-flex flex-column-reverse flex-sm-row align-items-start justify-content-between">
           <div class="summary-info">
             <p class="fs-12 text-muted">Total users</p>
-            <h3 class="mb-0">{{ users.length }}</h3>
+            <h3 class="mb-0">{{ totalUserCount }}</h3>
           </div>
           <div class="text-primary bg-light-primary text-end icon mb-2">
             <tabler-icon icon="users"></tabler-icon>
@@ -91,7 +91,7 @@
       <mat-form-field appearance="outline"
           class="form-input w-100"
           subscriptSizing="dynamic">
-          <input type="text" matInput placeholder="Search...">
+          <input type="text" matInput placeholder="Search..." [formControl]="searchControl" (input)="applySearch()">
           <span matTextPrefix class="text-muted me-2">
               <tabler-icon icon="search" [size]="16"></tabler-icon>
           </span>
@@ -115,13 +115,13 @@
     <div class="card-header mb-3">
       <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3">
         <h6 class="fs-14 fw-400 text-muted my-0">
-          <span class="fw-550 text-primary">All ({{ filteredUsers.length }})</span>
-          | Active ({{ filteredCountByStatus('ACTIVE') }})
-          | Inactive ({{ filteredCountByStatus('INACTIVE') }})
+          <span class="cursor-pointer" [class.fw-550]="isStatusSelected(null)" [class.text-primary]="isStatusSelected(null)" (click)="applyStatus(null)">All ({{ totalUserCount }})</span>
+          | <span class="cursor-pointer" [class.fw-550]="isStatusSelected(true)" [class.text-primary]="isStatusSelected(true)" (click)="applyStatus(true)">Active ({{ filteredCountByStatus('ACTIVE') }})</span>
+          | <span class="cursor-pointer" [class.fw-550]="isStatusSelected(false)" [class.text-primary]="isStatusSelected(false)" (click)="applyStatus(false)">Inactive ({{ filteredCountByStatus('INACTIVE') }})</span>
         </h6>
         <div class="d-flex flex-column flex-lg-row align-items-stretch align-items-lg-center flex-lg-nowrap gap-2">
           <div class="d-flex flex-wrap flex-lg-nowrap gap-2 ms-auto">
-              <button mat-flat-button color="primary-outline" class="btn-sm">
+              <button mat-flat-button color="primary-outline" class="btn-sm" (click)="clearFilters()">
                   <tabler-icon icon="x" [size]="16"></tabler-icon>
                   Clear
               </button>
@@ -185,7 +185,13 @@
             </tbody>
           </table>
           }
-          <mat-paginator [pageSizeOptions]="[5, 8, 10]" showFirstLastButtons></mat-paginator>
+          <mat-paginator
+            [length]="meta.total"
+            [pageIndex]="meta.page - 1"
+            [pageSize]="meta.pageSize"
+            [pageSizeOptions]="[5, 8, 10]"
+            showFirstLastButtons>
+          </mat-paginator>
         </div>
       </div>
     </div>

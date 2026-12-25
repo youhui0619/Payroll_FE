@@ -140,6 +140,7 @@ export class CreateComponent {
       permissions: [...this.selectedPermissions]
     };
     this.submitting = true;
+    console.log("data", data)
     this.apiService.createRole(data).subscribe({
       next: (response) => {
         this.toastService.show({

@@ -81,7 +81,7 @@
                   <td class="text-muted text-nowrap">{{ grantedPermissionCount(role) }} areas</td>
                   <td>
                     <span class="chip" [class.bg-light-success]="role.active"
-                      [class.text-success]="role.active" [class.bg-light-danger]="!role.active">
+                      [class.text-primary]="role.active" [class.bg-light-primary]="role.active">
                       {{ role.active ? 'Active' : 'Inactive' }}
                     </span>
                   </td>
