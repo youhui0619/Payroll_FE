@@ -1,87 +1,147 @@
-import { Component, inject } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
+import { AbstractControl, FormControl, FormGroup, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
-import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MaterialImports, MaterialProviders } from '../../../../../shared/material-imports';
 import { NavigationService } from '../../../../../services/navigation.service';
-import { permissionModules } from '../../../../../data/access-control/permission-modules.data';
-import { roles } from '../../../../../data/access-control/roles.data';
-import { users } from '../../../../../data/access-control/users.data';
-import type { LegacyAccessControlRole } from '../../../../../models/access-control/role.model';
-import type { AccessControlUser, UserStatus } from '../../../../../models/access-control/user.model';
 import { ToastService } from '../../../../../shared/components/toast/toast.service';
+import { RoleApiService } from '../../../../../services/api/roles.service';
+import { UserApiService } from '../../../../../services/api/user.service';
+import type { UserStatus } from '../../../../../models/access-control/user.model';
+
+interface RolePermissionGrant {
+  permission?: string;
+  key?: string;
+  scope?: string;
+  scopes?: string[];
+  module?: string;
+}
+
+interface RoleOption {
+  id: string;
+  name: string;
+  active: boolean;
+  permissions: RolePermissionGrant[];
+}
 
 @Component({
   selector: 'app-edit-user',
   standalone: true,
   imports: [...MaterialImports, ReactiveFormsModule],
-  providers: [...MaterialProviders],
+  providers: [...MaterialProviders, RoleApiService, UserApiService],
   templateUrl: './edit.component.html',
   styleUrl: './edit.component.scss'
 })
-export class EditComponent {
+export class EditComponent implements OnInit {
   constructor(
     private toastService: ToastService,
     private navigation: NavigationService,
     private router: Router,
-    private route: ActivatedRoute
-  ){}
+    private route: ActivatedRoute,
+    private roleApiService: RoleApiService,
+    private userApiService: UserApiService
+  ) {}
+
   user: any;
-  roleOptions = roles.filter(role => role.status === 'ACTIVE');
+  id: string | null = null;
+  roleOptions: RoleOption[] = [];
   form = new FormGroup({
-    name: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+    fullName: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
     email: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+    password: new FormControl('', { nonNullable: true, validators: [Validators.minLength(8)] }),
+    confirmPassword: new FormControl('', { nonNullable: true }),
     roles: new FormControl<string[]>([], { nonNullable: true, validators: [Validators.required] }),
     status: new FormControl<UserStatus>('ACTIVE', { nonNullable: true })
-  });
-  submitting: boolean = false;
+  }, { validators: [this.passwordsMatch] });
+  submitting = false;
 
   ngOnInit() {
-    this.getUser()
+    this.route.paramMap.subscribe(params => {
+      this.id = params.get('id');
+      if (this.id) this.getUser(this.id);
+    });
   }
 
-  getUser(){
-    this.user = users.find(item => item.id === this.route.snapshot.paramMap.get('id'));
-    console.log("this.user", this.user)
-    if(this.user){
-      this.form.patchValue(this.user)
-    }
+  getUser(id: string) {
+    this.userApiService.getUser(id).subscribe({
+      next: response => {
+        this.user = response.data;
+        this.form.patchValue({
+          fullName: this.user.user?.fullName ?? '',
+          email: this.user.user?.email ?? '',
+          status: this.user.active ? 'ACTIVE' : 'INACTIVE'
+        });
+        this.getRoles();
+      },
+      error: error => {
+        this.toastService.show({
+          title: error.error.code,
+          message: error.error.message,
+          icon: 'danger'
+        });
+      }
+    });
   }
 
-  get selectedRoles(): LegacyAccessControlRole[] {
+  getRoles() {
+    this.roleApiService.getRoles({ page: 1, pageSize: 100 }).subscribe({
+      next: response => {
+        const assignedRoleIds = (this.user?.roles ?? []).map((role: any) => role.roleId);
+        this.roleOptions = (response?.data ?? []).filter((role: RoleOption) =>
+          role.active || assignedRoleIds.includes(role.id)
+        );
+        this.form.controls.roles.setValue(
+          (this.user?.roles ?? []).map((role: any) => role.name)
+        );
+      },
+      error: error => {
+        this.toastService.show({
+          title: error.error.code,
+          message: error.error.message,
+          icon: 'danger'
+        });
+      }
+    });
+  }
+
+  get selectedRoles(): RoleOption[] {
     const selectedNames = this.form.controls.roles.value;
     return this.roleOptions.filter(role => selectedNames.includes(role.name));
   }
-  get grantedPermissionGroups(): {
-    label: string;
-    modules: { label: string; actions: { view: boolean; create: boolean; edit: boolean; delete: boolean; canApprove: boolean; canSkipApprovalOnCreate: boolean } }[];
-  }[] {
-    const selectedRoles = this.selectedRoles;
-    if (selectedRoles.length === 0) return [];
 
-    return [...new Set(permissionModules.map(module => module.group))].map(group => ({
-      label: group,
-      modules: permissionModules
-        .filter(module => module.group === group)
-        .map(module => {
-          const permissions = selectedRoles
-            .map(role => role.permissions.find(item => item.module === module.key))
-            .filter((permission): permission is NonNullable<typeof permission> => !!permission);
-          const actions = {
-            view: permissions.some(permission => permission.view),
-            create: permissions.some(permission => permission.create),
-            edit: permissions.some(permission => permission.edit),
-            delete: permissions.some(permission => permission.delete),
-            canApprove: permissions.some(permission => permission.canApprove),
-            canSkipApprovalOnCreate: permissions.some(permission => permission.canSkipApprovalOnCreate)
-          };
-          return { label: module.label, actions };
-        })
-        .filter(module => Object.values(module.actions).some(Boolean))
-    })).filter(group => group.modules.length > 0);
+  passwordsMatch(control: AbstractControl): ValidationErrors | null {
+    const password = control.get('password')?.value;
+    const confirmPassword = control.get('confirmPassword')?.value;
+    return !password && !confirmPassword || password === confirmPassword
+      ? null
+      : { passwordMismatch: true };
   }
 
-  get grantedPermissionCount(): number {
-    return this.grantedPermissionGroups.reduce((count, group) => count + group.modules.length, 0);
+  logSelectedRoles() {
+    console.log('selectedRoles', this.selectedRoles);
+  }
+
+  get grantedPermissionGroups(): {
+    label: string;
+    permissions: { label: string; scopes: string[] }[];
+  }[] {
+    const groupedPermissions = new Map<string, Map<string, Set<string>>>();
+    this.selectedRoles.forEach(role => {
+      (role.permissions ?? []).forEach(grant => {
+        const key = grant.permission ?? grant.key ?? '';
+        if (!key) return;
+        const module = grant.module ?? key.split('.')[0];
+        const scopes = grant.scopes ?? (grant.scope ? [grant.scope] : []);
+        if (!groupedPermissions.has(module)) groupedPermissions.set(module, new Map());
+        const modulePermissions = groupedPermissions.get(module)!;
+        if (!modulePermissions.has(key)) modulePermissions.set(key, new Set());
+        scopes.forEach(scope => modulePermissions.get(key)!.add(scope));
+      });
+    });
+
+    return [...groupedPermissions.entries()].map(([label, permissions]) => ({
+      label,
+      permissions: [...permissions.entries()].map(([key, scopes]) => ({ label: key, scopes: [...scopes] }))
+    }));
   }
 
   goBack(): Promise<boolean> {
@@ -89,29 +149,45 @@ export class EditComponent {
   }
 
   onSubmit(form: FormGroup) {
-    if (!this.user) return;
-    if (form.invalid) {
+    if (form.invalid || !this.id) {
       form.markAllAsTouched();
       return;
     }
 
-    const value = form.getRawValue();
-    const data: AccessControlUser = {
-      id: `USR-${String(users.length + 1).padStart(4, '0')}`,
-      name: value.name.trim(),
-      email: value.email.trim().toLowerCase(),
-      roles: value.roles,
-      status: value.status
+    const value = this.form.getRawValue();
+    const userData = {
+      fullName: value.fullName.trim(),
+      active: value.status === 'ACTIVE'
+    };
+    const rolesData = {
+      roles: this.selectedRoles.map(role => ({ roleId: role.id }))
     };
 
-    console.log("data", data)
+    this.submitting = true;
+    this.userApiService.updateUser(userData, this.id).subscribe({
+      next: () => this.userApiService.updateUserRoles(rolesData, this.id).subscribe({
+        next: response => {
+          this.toastService.show({
+            title: 'Success',
+            message: response?.message ?? 'User has been updated.',
+            icon: 'success'
+          });
+          this.submitting = false;
+          this.router.navigate(['/settings/access-control/users/overview']);
+        },
+        error: error => this.showUpdateError(error)
+      }),
+      error: error => this.showUpdateError(error)
+    });
+  }
+
+  showUpdateError(error: any) {
+    const errorResponse = error?.error;
     this.toastService.show({
-      title: 'Success',
-      message: 'error.error.message',
+      title: errorResponse?.code || 'Error',
+      message: errorResponse?.message || 'Something went wrong.',
       icon: 'danger'
     });
     this.submitting = false;
-
-    return this.router.navigate(['/settings/access-control/users/overview']);
   }
 }

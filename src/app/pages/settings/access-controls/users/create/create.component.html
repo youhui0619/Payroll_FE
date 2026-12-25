@@ -24,8 +24,8 @@
         <div class="col-sm-6 px-2">
           <mat-label class="form-label">Full name <span class="text-danger">*</span></mat-label>
           <mat-form-field appearance="outline" class="form-input w-100">
-            <input matInput formControlName="name" placeholder="Enter name">
-            @if (form.controls.name.hasError('required')) {
+            <input matInput formControlName="fullName" placeholder="Enter name">
+            @if (form.controls.fullName.hasError('required')) {
               <mat-error class="text-danger">Full name is required.</mat-error>
             }
           </mat-form-field>
@@ -45,24 +45,51 @@
         <div class="col-sm-6 px-2">
           <mat-label class="form-label">Roles <span class="text-danger">*</span></mat-label>
           <mat-form-field appearance="outline" class="form-input w-100">
-            <mat-select formControlName="roles" placeholder="Select roles" multiple>
+            <mat-select formControlName="roles" placeholder="Select roles" multiple (selectionChange)="logSelectedRoles()">
               @for (role of roleOptions; track role.id) {
                 <mat-option [value]="role.name">{{ role.name }}</mat-option>
               }
             </mat-select>
           </mat-form-field>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <h4 class="text-primary">Password</h4>
+  <div class="card mb-4">
+    <div class="card-body">
+      <div class="row mx-0">
         <div class="col-sm-6 px-2">
-          <mat-label class="form-label">Status</mat-label>
+          <mat-label class="form-label">Password <span class="text-danger">*</span></mat-label>
           <mat-form-field appearance="outline" class="form-input w-100">
-            <mat-select formControlName="status">
-              <mat-option value="ACTIVE">Active</mat-option>
-              <mat-option value="INACTIVE">Inactive</mat-option>
-            </mat-select>
+            <input matInput type="password" formControlName="password" placeholder="Enter password">
+            @if (form.controls.password.hasError('required')) {
+              <mat-error class="text-danger">Password is required.</mat-error>
+            }
+            @if (form.controls.password.hasError('minlength')) {
+              <mat-error class="text-danger">Password must be at least 8 characters.</mat-error>
+            }
+          </mat-form-field>
+        </div>
+        <div class="col-sm-6 px-2">
+          <mat-label class="form-label">Confirm password <span class="text-danger">*</span></mat-label>
+          <mat-form-field appearance="outline" class="form-input w-100">
+            <input matInput type="password" formControlName="confirmPassword" placeholder="Confirm password">
+            @if (form.controls.confirmPassword.hasError('required')) {
+              <mat-error class="text-danger">Confirm password is required.</mat-error>
+            }
+            @if (form.hasError('passwordMismatch') && form.controls.confirmPassword.touched) {
+              <mat-error class="text-danger">Passwords do not match.</mat-error>
+            }
           </mat-form-field>
         </div>
       </div>
-      @if (selectedRoles.length > 0) {
+    </div>
+  </div>
+
+  @if (selectedRoles.length > 0) {
+      <h4 class="text-primary">Permissions</h4>
         <div class="card mx-2 mt-2 overflow-hidden">
           <div class="d-flex justify-content-between align-items-center gap-3 p-3 border-bottom bg-light">
             <div class="d-flex align-items-center flex-wrap gap-2">
@@ -79,35 +106,20 @@
                 <div class="table-responsive">
                   <table class="table table-sm align-middle mb-0">
                     <colgroup>
-                      <col width="34%">
-                      <col width="11%">
-                      <col width="11%">
-                      <col width="11%">
-                      <col width="11%">
-                      <col width="11%">
-                      <col width="11%">
+                      <col width="60%">
+                      <col width="40%">
                     </colgroup>
                     <thead>
                       <tr>
-                        <th scope="col">Project area</th>
-                        <th scope="col" class="text-center">View</th>
-                        <th scope="col" class="text-center">Create</th>
-                        <th scope="col" class="text-center">Edit</th>
-                        <th scope="col" class="text-center">Delete</th>
-                        <th scope="col" class="text-center">Approve</th>
-                        <th scope="col" class="text-center">Skip approval</th>
+                        <th scope="col">Permission</th>
+                        <th scope="col">Scope</th>
                       </tr>
                     </thead>
                     <tbody>
-                      @for (module of group.modules; track module.label) {
+                      @for (permission of group.permissions; track permission.label) {
                         <tr>
-                          <td class="text-dark">{{ module.label }}</td>
-                          <td class="text-center"><span [class.text-primary]="module.actions.view" [class.text-muted]="!module.actions.view" [class.fw-bold]="module.actions.view">{{ module.actions.view ? '✓' : '-' }}</span></td>
-                          <td class="text-center"><span [class.text-primary]="module.actions.create" [class.text-muted]="!module.actions.create" [class.fw-bold]="module.actions.create">{{ module.actions.create ? '✓' : '-' }}</span></td>
-                          <td class="text-center"><span [class.text-primary]="module.actions.edit" [class.text-muted]="!module.actions.edit" [class.fw-bold]="module.actions.edit">{{ module.actions.edit ? '✓' : '-' }}</span></td>
-                          <td class="text-center"><span [class.text-primary]="module.actions.delete" [class.text-muted]="!module.actions.delete" [class.fw-bold]="module.actions.delete">{{ module.actions.delete ? '✓' : '-' }}</span></td>
-                          <td class="text-center"><span [class.text-primary]="module.actions.canApprove" [class.text-muted]="!module.actions.canApprove" [class.fw-bold]="module.actions.canApprove">{{ module.actions.canApprove ? '✓' : '-' }}</span></td>
-                          <td class="text-center"><span [class.text-primary]="module.actions.canSkipApprovalOnCreate" [class.text-muted]="!module.actions.canSkipApprovalOnCreate" [class.fw-bold]="module.actions.canSkipApprovalOnCreate">{{ module.actions.canSkipApprovalOnCreate ? '✓' : '-' }}</span></td>
+                          <td class="text-dark">{{ permission.label }}</td>
+                          <td class="text-muted">{{ permission.scopes.length ? permission.scopes.join(', ') : '-' }}</td>
                         </tr>
                       }
                     </tbody>
@@ -120,8 +132,6 @@
           }
         </div>
       }
-    </div>
-  </div>
 
   <div class="d-flex align-items-center justify-content-end gap-3">
     <button mat-flat-button color="primary-outline" (click)="goBack()"><tabler-icon icon="x" [size]="16"></tabler-icon>Cancel</button>

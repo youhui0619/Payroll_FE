@@ -49,4 +49,10 @@ export class UserApiService {
       headers: this.getHeaders(),
     });
   }
+
+  updateUserRoles(data: any, id: any): Observable<any> {
+    return this.http.patch(environment.apiURL + '/users/' + id + '/roles', data, {
+      headers: this.getHeaders(),
+    });
+  }
 }
