@@ -80,10 +80,7 @@
                     <td class="text-muted text-nowrap">{{ role.memberCount }}</td>
                   <td class="text-muted text-nowrap">{{ grantedPermissionCount(role) }} areas</td>
                   <td>
-                    <span class="chip" [class.bg-light-success]="role.active"
-                      [class.text-primary]="role.active" [class.bg-light-primary]="role.active">
-                      {{ role.active ? 'Active' : 'Inactive' }}
-                    </span>
+                    <span class="chip" [class.bg-light-primary]="role.active" [class.text-primary]="role.active" [class.bg-light-danger]="!role.active" [class.text-danger]="!role.active">{{ role.active ? 'Active' : 'Inactive' }}</span>
                   </td>
                   <td>
                     <button class="text-muted action-btn" mat-icon-button type="button" [routerLink]="['/settings/access-control/role-permissions/edit', role.id]" [attr.aria-label]="'Edit ' + role.name">

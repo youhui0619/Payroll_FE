@@ -55,4 +55,10 @@ export class UserApiService {
       headers: this.getHeaders(),
     });
   }
+
+  updateUserStatus(id: any): Observable<any> {
+    return this.http.post(environment.apiURL + '/users/'+id+'/deactivate', null, {
+      headers: this.getHeaders(),
+    });
+  }
 }

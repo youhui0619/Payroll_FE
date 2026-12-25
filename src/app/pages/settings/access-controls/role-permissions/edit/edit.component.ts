@@ -1,10 +1,11 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MaterialImports, MaterialProviders } from '../../../../../shared/material-imports';
 import { NavigationService } from '../../../../../services/navigation.service';
 import { ToastService } from '../../../../../shared/components/toast/toast.service';
+import { AlertService } from '../../../../../shared/components/alert/alert.service';
 import { RoleApiService } from '../../../../../services/api/roles.service';
 
 interface PermissionItem {
@@ -34,7 +35,9 @@ export class EditComponent implements OnInit {
     private toastService: ToastService,
     private navigation: NavigationService,
     private router: Router,
-    private route: ActivatedRoute
+    private route: ActivatedRoute,
+    private alertService: AlertService,
+    private cdr: ChangeDetectorRef
   ) {}
 
   role: any;
@@ -50,7 +53,7 @@ export class EditComponent implements OnInit {
   });
   submitting = false;
 
-  ngOnInit(): void {
+  ngOnInit() {
     this.route.paramMap.subscribe(params => {
       this.id = params.get('id');
       if (this.id) {
@@ -59,7 +62,7 @@ export class EditComponent implements OnInit {
     });
   }
 
-  getRole(id: string): void {
+  getRole(id: string) {
     this.apiService.getRole(id).subscribe({
       next: (response) => {
         this.role = response.data;
@@ -79,7 +82,7 @@ export class EditComponent implements OnInit {
     });
   }
 
-  getPermissions(): void {
+  getPermissions() {
     this.apiService.getPermissions().subscribe({
       next: (response) => {
         this.permissionList = Array.isArray(response.data) ? response.data : [];
@@ -134,28 +137,28 @@ export class EditComponent implements OnInit {
     return this.navigation.back('/settings/access-control/role-permissions/overview');
   }
 
-  setAllPermissions(checked: boolean): void {
+  setAllPermissions(checked: boolean) {
     this.permissionList.forEach(permission => this.form.controls.permissions.controls[permission.key].setValue(checked));
     this.syncSelectedPermissions();
   }
 
-  setGroupPermissions(groupLabel: string, checked: boolean): void {
+  setGroupPermissions(groupLabel: string, checked: boolean) {
     const group = this.permissionGroups.find(item => item.label === groupLabel);
     group?.permissions.forEach(permission => this.form.controls.permissions.controls[permission.key].setValue(checked));
     this.syncSelectedPermissions();
   }
 
-  togglePermission(key: string, checked: boolean): void {
+  togglePermission(key: string, checked: boolean) {
     this.form.controls.permissions.controls[key]?.setValue(checked);
     this.syncSelectedPermissions();
   }
 
-  private syncSelectedPermissions(): void {
+  private syncSelectedPermissions() {
     this.selectedPermissions = this.permissionList
       .filter(permission => this.form.controls.permissions.controls[permission.key]?.value);
   }
 
-  onSubmit(form: FormGroup): void {
+  onSubmit(form: FormGroup) {
     if (form.invalid) {
       form.markAllAsTouched();
       return;
@@ -184,7 +187,7 @@ export class EditComponent implements OnInit {
     });
   }
 
-  private showUpdateError(error: any): void {
+  private showUpdateError(error: any) {
     const errorResponse = error?.error;
     if (errorResponse?.errors?.length) {
       errorResponse.errors.forEach((item: any) => {
@@ -202,5 +205,40 @@ export class EditComponent implements OnInit {
       });
     }
     this.submitting = false;
+  }
+
+  updateStatus(role: any) {
+    const isActive = role.active;
+    const action = isActive ? 'deactivated' : 'activated';
+    const actionLabel = isActive ? 'Deactivate' : 'Activate';
+
+    this.alertService.show({
+      title: `${actionLabel} Role`,
+      content: `Are you sure you want to ${actionLabel.toLowerCase()} this role?`,
+      approveLabel: 'Continue',
+      rejectLabel: 'Cancel',
+      onApprove: () => {
+        this.apiService.updateRoleStatus(role.id).subscribe({
+          next: (response) => {
+            this.role = response.data;
+            this.cdr.markForCheck();
+            this.toastService.show({
+              title: 'Success',
+              message: `Role has been ${action}.`,
+              icon: 'success'
+            });
+            setTimeout(() => this.alertService.close(), 1000);
+          },
+          error: (error) => {
+            this.toastService.show({
+              title: error.error.code,
+              message: error.error.message,
+              icon: 'danger'
+            });
+          }
+        });
+      },
+      onReject: () => this.alertService.close()
+    });
   }
 }

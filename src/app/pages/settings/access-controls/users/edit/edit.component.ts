@@ -1,9 +1,10 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { AbstractControl, FormControl, FormGroup, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MaterialImports, MaterialProviders } from '../../../../../shared/material-imports';
 import { NavigationService } from '../../../../../services/navigation.service';
 import { ToastService } from '../../../../../shared/components/toast/toast.service';
+import { AlertService } from '../../../../../shared/components/alert/alert.service';
 import { RoleApiService } from '../../../../../services/api/roles.service';
 import { UserApiService } from '../../../../../services/api/user.service';
 import type { UserStatus } from '../../../../../models/access-control/user.model';
@@ -38,7 +39,9 @@ export class EditComponent implements OnInit {
     private router: Router,
     private route: ActivatedRoute,
     private roleApiService: RoleApiService,
-    private userApiService: UserApiService
+    private userApiService: UserApiService,
+    private alertService: AlertService,
+    private cdr: ChangeDetectorRef
   ) {}
 
   user: any;
@@ -189,5 +192,41 @@ export class EditComponent implements OnInit {
       icon: 'danger'
     });
     this.submitting = false;
+  }
+
+  updateStatus(user: any) {
+    const isActive = user.active;
+    const action = isActive ? 'deactivated' : 'activated';
+    const actionLabel = isActive ? 'Deactivate' : 'Activate';
+
+    this.alertService.show({
+      title: `${actionLabel} User`,
+      content: `Are you sure you want to ${actionLabel.toLowerCase()} this user?`,
+      approveLabel: 'Continue',
+      rejectLabel: 'Cancel',
+      onApprove: () => {
+        this.userApiService.updateUserStatus(user.id).subscribe({
+          next: (response) => {
+            this.user = response.data;
+            this.form.controls.status.setValue(this.user.active ? 'ACTIVE' : 'INACTIVE');
+            this.cdr.markForCheck();
+            this.toastService.show({
+              title: 'Success',
+              message: `User has been ${action}.`,
+              icon: 'success'
+            });
+            setTimeout(() => this.alertService.close(), 1000);
+          },
+          error: (error) => {
+            this.toastService.show({
+              title: error.error.code,
+              message: error.error.message,
+              icon: 'danger'
+            });
+          }
+        });
+      },
+      onReject: () => this.alertService.close()
+    });
   }
 }

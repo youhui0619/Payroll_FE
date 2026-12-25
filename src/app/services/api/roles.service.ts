@@ -60,6 +60,11 @@ export class RoleApiService {
       headers: this.getHeaders(),
     });
   }
+  updateRoleStatus(id: any): Observable<any> {
+    return this.http.post(environment.apiURL + '/roles/'+id+'/deactivate', null, {
+      headers: this.getHeaders(),
+    });
+  }
   
   putRolePermission(data: any, id: any): Observable<any> {
     return this.http.put(environment.apiURL + '/roles/'+id+"/permissions", data,  {
